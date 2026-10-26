@@ -26,7 +26,7 @@
   },
   "jobs": {
     "sdk-smoke": {
-      "if": "${{ github.event.repository.private == true && github.repository == 'VolodimerT/gpt-max-agent-lab' && github.actor == 'VolodimerT' && github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && inputs.free_only_confirmed == true && github.sha == inputs.lab_commit && github.ref == 'refs/heads/main' }}",
+      "if": "${{ github.event.repository.private == true && github.repository == 'VolodimerT/gpt-max-agent-lab' && github.actor == 'VolodimerT' && github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && github.run_number == 1 && inputs.free_only_confirmed == true && github.sha == inputs.lab_commit && github.ref == 'refs/heads/main' }}",
       "runs-on": "ubuntu-24.04",
       "timeout-minutes": 10,
       "defaults": {
@@ -85,7 +85,7 @@
         },
         {
           "name": "Execute SDK loop with scripted model, no credentials",
-          "run": "mkdir -p results\nset +e\ntimeout --signal=TERM --kill-after=2s 20s env -i PATH=\"$PATH\" OPENAI_AGENTS_DISABLE_TRACING=1 PYTHONDONTWRITEBYTECODE=1 GITHUB_ACTIONS=true GITHUB_RUN_ID=\"$GITHUB_RUN_ID\" GITHUB_RUN_ATTEMPT=\"$GITHUB_RUN_ATTEMPT\" GITHUB_SHA=\"$GITHUB_SHA\" GITHUB_REPOSITORY=\"$GITHUB_REPOSITORY\" GITHUB_JOB=\"$GITHUB_JOB\" .venv/bin/python -I ci/run_smoke.py > results/sdk-smoke.json\nstatus=$?\ncat results/sdk-smoke.json\nif [ \"$status\" -eq 0 ]; then .venv/bin/python -I ci/verify_result.py results/sdk-smoke.json; status=$?; fi\nexit \"$status\""
+          "run": "mkdir -p results\nset +e\ntimeout --signal=TERM --kill-after=2s 20s env -i PATH=\"$PATH\" OPENAI_AGENTS_DISABLE_TRACING=1 PYTHONDONTWRITEBYTECODE=1 GITHUB_ACTIONS=true GITHUB_RUN_ID=\"$GITHUB_RUN_ID\" GITHUB_RUN_ATTEMPT=\"$GITHUB_RUN_ATTEMPT\" GITHUB_RUN_NUMBER=\"$GITHUB_RUN_NUMBER\" GITHUB_SHA=\"$GITHUB_SHA\" GITHUB_REPOSITORY=\"$GITHUB_REPOSITORY\" GITHUB_JOB=\"$GITHUB_JOB\" .venv/bin/python -I ci/run_smoke.py > results/sdk-smoke.json\nstatus=$?\ncat results/sdk-smoke.json\nif [ \"$status\" -eq 0 ]; then .venv/bin/python -I ci/verify_result.py results/sdk-smoke.json; status=$?; fi\nexit \"$status\""
         },
         {
           "name": "Record bounded synthetic evidence in job logs, no artifacts/cache",

@@ -63,7 +63,7 @@ def main():
             raise ValueError('unexpected_smoke_status')
         result.update(data)
         result.update(source)
-        result['workflow']={k:os.environ.get(k) for k in ('GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT','GITHUB_SHA','GITHUB_REPOSITORY','GITHUB_JOB')}
+        result['workflow']={k:os.environ.get(k) for k in ('GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT','GITHUB_RUN_NUMBER','GITHUB_SHA','GITHUB_REPOSITORY','GITHUB_JOB')}
         result['billing_verification']='OWNER_GATE_OUTSIDE_RUNNER_NOT_MACHINE_VERIFIED'
         result['result_sha256']=hashlib.sha256(json.dumps(result,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
         print(json.dumps(result,sort_keys=True,ensure_ascii=False));return 0

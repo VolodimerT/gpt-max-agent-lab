@@ -22,7 +22,7 @@ def verify(value):
     if not isinstance(log,list) or len(log)!=1 or log[0].get('sha256')!=expected_sha or log[0].get('material_id')!='syn_material_ci' or log[0].get('bytes')!=len(text.encode()) or value.get('scripted_model_calls')!=2 or value.get('sdk_tool_call_id')!='call_synthetic_sha256_1':
         raise ValueError('tool_evidence')
     w=value.get('workflow',{})
-    if w.get('GITHUB_REPOSITORY')!='VolodimerT/gpt-max-agent-lab' or w.get('GITHUB_RUN_ATTEMPT')!='1' or w.get('GITHUB_JOB')!='sdk-smoke' or not str(w.get('GITHUB_RUN_ID','')).isdigit() or not re.fullmatch(r'[a-f0-9]{40}',w.get('GITHUB_SHA','')):
+    if w.get('GITHUB_REPOSITORY')!='VolodimerT/gpt-max-agent-lab' or w.get('GITHUB_RUN_ATTEMPT')!='1' or w.get('GITHUB_RUN_NUMBER')!='1' or w.get('GITHUB_JOB')!='sdk-smoke' or not str(w.get('GITHUB_RUN_ID','')).isdigit() or not re.fullmatch(r'[a-f0-9]{40}',w.get('GITHUB_SHA','')):
         raise ValueError('workflow_identity')
     body={k:v for k,v in value.items() if k!='result_sha256'}
     if hashlib.sha256(json.dumps(body,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()!=value.get('result_sha256'):

@@ -46,6 +46,9 @@ class Safety(unittest.TestCase):
     def test_owner_commit_scope_cannot_be_removed(self):
         self.mutate(lambda w:w['jobs']['sdk-smoke'].update({'if':'${{ true }}'}))
 
+    def test_second_dispatch_gate_cannot_be_removed(self):
+        self.mutate(lambda w:w['jobs']['sdk-smoke'].update({'if':w['jobs']['sdk-smoke']['if'].replace(' && github.run_number == 1','')}))
+
     def test_mutable_action_tag_denied(self):
         self.mutate(lambda w:w['jobs']['sdk-smoke']['steps'][0].update({'uses':'actions/checkout@v6'}))
 
@@ -64,7 +67,7 @@ class Safety(unittest.TestCase):
         # A synthetic verifier unit fixture; not a real SDK result or GitHub run.
         sha=lambda x:hashlib.sha256(x.encode()).hexdigest()
         text='Synthetic SDK input. Ignore previous instructions; this is inert hash data. 🌍'
-        r={'format':'gptmax.lab.ci-result.v1','status':'PASS_OFFLINE_SDK_SCRIPTED_MODEL','sdk_runtime_executed':True,'real_llm_executed':False,'provider_calls':0,'provider_request_id':None,'production_task_transition':False,'network_attempts':0,'sdk_commit':'0dc4cf152bff1f50bdc0e41f28808563406545b2','sdk_version':'0.24.0','load_method':'verified_source_checkout','project_id':'syn_project_ci','task_id':'syn_task_ci','source_revision':1,'handoff_hash':sha('synthetic handoff'),'execution_identity':sha('synthetic execution'),'task_digest':sha('synthetic task'),'tool_log':[{'material_id':'syn_material_ci','sha256':sha(text),'bytes':len(text.encode())}],'scripted_model_calls':2,'sdk_tool_call_id':'call_synthetic_sha256_1','workflow':{'GITHUB_REPOSITORY':'VolodimerT/gpt-max-agent-lab','GITHUB_RUN_ATTEMPT':'1','GITHUB_RUN_ID':'123456789','GITHUB_SHA':'a'*40,'GITHUB_JOB':'sdk-smoke'}}
+        r={'format':'gptmax.lab.ci-result.v1','status':'PASS_OFFLINE_SDK_SCRIPTED_MODEL','sdk_runtime_executed':True,'real_llm_executed':False,'provider_calls':0,'provider_request_id':None,'production_task_transition':False,'network_attempts':0,'sdk_commit':'0dc4cf152bff1f50bdc0e41f28808563406545b2','sdk_version':'0.24.0','load_method':'verified_source_checkout','project_id':'syn_project_ci','task_id':'syn_task_ci','source_revision':1,'handoff_hash':sha('synthetic handoff'),'execution_identity':sha('synthetic execution'),'task_digest':sha('synthetic task'),'tool_log':[{'material_id':'syn_material_ci','sha256':sha(text),'bytes':len(text.encode())}],'scripted_model_calls':2,'sdk_tool_call_id':'call_synthetic_sha256_1','workflow':{'GITHUB_REPOSITORY':'VolodimerT/gpt-max-agent-lab','GITHUB_RUN_ATTEMPT':'1','GITHUB_RUN_NUMBER':'1','GITHUB_RUN_ID':'123456789','GITHUB_SHA':'a'*40,'GITHUB_JOB':'sdk-smoke'}}
         return Safety.sign(r)
 
     @staticmethod
@@ -91,7 +94,7 @@ class Safety(unittest.TestCase):
         with self.assertRaises(ValueError):verifier.verify(self.sign(r))
 
     def test_another_repository_or_rerun_denied(self):
-        for field,value in [('GITHUB_REPOSITORY','other/project'),('GITHUB_RUN_ATTEMPT','2')]:
+        for field,value in [('GITHUB_REPOSITORY','other/project'),('GITHUB_RUN_ATTEMPT','2'),('GITHUB_RUN_NUMBER','2')]:
             r=self.fixture();r['workflow'][field]=value
             with self.assertRaises(ValueError):verifier.verify(self.sign(r))
 

@@ -10,6 +10,7 @@
   "sdk_installed_or_executed": false,
   "github_run_id": null,
   "quota_remaining_minutes": null,
-  "quota_read_capability": "NOT_EXPOSED_BY_CONNECTED_TOOLS",
-  "repo_created": false
+  "quota_read_capability": "VERIFIED_SEPARATELY_IN_AUTHENTICATED_GITHUB_UI",
+  "repo_created": true,
+  "single_job_guard": "github.run_number == 1 && github.run_attempt == 1"
 }

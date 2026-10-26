@@ -1,7 +1,7 @@
 {
   "format": "gptmax.lab.policy.v1",
   "proposed_repository": "VolodimerT/gpt-max-agent-lab",
-  "repository_created": false,
+  "repository_created": true,
   "must_be_private": true,
   "owner_gate": "ONE_OWNER_APPROVED_FREE_ONLY_RUN",
   "runner": "ubuntu-24.04",
@@ -20,5 +20,7 @@
   "artifact_upload_enabled": false,
   "permission": "contents:read",
   "paid_jobs_authorized": false,
-  "billing_quota_verified": false
+  "billing_quota_verified": true,
+  "workflow_run_number_allowed": 1,
+  "run_attempt_allowed": 1
 }

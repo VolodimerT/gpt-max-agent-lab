@@ -1,12 +1,14 @@
-# Private SDK laboratory — prepared, not created or executed
+# Private synthetic SDK laboratory — created; execution pending
 
 Proposed repository: **VolodimerT/gpt-max-agent-lab**, private, dedicated to this synthetic experiment. This package is not a GPT MAX source repository, backup or production adapter. It contains no project memory, user sources, database, access token or model API key.
 
-Current state: **BLOCKED_OWNER_GATE**. No repository has been created, no workflow uploaded, no runner started and no GitHub Actions quota consumed by this task. Account identity was confirmed through the connected GitHub profile; searches for GPT MAX/gpt-max returned no accessible dedicated repository. Search visibility is not proof that none exists outside the connection. Existing unrelated repositories must never be used.
+Current state: **REPOSITORY_CREATED / INITIAL_DISPATCH_UNCONFIRMED / SDK_NOT_EXECUTED**. The owner authorized this private repository and one free-only standard Linux job. The reviewed original package is commit `a9908b29d251d6ff41ebac672b0edb9b88aa084c`. One browser dispatch request produced no run ID; both UI and official repository run reads still showed zero runs. No SDK PASS is claimed.
+
+A stricter gate now permits **workflow run number1 and attempt1 only**. This prevents a second job if a previously delayed dispatch appears. A subsequent run record may be skipped; skipped is not SDK execution. Removing or bypassing this gate requires a new owner decision. This is a safeguard for one bounded experiment, not a permanent execution service. Account free quota and the blocking zero-dollar Actions budget were verified separately in the authenticated GitHub billing UI; recheck before a delayed dispatch. No billing data, credentials or private project memory are stored in this repository.
 
 ## Exactly what the workflow will do
 
-One owner-triggered `workflow_dispatch` on `main`, bound to the exact reviewed lab commit. The private repository, owner actor, first run attempt and explicit free-only confirmation are checked before scheduling its single standard `ubuntu-24.04` job. No push/PR/schedule trigger. Job timeout: **10 minutes**. `GITHUB_TOKEN`: **contents:read** only; checkout credentials are not persisted. No model API, secret, custom runner, cache, artifact upload or deployment.
+One owner-triggered `workflow_dispatch` on `main`, bound to the exact reviewed lab commit. The private repository, owner actor, first workflow run number, first attempt and explicit free-only confirmation are checked before scheduling its single standard `ubuntu-24.04` job. No push/PR/schedule trigger. Job timeout: **10 minutes**. `GITHUB_TOKEN`: **contents:read** only; checkout credentials are not persisted. No model API, secret, custom runner, cache, artifact upload or deployment.
 
 The SDK is checked out from the official public repository at immutable commit `0dc4cf152bff1f50bdc0e41f28808563406545b2`. The runtime requirements were exported **offline** from that commit's uv.lock using `uv --frozen --no-dev --no-emit-project`: **43 exact package pins, 691 SHA-256 entries**, environment markers retained. `pip --require-hashes --only-binary --no-deps` installs those wheels inside a fresh venv. Source commit, clean worktree and version are checked before importing the actual SDK directly from source. The SDK explicitly supports a version fallback for source execution; no package metadata is fabricated and no build backend is downloaded.
 
@@ -18,7 +20,7 @@ Evidence appears as bounded synthetic JSON and SHA-256 in job logs. Logs/step su
 
 ## Free quota is a separate prerequisite
 
-GitHub documents included quotas for private standard runners (Free: 2,000 minutes/month; Pro: 3,000). These are account-wide allowances, not this account's remaining balance. The connected operations do not expose current account billing usage/plan controls, so remaining minutes and blocked overages are **not verified**. A boolean workflow input is an owner attestation, not a billing API check.
+GitHub documents included quotas for private standard runners (Free: 2,000 minutes/month; Pro: 3,000). These are account-wide allowances, not this account's remaining balance. The connected operations do not expose current account billing usage/plan controls, so billing was checked separately in the authenticated browser UI; that current snapshot is retained in private operator evidence. A boolean workflow input is an owner attestation, not a billing API check.
 
 Before running, the owner must establish at least **10 included standard Linux minutes** remain and paid overages cannot be charged. Check the actual account's usage and effective spending control; an alert-only budget is insufficient. Other workflows share the allowance. Do not add a payment method, increase a budget or switch to a larger runner to unblock the test. If free-only execution cannot be established, leave the workflow disabled/unrun.
 
@@ -30,13 +32,13 @@ Official references:
 
 ## One owner gate
 
-After reviewing this exact package, the required separate authorization is:
+The owner granted the following bounded authorization; it does not authorize more than one job:
 
 > Разрешаю создать PRIVATE VolodimerT/gpt-max-agent-lab, загрузить только этот synthetic-only пакет и выполнить один manual workflow_dispatch на стандартном ubuntu-24.04, максимум 10 минут, без секретов, model API, cache, artifacts и paid overages. Подтверждаю: минимум 10 бесплатных минут осталось, платное превышение заблокировано. Доступ коннектора — только к новому lab-репозиторию, если он потребуется.
 
 If quota/overage facts are not yet checked, do not make that confirmation or run the job. A permission to create the repository alone does not authorize a paid job. No runner exists to inspect until a repository/run is actually authorized; `ubuntu-24.04` is a proposed standard hosted label, not a provisioned server.
 
-After authorization, import only this directory into the new repository. The existing GPT MAX Git repository and all other projects remain untouched. Once the reviewed lab commit is known, dispatch with that exact SHA and the free-only checkbox. There is no actual lab commit or run ID yet.
+After authorization, import only this directory into the new repository. The existing GPT MAX Git repository and all other projects remain untouched. Once the reviewed lab commit is known, dispatch with that exact SHA and the free-only checkbox. The current exact lab commit must be supplied at dispatch. No run ID or successful SDK result has yet been observed.
 
 ## Local checks and the next gate
 

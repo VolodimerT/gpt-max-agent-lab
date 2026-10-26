@@ -14,7 +14,7 @@ def check(root=ROOT):
     if job['runs-on']!='ubuntu-24.04' or job['timeout-minutes']!=10:raise ValueError('runner_or_budget')
     if workflow['on']['workflow_dispatch']['inputs']['free_only_confirmed']['default'] is not False:
         raise ValueError('owner_gate_default')
-    required=["github.event.repository.private == true","github.repository == 'VolodimerT/gpt-max-agent-lab'","github.actor == 'VolodimerT'","github.run_attempt == 1","inputs.free_only_confirmed == true","github.sha == inputs.lab_commit","github.ref == 'refs/heads/main'"]
+    required=["github.event.repository.private == true","github.repository == 'VolodimerT/gpt-max-agent-lab'","github.actor == 'VolodimerT'","github.run_attempt == 1","github.run_number == 1","inputs.free_only_confirmed == true","github.sha == inputs.lab_commit","github.ref == 'refs/heads/main'"]
     if any(x not in job['if'] for x in required):raise ValueError('owner_or_commit_gate')
     actions=[]
     for step in job['steps']:
