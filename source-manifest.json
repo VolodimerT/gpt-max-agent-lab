@@ -1,0 +1,15 @@
+{
+  "sdk_commit": "0dc4cf152bff1f50bdc0e41f28808563406545b2",
+  "upstream_uv_lock_git_blob": "95363f08a0cd2b5448e919708618c892fb1475ed",
+  "upstream_uv_lock_sha256": "a81fec0eb505aec861dff092a605a0be8629a0896b1b4c59ed5d2b2967def005",
+  "runtime_requirements_sha256": "92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9",
+  "export_tool": "uv 0.13.4",
+  "export_mode": "offline frozen no-dev no-emit-project; no installation attempted",
+  "package_pins": 43,
+  "sha256_entries": 691,
+  "sdk_installed_or_executed": false,
+  "github_run_id": null,
+  "quota_remaining_minutes": null,
+  "quota_read_capability": "NOT_EXPOSED_BY_CONNECTED_TOOLS",
+  "repo_created": false
+}

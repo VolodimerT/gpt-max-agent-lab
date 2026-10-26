@@ -1,0 +1,98 @@
+{
+  "name": "GPT MAX isolated SDK offline smoke",
+  "on": {
+    "workflow_dispatch": {
+      "inputs": {
+        "free_only_confirmed": {
+          "description": "Owner confirms >=10 included Linux minutes remain and paid overages are blocked; authorize one run only",
+          "type": "boolean",
+          "required": true,
+          "default": false
+        },
+        "lab_commit": {
+          "description": "Exact reviewed lab commit SHA to execute",
+          "type": "string",
+          "required": true
+        }
+      }
+    }
+  },
+  "permissions": {
+    "contents": "read"
+  },
+  "concurrency": {
+    "group": "isolated-sdk-offline-smoke",
+    "cancel-in-progress": false
+  },
+  "jobs": {
+    "sdk-smoke": {
+      "if": "${{ github.event.repository.private == true && github.repository == 'VolodimerT/gpt-max-agent-lab' && github.actor == 'VolodimerT' && github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && inputs.free_only_confirmed == true && github.sha == inputs.lab_commit && github.ref == 'refs/heads/main' }}",
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 10,
+      "defaults": {
+        "run": {
+          "shell": "bash",
+          "working-directory": "lab"
+        }
+      },
+      "env": {
+        "OPENAI_AGENTS_DISABLE_TRACING": "1",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PIP_NO_CACHE_DIR": "1",
+        "PIP_DISABLE_PIP_VERSION_CHECK": "1"
+      },
+      "steps": [
+        {
+          "name": "Checkout reviewed private lab only",
+          "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "with": {
+            "ref": "${{ inputs.lab_commit }}",
+            "path": "lab",
+            "persist-credentials": false,
+            "fetch-depth": 1,
+            "submodules": false,
+            "lfs": false
+          }
+        },
+        {
+          "name": "Checkout pinned public SDK source",
+          "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "with": {
+            "repository": "openai/openai-agents-python",
+            "ref": "0dc4cf152bff1f50bdc0e41f28808563406545b2",
+            "path": "lab/sdk-source",
+            "persist-credentials": false,
+            "fetch-depth": 1,
+            "submodules": false,
+            "lfs": false
+          }
+        },
+        {
+          "name": "Select fixed Python",
+          "uses": "actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "with": {
+            "python-version": "3.12.14",
+            "check-latest": false
+          }
+        },
+        {
+          "name": "Check synthetic package and dependency pins",
+          "run": "python -I ci/check_package.py"
+        },
+        {
+          "name": "Install hash-locked runtime wheels only",
+          "run": "python -m venv .venv\n.venv/bin/python -m pip --isolated install --disable-pip-version-check --no-input --index-url https://pypi.org/simple --require-hashes --only-binary=:all: --no-deps --no-cache-dir -r requirements.lock\n.venv/bin/python -m pip check"
+        },
+        {
+          "name": "Execute SDK loop with scripted model, no credentials",
+          "run": "mkdir -p results\nset +e\ntimeout --signal=TERM --kill-after=2s 20s env -i PATH=\"$PATH\" OPENAI_AGENTS_DISABLE_TRACING=1 PYTHONDONTWRITEBYTECODE=1 GITHUB_ACTIONS=true GITHUB_RUN_ID=\"$GITHUB_RUN_ID\" GITHUB_RUN_ATTEMPT=\"$GITHUB_RUN_ATTEMPT\" GITHUB_SHA=\"$GITHUB_SHA\" GITHUB_REPOSITORY=\"$GITHUB_REPOSITORY\" GITHUB_JOB=\"$GITHUB_JOB\" .venv/bin/python -I ci/run_smoke.py > results/sdk-smoke.json\nstatus=$?\ncat results/sdk-smoke.json\nif [ \"$status\" -eq 0 ]; then .venv/bin/python -I ci/verify_result.py results/sdk-smoke.json; status=$?; fi\nexit \"$status\""
+        },
+        {
+          "name": "Record bounded synthetic evidence in job logs, no artifacts/cache",
+          "if": "${{ always() }}",
+          "run": "if [ -f results/sdk-smoke.json ]; then sha256sum results/sdk-smoke.json; fi\nprintf \"SDK smoke result is in the preceding step. This workflow performs no model inference and no production writes.\\n\" >> \"$GITHUB_STEP_SUMMARY\""
+        }
+      ]
+    }
+  }
+}
