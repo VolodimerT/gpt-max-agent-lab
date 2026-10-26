@@ -47,7 +47,7 @@ class Safety(unittest.TestCase):
         self.mutate(lambda w:w['jobs']['sdk-smoke'].update({'if':'${{ true }}'}))
 
     def test_second_dispatch_gate_cannot_be_removed(self):
-        self.mutate(lambda w:w['jobs']['sdk-smoke'].update({'if':w['jobs']['sdk-smoke']['if'].replace(' && github.run_number == 1','')}))
+        self.mutate(lambda w:w['jobs']['sdk-smoke'].update({'if':w['jobs']['sdk-smoke']['if'].replace(' && github.run_number == 2','')}))
 
     def test_mutable_action_tag_denied(self):
         self.mutate(lambda w:w['jobs']['sdk-smoke']['steps'][0].update({'uses':'actions/checkout@v6'}))
