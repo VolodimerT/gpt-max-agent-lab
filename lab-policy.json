@@ -3,7 +3,7 @@
   "proposed_repository": "VolodimerT/gpt-max-agent-lab",
   "repository_created": true,
   "must_be_private": true,
-  "owner_gate": "ONE_OWNER_APPROVED_FREE_ONLY_RUN",
+  "owner_gate": "SECOND_FREE_ONLY_JOB_SEPARATE_AUTHORIZATION_REQUIRED",
   "runner": "ubuntu-24.04",
   "job_timeout_minutes": 10,
   "sdk_commit": "0dc4cf152bff1f50bdc0e41f28808563406545b2",
@@ -21,6 +21,9 @@
   "permission": "contents:read",
   "paid_jobs_authorized": false,
   "billing_quota_verified": true,
-  "workflow_run_number_allowed": 1,
-  "run_attempt_allowed": 1
+  "workflow_run_number_allowed": 2,
+  "run_attempt_allowed": 1,
+  "stage": "LIFECYCLE_CANDIDATE_NOT_EXECUTED",
+  "second_job_authorized": false,
+  "prerequisite_sdk_run_id": "40419365384"
 }
