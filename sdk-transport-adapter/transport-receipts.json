@@ -1,0 +1,22 @@
+[
+  {
+    "format": "gptmax.sdk-transport-receipt.v1",
+    "mode": "contract_fixture",
+    "request_sha256": "76b5d8c7fa60e2f3489b423199ff70334ab7ce901364faee63f2202420a266ae",
+    "response_sha256": "a477d4a3a79e1ba9876dce6f31ec7808265409d6f967e6c06d29fa5ea9745a14",
+    "invocation_id": "280d8102cfb14900a2f21b8a80667a4a",
+    "capability_id": "c6b03f68c9c64ba9acf3eefc541ad731",
+    "run_id": "1e036077ed794129b9f5bdcc21fe837e",
+    "lease_id": "0a67e786372f49a98da0b83228178231",
+    "source": {
+      "runner_sha256": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
+      "python_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "requirements_sha256": null,
+      "sdk_commit": null
+    },
+    "sdk_runtime_executed": false,
+    "real_llm_executed": false,
+    "OS_isolation_verified": false,
+    "task_transition": false
+  }
+]

@@ -1,0 +1,1333 @@
+diff --git a/docs/SDK-TRANSPORT-ADAPTER-CANDIDATE.md b/docs/SDK-TRANSPORT-ADAPTER-CANDIDATE.md
+new file mode 100644
+index 0000000..9b3572c
+--- /dev/null
++++ b/docs/SDK-TRANSPORT-ADAPTER-CANDIDATE.md
+@@ -0,0 +1,53 @@
++# SDK transport adapter — isolated preparation, no new SDK run
++
++Base core `805725b89e2ccee7a3553210f86776cfa1b93412` / draft PR6. This candidate adds a checked host→Python process transport and a dormant pinned SDK/ScriptedModel runner. It changes no production Site/Worker route/config/schema, grants, memory, access, schedules or paid resources. SDK0.24.0 / source0dc4cf152bff1f50bdc0e41f28808563406545b2 stays pinned. Existing43-package/691-hash requirements lock is reused byte-for-byte (SHA92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9). No installation or fourth Actions job is performed in this stage.
++
++## Two explicit modes
++
++- **contract_fixture**: a real isolated-environment Python subprocess computes the fixed synthetic SHA. It imports no Agents SDK and reports sdk_runtime_executed=false/model_calls0. This is a transport/lifecycle test, never a mock SDK PASS.
++- **pinned_sdk_scripted**: separate allowSdkExecution gate, exact clean source checkout/version, requirements pin, interpreter/runner hashes and explicit SDK model/tool. Missing runtime/source/gate gives BLOCKED/refusal, never fallback to fixture. The path is prepared but has NOT been executed here. The SDK testing helper is from the pinned upstream SDK, not a fabricated agents package. It would run one Agent/Runner with ScriptedModel2calls/one fixed function tool, tracing disabled and no provider.
++
++The current Broker accepts the fixture profile only. asBrokerFixtureTool refuses pinned_sdk_scripted; current Core result protocol cannot import an actual SDK execution by relabeling it as a fixed tool. A future real SDK Broker profile/activation needs separate reviewed provenance support and actual smoke evidence. The standalone SDK smoke is not a production task, not owner approval and not Agent complete/verify.
++
++## Transport boundary
++
++SdkTransport defaults off. Host config chooses the absolute interpreter/runner, hashes, SDK checkout and frozen lock; task input cannot choose executable, arguments, path, tools or materials. Preflight preserves the configured virtualenv executable path while hashing its resolved binary; executing the realpath would incorrectly lose venv site-packages. The actual SDK source must have exact Git HEAD, clean status and no extra/ignored import source or symlinks under src. Dependencies still need the frozen installation and a real import check in the separately authorized runner.
++
++The fixed request binds fresh invocation nonce, capability ID, project/task/run/lease, original execution identity/handoff/revision, engine, material hash/bytes, budget, expiry and source pins. Only the fixed text is included; no actor email, private memory, task body, approval receipt, signed capability, signing key or mTLS credential is sent to the child. The transport is a trusted Broker-internal call, not a new public capability-authentication endpoint.
++
++Python runs with -I/-B, an empty private temporary cwd and a small allowlisted environment. No inherited OPENAI_API_KEY/GITHUB_TOKEN/other parent secrets. stdin/stdout<=16KiB,stderr<=4KiB. JSON keys and canonical output are strict, preventing duplicate-key/replay/mixed-log acceptance. Result identities, request/response hashes, output, source pins, engine and truthful fixture/SDK mode are checked. stderr contents and exception payloads are never surfaced; only fixed error codes. Timeout/cancel terminates the child process group with bounded escalation. An attempted/ambiguous invocation is not retried by the same transport object; durable cross-process one-use/recovery remains the responsibility of the existing Core/Broker/retained anchor.
++
++Broker passes the authorized run/lease context to the tool. Fixture results retain the existing signed result format with executor_implementation=synthetic_python_transport_fixture_no_sdk and requested_engine_executed=false. The existing Node fixed tool and historical receipts remain compatible. Python audit hooks deny network/process attempts as defense in depth. They and process separation are NOT an OS sandbox; privileged host/native extensions are outside the proved boundary.
++
++## Real checks in this stage
++
++Local positive checks use the real stdlib Python child or clearly named trusted fault fixtures; NONE is a real SDK execution. Negative checks cover default-off/owner gate/missing SDK, wrong interpreter/runner pins, project/actor/engine/scope changes, duplicate request, parallel same-run spawn, child SDK lies, nonce/run/source substitution, duplicate/mixed/oversized output, secret environment isolation, stderr redaction, cancellation/timeout/no retry, venv-path preservation and legacy bridge-result rejection. A real local mTLS Core→recovery-protected Broker→Python fixture→signed result/receipt cycle checks current lease/anchor and exact retry without another process. SDK transport timeouts remain TIMED_OUT in Broker.
++
++Separate verify-sdk-transport.mjs checks request/response/receipt format and hash/identity bindings without importing transport validators. Its PASS explicitly reports SDK_execution_attested=false and execution_authorized=false: unsigned child output is not proof that SDK code ran. The existing independent signature/journal verifier checks the signed fixture Broker cycle. A future SDK PASS needs actual pinned runner/job/source/log readbacks in addition to format checks.
++
++## Prepared owner gate, not activated automation
++
++sdk-transport-workflow.candidate.json is outside .github/workflows. It is a dormant manual-only template, not a registered workflow/schedule. A future owner decision must authorize Lab-only reviewed package merge/registration and ONE fourth standard Linux free-only job; current scope does not authorize any of these actions.
++
++The template requires private exact repository/actor/main/ref/commit, workflow run_number1/attempt1, both default-false owner flags,10minute timeout and contents/actions READ permissions only. It refuses unless the only other Lab runs are exactly the three recorded successful jobs. Actions are40-SHA pinned; Python3.12.14/Node24.22.1, official SDK source pin, existing hash-locked wheels, no artifact/cache upload, no production access and no provider secrets. Dependency downloads occur only in the future setup phase; the child has a clean environment and denies network. Billing quota/paid-overage blocking must be freshly verified by the owner before enabling the free_only_confirmed input; this template does not establish a current free quota or alter budgets.
++
++GitHub requires workflow registration on the default branch before dispatch. There is therefore NO active run link now. Do not reuse old workflow/approval sessions or rerun any of the first three jobs. Registration changes the Lab commit; lab_commit input must be that exact future reviewed commit, not the candidate's earlier head. No dispatch/registration/merge is performed here.
++
++## Reproduction and next checkpoint
++
++Use an isolated exact base805725b and apply only this matching delta after hash/apply-check. Existing package-lock dependencies only; no pip install in the current blocked environment.
++
++```sh
++node --test test/sdk-transport.test.mjs
++node experimental/protected-execution/sdk-transport-smoke.mjs --contract-fixture
++npm run build
++node --test test/*.test.mjs
++npm run build
++node experimental/protected-execution/verify-sdk-transport.mjs CONTRACT_SMOKE_JSON
++```
++
++The future authorized SDK command is sdk-transport-smoke.mjs --sdk-root PINNED_CHECKOUT --python LOCKED_VENV/bin/python --lock requirements-sdk.lock --owner-confirmed-synthetic-run. It is supplied for review, NOT run in this stage. The Lab package includes a self-contained runtime copy with exact hashes so that the future job need not fetch private Core data. Worker fingerprint excludes experimental host files; Git and separate source hashes are required.
++
++Next: obtain separately authorized isolated SDK runtime/single job, run the NEW transport smoke and check actual run/head/job/log evidence. Only then review a real-SDK Broker provenance profile and activation proposal. Production deploy/flag/real grants/private export, new secrets/servers/payment, merge/workflow registration/job and actual provider inference remain separately gated. Global anchor rollback, external-host PKI, OS isolation and live LLM execution are still NOT_VERIFIED.
++
++Primary references: https://developers.openai.com/api/docs/guides/agents/sdk ; https://github.com/openai/openai-agents-python/tree/0dc4cf152bff1f50bdc0e41f28808563406545b2/src/agents/testing . Existing verified bridge source is reused for API conventions; old results are not rebound to new runs.
+diff --git a/experimental/protected-execution/broker.mjs b/experimental/protected-execution/broker.mjs
+index 71b6b38..7d5b340 100644
+--- a/experimental/protected-execution/broker.mjs
++++ b/experimental/protected-execution/broker.mjs
+@@ -6,6 +6,7 @@ export class Broker {
+  constructor({path,enabled=false,project,peer,capabilityKey,resultKey,coreClient,clock=Date.now,tool=fixedTool,timeoutMs=30000,heartbeatMs=250}){
+   must(timeoutMs>=20&&timeoutMs<=30000&&heartbeatMs>=10&&heartbeatMs<=1000,'invalid_runtime');
+   this.store=new Store(path);Object.assign(this,{enabled,project,peer,capabilityKey,resultKey,coreClient,clock,tool,timeoutMs,heartbeatMs});this.pending=new Map();
++  this.executorKind=tool.executorKind??'synthetic_node_fixed_tool_no_sdk';must(['synthetic_node_fixed_tool_no_sdk','synthetic_python_transport_fixture_no_sdk'].includes(this.executorKind),'unactivated_executor_profile');
+  }
+  close(){must(this.pending.size===0,'broker_busy');this.store.close();}
+  validate(envelope){
+@@ -66,18 +67,18 @@ export class Broker {
+    renew(start.lease_until);
+    timer=setTimeout(()=>abort('tool_timeout'),Math.min(this.timeoutMs,c.expires_at-this.clock(),30000));
+    heartbeat=setInterval(async()=>{if(watchBusy||!active)return;watchBusy=true;try{const s=await this.call('/heartbeat',row,{lease_id:row.lease_id});if(active){if(s.state!=='RUNNING'||s.run_id!==row.run_id||s.lease_id!==row.lease_id)abort('core_terminal');else renew(s.lease_until);}}catch{if(active)abort('revalidation_or_transport_failed');}finally{watchBusy=false;}},this.heartbeatMs);
+-   const output=await Promise.race([this.tool({signal:controller.signal}),abortPromise]);
++   const output=await Promise.race([this.tool({signal:controller.signal,capability:c,run_id:row.run_id,lease_id:row.lease_id}),abortPromise]);
+    must(canonical(output)===canonical({operation:'sha256_synthetic_text',output_sha256:c.scope.materials[0].sha256}),'tool_output_denied');
+    active=false;clearInterval(heartbeat);clearTimeout(timer);clearTimeout(leaseTimer);controller.abort();
+    const journal=[{sequence:1,event:'fixed_tool_started',capability_id:id,run_id:row.run_id},{sequence:2,event:'fixed_tool_finished',capability_id:id,run_id:row.run_id,output_sha256:output.output_sha256}];
+-   const result=resultPayload(c,row.run_id,row.lease_id,journal);validateResult(result,c,row.run_id,row.lease_id);row.result=signed(result,this.resultKey,RESULT_DOMAIN);
++   const result=resultPayload(c,row.run_id,row.lease_id,journal,this.executorKind);validateResult(result,c,row.run_id,row.lease_id);row.result=signed(result,this.resultKey,RESULT_DOMAIN);
+    this.store.transaction(()=>{this.store.save(id,row);this.store.event(id,'candidate_persisted',{result_hash:sha(row.result)});});
+    // Revalidation occurs again in complete. A result never changes Agent MAX task state.
+    const complete=await this.call('/complete',row,{lease_id:row.lease_id,result:row.result});must(complete.state==='FINISHED','result_not_accepted');await this.acceptReceipt(id,row,complete);
+   }catch(e){
+-   const code=e.code||'execution_failed';let state=['tool_timeout','lease_expired','lease_expired_before_tool'].includes(code)?'TIMED_OUT':'DENIED';
++   const code=e.code||'execution_failed';let state=['tool_timeout','sdk_transport_timeout','lease_expired','lease_expired_before_tool'].includes(code)?'TIMED_OUT':'DENIED';
+    // A lost response after start/complete is ambiguous; persist the candidate and require reconciliation.
+-   if(['RUNNING'].includes(this.store.get(id).state)&&!['tool_output_denied','tool_timeout','lease_expired','revalidation_or_transport_failed','core_terminal'].includes(code))state='INDETERMINATE';
++   if(['RUNNING'].includes(this.store.get(id).state)&&!['tool_output_denied','tool_timeout','sdk_transport_timeout','lease_expired','revalidation_or_transport_failed','core_terminal'].includes(code))state='INDETERMINATE';
+    if(this.store.get(id).lease_id&&(!e.code||e.code==='transport_timeout'))state='INDETERMINATE';
+    const r=this.store.get(id);if(r.result)state='AWAITING_RECEIPT';this.mark(id,state,code);
+   }finally{active=false;clearTimeout(timer);clearTimeout(leaseTimer);clearInterval(heartbeat);controller.abort();}
+diff --git a/experimental/protected-execution/contract.mjs b/experimental/protected-execution/contract.mjs
+index 4f9b1b5..adceeeb 100644
+--- a/experimental/protected-execution/contract.mjs
++++ b/experimental/protected-execution/contract.mjs
+@@ -32,10 +32,11 @@ export function validateCapability(c){
+  must(['proposal_id','approval_request_id','committed_request_id'].every(k=>isId(c.approval_receipt[k]))&&c.approval_receipt.content_hash===c.policy_pin.content_hash&&c.approval_receipt.memory_revision===c.policy_pin.memory_revision&&Number.isSafeInteger(c.approval_receipt.accepted_project_revision)&&c.approval_receipt.accepted_project_revision<=c.core_revision,'approval_binding');
+ }
+ export function binding(c){return {capability_id:c.capability_id,project_id:c.project_id,task_id:c.task_id,execution_identity:c.handoff.execution_identity,policy_hash:c.policy_pin.content_hash,core_revision:c.core_revision,scope_hash:sha(c.scope),engine_hash:sha(c.engine),handoff_hash:c.handoff.handoff_hash,handoff_revision:c.handoff.handoff_revision};}
+-export function resultPayload(c,run,lease,journal){return {format:'gptmax.synthetic-broker-result.v1',...binding(c),run_id:run,lease_id:lease,operation:'sha256_synthetic_text',material_sha256:sha(TEXT),output_sha256:sha(TEXT),journal,executor_implementation:'synthetic_node_fixed_tool_no_sdk',requested_engine_executed:false,provider_calls:0,network_calls:0,cost_usd_cents:0,task_transition:false};}
++export function resultPayload(c,run,lease,journal,executor='synthetic_node_fixed_tool_no_sdk'){return {format:'gptmax.synthetic-broker-result.v1',...binding(c),run_id:run,lease_id:lease,operation:'sha256_synthetic_text',material_sha256:sha(TEXT),output_sha256:sha(TEXT),journal,executor_implementation:executor,requested_engine_executed:false,provider_calls:0,network_calls:0,cost_usd_cents:0,task_transition:false};}
+ export function validateResult(result,c,run,lease){
+  exact(result,Object.keys(resultPayload(c,run,lease,[])));
+  must(Array.isArray(result.journal)&&result.journal.length===2,'invalid_evidence');
+  const wanted=[{sequence:1,event:'fixed_tool_started',capability_id:c.capability_id,run_id:run},{sequence:2,event:'fixed_tool_finished',capability_id:c.capability_id,run_id:run,output_sha256:sha(TEXT)}];
+- must(canonical(result)===canonical(resultPayload(c,run,lease,wanted)),'result_binding_or_output');
++ must(['synthetic_node_fixed_tool_no_sdk','synthetic_python_transport_fixture_no_sdk'].includes(result.executor_implementation),'unactivated_executor_profile');
++ must(canonical(result)===canonical(resultPayload(c,run,lease,wanted,result.executor_implementation)),'result_binding_or_output');
+ }
+diff --git a/experimental/protected-execution/requirements-sdk.lock b/experimental/protected-execution/requirements-sdk.lock
+new file mode 100644
+index 0000000..b88358b
+--- /dev/null
++++ b/experimental/protected-execution/requirements-sdk.lock
+@@ -0,0 +1,734 @@
++annotated-types==0.7.0 \
++    --hash=sha256:1f02e8b43a8fbbc3f3e0d4f0f4bfc8131bcb4eebe8849b8e5c773f3a1c582a53 \
++    --hash=sha256:aff07c09a53a08bc8cfccb9c85b05f1aa9a2a6f23728d790723543408344ce89
++anyio==4.14.2 \
++    --hash=sha256:9f505dda5ac9f0c8309b5e8bd445a8c2bf7246f3ce950121e45ea15bc41d1494 \
++    --hash=sha256:cfa139f3ed1a23ee8f88a145ddb5ac7605b8bbfd8592baacd7ce3d8bb4313c7f
++attrs==25.3.0 \
++    --hash=sha256:427318ce031701fea540783410126f03899a97ffc6f61596ad581ac2e40e3bc3 \
++    --hash=sha256:75d7cefc7fb576747b2c81b4442d4d4a1ce0900973527c011d1030fd3bf4af1b
++certifi==2025.8.3 \
++    --hash=sha256:e564105f78ded564e3ae7c923924435e1daa7463faeab5bb932bc53ffae63407 \
++    --hash=sha256:f6c12493cfb1b06ba2ff328595af9350c65d6644968e5d3a2ffd78699af217a5
++cffi==2.1.1 ; platform_python_implementation != 'PyPy' \
++    --hash=sha256:046bfc24911b37851ee1b51aab8bffe713d89c68c6a057b09484ce9fd5f69b4e \
++    --hash=sha256:06c72bb76605a4b0cd0aad6930b69d4baf7dd5d806cfc409b824191099700e66 \
++    --hash=sha256:0beceaabe56af686895136a2de78db54ecd8e4046b236b8fd6d6cb61389e9bf2 \
++    --hash=sha256:154852545011f779917b11c78db2358d095da62a9a172b78ad0a583ee5adc0d0 \
++    --hash=sha256:194cffa889098ced9976c3fc6340305e43f6303657d298da55366907c05c22d6 \
++    --hash=sha256:19ee6127ee34de7d83ce3d371ebc5ed91addbdcc39f9ab15ce4eb35a4e534971 \
++    --hash=sha256:1a18a57b58cfb21fc28d72e876acf10eaed67a1ed96226f92af4df681d571c4c \
++    --hash=sha256:1aa5645c30469b09530c4ebca77ebf8f17618293c58f8549cb1a543a50236e7d \
++    --hash=sha256:1dea0e4d7d4f11f619fe8c1d76caf49e24405b4b5743c0e3be16a500ecd930c9 \
++    --hash=sha256:208f941bb9d18e768138677f0a6d2ce01f590df56043dda1df1535ac57c88517 \
++    --hash=sha256:210019b6c7cf07f081b4c54635c8cf744377001350e29cc0f81c4377b4797735 \
++    --hash=sha256:246fa40ce8645a614ff682e0b70f37134e460eaf93a775e0cbe3cca585a67a80 \
++    --hash=sha256:25792eac27877609e7bb06d42ff88278a6624fff2ba9bbb523c09616b117e80f \
++    --hash=sha256:27350daa11d4f10c540e6e89dada4c54feb7256ad03e9a4dc075ebad7ba360d1 \
++    --hash=sha256:28907ab9bfb6aa13184cfc17c6b8e1023c5ab6fd7076d8c20a35e59fe04f8f29 \
++    --hash=sha256:2ae64be792b8966f2c69538199728b290e34726562896df1e5dc8ffd8d8188e8 \
++    --hash=sha256:31348097ff5bbe827ccc41795d4dd099d9f0625e7def00ee653c137a490c2a6c \
++    --hash=sha256:3143d81e29e1e20a9ce10901ec369012947876596f75a222235965f2b7ae832e \
++    --hash=sha256:3222ba5d678f80a030e6afbcc33dc1ae5cb45facabb61cee2c7016b8432fde48 \
++    --hash=sha256:3311ed60d36f83378794e1009ac6258bafbf81f7888b4caa7b35a521e3f95813 \
++    --hash=sha256:334644fbac4eff73d985a17a91226df55d0f394160c4cfb880e084c8f7161cac \
++    --hash=sha256:34e261f78cb6ceaaa36f42f2613f4380d94d9c759a9c73c769ee6e0247364632 \
++    --hash=sha256:363e05fa78e15116c3c32c210ee36884fd6b9afa6d440e47112c3bd511d64cb6 \
++    --hash=sha256:398aff33cee2767e3e781d2554c54bd0dff386bb437581e0d8011fde1a942ec1 \
++    --hash=sha256:3d22a20b1fb1632cc72c22f95f7b0d2961c3e1c235f245ba4c606c4771035659 \
++    --hash=sha256:42a494cee34437f05546455144f2b5d9ac09b1face62bcfce597d2e521066688 \
++    --hash=sha256:42e2f76b9455f5a9a844f770bf3e200ed3da0e15f5df3db9c31fe80b04b3d004 \
++    --hash=sha256:42f6930c31dc7f50732c9ae793c2786c7b6b044195967bbdde40bb9be81c4cc0 \
++    --hash=sha256:456a61fa52d579ebf9df2e9552ead5129855dbaff6c1e5a9b1bc408809bdc062 \
++    --hash=sha256:471cee653ae88de62096552e6d24ccb4a5adb8c8c9f10b5054d0122c15bf2779 \
++    --hash=sha256:49cbc70e6542d4ccccb936558d1064a8012541e78f821f955cff24e357776c94 \
++    --hash=sha256:4a7c934f7360e8cd64fe9efadcbd10c7c6364f531e432b9a4bf5ccbc9e0e8b50 \
++    --hash=sha256:4be96343e422f2dfcd12ab5c9f5aebe03f82f737c6bffeca6830b3875cb44aab \
++    --hash=sha256:4f42141fc14250de6dde5ee7ea4432be017252d91f19c5ad043c084cea629cac \
++    --hash=sha256:507a24c282e0f42f8ed737cf048572cbf580468da5555764a8331735e9c736b6 \
++    --hash=sha256:51b31d1c98274844cfd7838ce00bfc27c7423a4dc00fc0772fc3331c2cc90676 \
++    --hash=sha256:58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1 \
++    --hash=sha256:5a59cc1c4442bc3d5c703bf720b51138d0bfc173618807c9ee2490a7541dd3d9 \
++    --hash=sha256:5bb4e7ea95dcd6a014a6fef62e62467d67d8e582326443f3d68e71d6320a9fcf \
++    --hash=sha256:5c58fe613dc5e5336357eff555824a314d8e43282600435c8d1cb6a7a2fedd13 \
++    --hash=sha256:5e7cecbaadb83884793e05828cee59b210b24583b9c7425d0ba6a754fe22eb4e \
++    --hash=sha256:616f097f2fe415bc92a247f02e11f634e1f9e9a83d327e3c915c15089c87869e \
++    --hash=sha256:63bbfd5ded17c4840ac07cd8f1c21ba9d9708141f840b324f422f41b207e3973 \
++    --hash=sha256:64faea20f4e2613363a1a9b9c7dd73058f3ecd00133a511e72ad7c511658f527 \
++    --hash=sha256:661c298b4821edebead0c91edd2b00374d67ad7c5a1f7a91d4442633b79d6a72 \
++    --hash=sha256:68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890 \
++    --hash=sha256:6a8dddef476fab96d066d578fc88526767b836ab5ab21754e1d5bf3879c31c7c \
++    --hash=sha256:6e192623c49c94421616a5778fba35cf0d5a8d000650c1967ef4448ee5cdd990 \
++    --hash=sha256:7225e4514edb64eb6740324353e0da0711954fd8d7da4576755b1c6e09b697cd \
++    --hash=sha256:75f80557d1389eddbd0de2681f6a390a0c5338c31ddaa821381c203fc3fd50d9 \
++    --hash=sha256:770de9db11e84213beec501cfcaa013b019820ca881e03344dea5844f7876d94 \
++    --hash=sha256:7750c6449dff7864bb9bb27ddfb0267756189201a3afc911d82b3caacd70dfc3 \
++    --hash=sha256:7bde5e4cc5c10140859842b9d383af292b22639a4dffb725314baf45968cef80 \
++    --hash=sha256:7ce713ace7c0e4520535b42b77eaa742c16dab813978064913e5a3cf82973b41 \
++    --hash=sha256:7da0c5eff80f0197f3b3d1232ec5a682a9325f4ae9016a78f5f5ca35f9ced1f5 \
++    --hash=sha256:7dbb61fe3a7699468030f71bbe5f8a0e326a151daa91beb11a6fc1f980c55e1c \
++    --hash=sha256:811bd1e21d32de12efca32393a0ab3f5133b54fce9bd44b8bd77ab07da14bf6a \
++    --hash=sha256:8ef53b2de9bcb9197d31854256575d59dbac0cba72ac627bb291ef5eceb74be4 \
++    --hash=sha256:937c0052c05a31ca1daf18de3158eed4dbfcb9cc107adbea227728d647be701e \
++    --hash=sha256:9d2055050ea716bd38b7f7f1579c275386646b4894c155a3e2f3cd62ed41b7c6 \
++    --hash=sha256:9f8d177621de5cb38ee3e731eda45d421db093ec0739f46a5594babda7987a98 \
++    --hash=sha256:a2d7755bef5a12ed488f4ef1f1b69ee9191d7396083b755a5d2295f6edb4768b \
++    --hash=sha256:a48d62ab9d6f4f98c983223a547af44be6ca3691074c31cecced6facd3ba2dc1 \
++    --hash=sha256:a4f00aa42f75d6e4595e8866e748cc1705adc0cddfeb2ca86d0d03993d63ba03 \
++    --hash=sha256:a6e721d4b0e45d5b65e87534470e67b18dcd092c83f68fba09f152b9cbc061af \
++    --hash=sha256:a730a083190634c65cca36ba5f489531576ebd79bcd5c8e172130f6453127231 \
++    --hash=sha256:a931079504ecc49efed7744c476a5c343a92fabf66dec2db95edb1b2fdc770e2 \
++    --hash=sha256:aa9511c62d14da7aacc9b4bf51f3f697a621e83b2d6919008243c3aad168eea3 \
++    --hash=sha256:ab36d55f9ed2d067327667c2fea18dda018eb628dd6347aa01dda6cf1f5d3836 \
++    --hash=sha256:ad2c86c495b899d862ea0f4b42891b8713a3bd45dd4105c7fd51c2a72f39f3a5 \
++    --hash=sha256:aeae0e330c9f6acd681f647d46cefd30c29f93e3392882e792e82080c9691399 \
++    --hash=sha256:b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96 \
++    --hash=sha256:b5bdfd1c873d4e093aabc0ca84c4ca6dbc4f752afb5c86f146d9742580c9da2e \
++    --hash=sha256:baed1e86cc735622097354b9d1281406caf42ff42a886d29faa8e8d1630333be \
++    --hash=sha256:c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf \
++    --hash=sha256:c26608d2222fb1e94487e4a387d85f13eb55d5ed725cb25a0c589ac4ee60e7bc \
++    --hash=sha256:c7659f22557c5a0bc4855cd635f55edec690cc008a40768527762cb9fb263455 \
++    --hash=sha256:c8c69575568085ba0b1b10c0249d779a214aea6f6522e949a0fc9fb0fcb449d0 \
++    --hash=sha256:c8d2c9fd1f2d16f780d15127abb050d13d1a76c03a4bd87d7e4980e45e511e12 \
++    --hash=sha256:ca82be1a1d406ecfe1d25dc16cb33488e5a16bf4438c9fb590484ea29d92478b \
++    --hash=sha256:cc572dace3f60ef98d7b12ff411d20f5362feb31a0439eab0085bbfd349982d7 \
++    --hash=sha256:d18e5ac0f2f03f4f518d3e23db0f0cad7faa1da8620e9c09461d443bbf6e6692 \
++    --hash=sha256:d28630f5854ab07ab1fd4aba756de52326c82e6be15d414b12793f1975048b54 \
++    --hash=sha256:d9c275eaacd24aa73f94ffd6de08fc3f932424d8b6c376f4bed7cde376fe7bc3 \
++    --hash=sha256:da0e573f9f97159390c89d9f1a9e41908b66d408cc5b58d08cf3847d844c531b \
++    --hash=sha256:dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be \
++    --hash=sha256:dddad92b554513a31f272570678ba307fb9f618f05e3d4a5eacafff9eae03e1d \
++    --hash=sha256:df423d40ee8654634421812bc3b196da3f9bd7d32929da813f8394c4348a5358 \
++    --hash=sha256:df913725b79db7bcf03448f36b7bf8815363417d5b58deecf9305e3e30f0f21a \
++    --hash=sha256:e0bcb7e0f677f543555d2adff3bf19c05f66cdb4796e5ff602442ab2fe3c4ef7 \
++    --hash=sha256:e2d65b31f36619cda3999b78b2aa9632e76b78448e7a56fc4240824200e7c4fc \
++    --hash=sha256:e6e8cff14d6fb0be70a09c0bdc58096f501952d04624ebf867e0e56da2df8960 \
++    --hash=sha256:f16c709686a78c727bbbf059f92b0bf41c6fc60deec706d2dc19f529175a6125 \
++    --hash=sha256:f24fb43132a4c6b4cb4eb029492919b2db645be6808d738f244fd146c03c32cb \
++    --hash=sha256:f53e442b08449d42821fa4a4fba000095af9f62742a500f978a9f557ec44339a \
++    --hash=sha256:f5cfbc5fe74540d335175b656c725d74d90e3730c626d92575eea35029d9afaa \
++    --hash=sha256:f81b3b8f3d4e343550fa4baa0e479bba9f2d29ce9c2e9b51d1ce1718d7442fcf \
++    --hash=sha256:f8ec5e643a9a937f64e1999eb9f75d072263751912dc5cd06d3c85f8f44be7c3 \
++    --hash=sha256:fb92203a88b3d3053034db775110081c49d28be6551923805e039924093761e4 \
++    --hash=sha256:fcd22650c908d7b7da162bbfaab594a1227a15d1643a98c68b122ac642fa2264
++charset-normalizer==3.4.3 \
++    --hash=sha256:00237675befef519d9af72169d8604a067d92755e84fe76492fef5441db05b91 \
++    --hash=sha256:02425242e96bcf29a49711b0ca9f37e451da7c70562bc10e8ed992a5a7a25cc0 \
++    --hash=sha256:027b776c26d38b7f15b26a5da1044f376455fb3766df8fc38563b4efbc515154 \
++    --hash=sha256:07a0eae9e2787b586e129fdcbe1af6997f8d0e5abaa0bc98c0e20e124d67e601 \
++    --hash=sha256:0cacf8f7297b0c4fcb74227692ca46b4a5852f8f4f24b3c766dd94a1075c4884 \
++    --hash=sha256:0e78314bdc32fa80696f72fa16dc61168fda4d6a0c014e0380f9d02f0e5d8a07 \
++    --hash=sha256:13faeacfe61784e2559e690fc53fa4c5ae97c6fcedb8eb6fb8d0a15b475d2c64 \
++    --hash=sha256:14c2a87c65b351109f6abfc424cab3927b3bdece6f706e4d12faaf3d52ee5efe \
++    --hash=sha256:1606f4a55c0fd363d754049cdf400175ee96c992b1f8018b993941f221221c5f \
++    --hash=sha256:18343b2d246dc6761a249ba1fb13f9ee9a2bcd95decc767319506056ea4ad4dc \
++    --hash=sha256:18b97b8404387b96cdbd30ad660f6407799126d26a39ca65729162fd810a99aa \
++    --hash=sha256:1bb60174149316da1c35fa5233681f7c0f9f514509b8e399ab70fea5f17e45c9 \
++    --hash=sha256:1e8ac75d72fa3775e0b7cb7e4629cec13b7514d928d15ef8ea06bca03ef01cae \
++    --hash=sha256:2001a39612b241dae17b4687898843f254f8748b796a2e16f1051a17078d991d \
++    --hash=sha256:30a96e1e1f865f78b030d65241c1ee850cdf422d869e9028e2fc1d5e4db73b92 \
++    --hash=sha256:30d006f98569de3459c2fc1f2acde170b7b2bd265dc1943e87e1a4efe1b67c31 \
++    --hash=sha256:31a9a6f775f9bcd865d88ee350f0ffb0e25936a7f930ca98995c05abf1faf21c \
++    --hash=sha256:320e8e66157cc4e247d9ddca8e21f427efc7a04bbd0ac8a9faf56583fa543f9f \
++    --hash=sha256:3cd35b7e8aedeb9e34c41385fda4f73ba609e561faedfae0a9e75e44ac558a15 \
++    --hash=sha256:3cfb2aad70f2c6debfbcb717f23b7eb55febc0bb23dcffc0f076009da10c6392 \
++    --hash=sha256:416175faf02e4b0810f1f38bcb54682878a4af94059a1cd63b8747244420801f \
++    --hash=sha256:41d1fc408ff5fdfb910200ec0e74abc40387bccb3252f3f27c0676731df2b2c8 \
++    --hash=sha256:42e5088973e56e31e4fa58eb6bd709e42fc03799c11c42929592889a2e54c491 \
++    --hash=sha256:4ca4c094de7771a98d7fbd67d9e5dbf1eb73efa4f744a730437d8a3a5cf994f0 \
++    --hash=sha256:53cd68b185d98dde4ad8990e56a58dea83a4162161b1ea9272e5c9182ce415e0 \
++    --hash=sha256:585f3b2a80fbd26b048a0be90c5aae8f06605d3c92615911c3a2b03a8a3b796f \
++    --hash=sha256:6aab0f181c486f973bc7262a97f5aca3ee7e1437011ef0c2ec04b5a11d16c927 \
++    --hash=sha256:6cf8fd4c04756b6b60146d98cd8a77d0cdae0e1ca20329da2ac85eed779b6849 \
++    --hash=sha256:6fb70de56f1859a3f71261cbe41005f56a7842cc348d3aeb26237560bfa5e0ce \
++    --hash=sha256:6fce4b8500244f6fcb71465d4a4930d132ba9ab8e71a7859e6a5d59851068d14 \
++    --hash=sha256:73dc19b562516fc9bcf6e5d6e596df0b4eb98d87e4f79f3ae71840e6ed21361c \
++    --hash=sha256:74d77e25adda8581ffc1c720f1c81ca082921329452eba58b16233ab1842141c \
++    --hash=sha256:78deba4d8f9590fe4dae384aeff04082510a709957e968753ff3c48399f6f92a \
++    --hash=sha256:86df271bf921c2ee3818f0522e9a5b8092ca2ad8b065ece5d7d9d0e9f4849bcc \
++    --hash=sha256:8dcfc373f888e4fb39a7bc57e93e3b845e7f462dacc008d9749568b1c4ece096 \
++    --hash=sha256:939578d9d8fd4299220161fdd76e86c6a251987476f5243e8864a7844476ba14 \
++    --hash=sha256:96b2b3d1a83ad55310de8c7b4a2d04d9277d5591f40761274856635acc5fcb30 \
++    --hash=sha256:b256ee2e749283ef3ddcff51a675ff43798d92d746d1a6e4631bf8c707d22d0b \
++    --hash=sha256:b89bc04de1d83006373429975f8ef9e7932534b8cc9ca582e4db7d20d91816db \
++    --hash=sha256:bd28b817ea8c70215401f657edef3a8aa83c29d447fb0b622c35403780ba11d5 \
++    --hash=sha256:c6dbd0ccdda3a2ba7c2ecd9d77b37f3b5831687d8dc1b6ca5f56a4880cc7b7ce \
++    --hash=sha256:c6e490913a46fa054e03699c70019ab869e990270597018cef1d8562132c2669 \
++    --hash=sha256:c6f162aabe9a91a309510d74eeb6507fab5fff92337a15acbe77753d88d9dcf0 \
++    --hash=sha256:c6fd51128a41297f5409deab284fecbe5305ebd7e5a1f959bee1c054622b7018 \
++    --hash=sha256:cc34f233c9e71701040d772aa7490318673aa7164a0efe3172b2981218c26d93 \
++    --hash=sha256:cc9370a2da1ac13f0153780040f465839e6cccb4a1e44810124b4e22483c93fe \
++    --hash=sha256:ccf600859c183d70eb47e05a44cd80a4ce77394d1ac0f79dbd2dd90a69a3a049 \
++    --hash=sha256:ce571ab16d890d23b5c278547ba694193a45011ff86a9162a71307ed9f86759a \
++    --hash=sha256:cf1ebb7d78e1ad8ec2a8c4732c7be2e736f6e5123a4146c5b89c9d1f585f8cef \
++    --hash=sha256:d0e909868420b7049dafd3a31d45125b31143eec59235311fc4c57ea26a4acd2 \
++    --hash=sha256:d716a916938e03231e86e43782ca7878fb602a125a91e7acb8b5112e2e96ac16 \
++    --hash=sha256:d79c198e27580c8e958906f803e63cddb77653731be08851c7df0b1a14a8fc0f \
++    --hash=sha256:e28e334d3ff134e88989d90ba04b47d84382a828c061d0d1027b1b12a62b39b1 \
++    --hash=sha256:fb6fecfd65564f208cbf0fba07f107fb661bcd1a7c389edbced3f7a493f70e37 \
++    --hash=sha256:fb7f67a1bfa6e40b438170ebdc8158b78dc465a5a67b6dde178a46987b244a72 \
++    --hash=sha256:fd10de089bcdcd1be95a2f73dbe6254798ec1bda9f450d5828c96f93e2536b9c \
++    --hash=sha256:fdabf8315679312cfa71302f9bd509ded4f2f263fb5b765cf1433b39106c3cc9
++click==8.2.1 ; sys_platform != 'emscripten' \
++    --hash=sha256:27c491cc05d968d271d5a1db13e3b5a184636d9d930f148c50b038f0d0646202 \
++    --hash=sha256:61a3265b914e850b85317d0b3109c7f8cd35a670f963866005d6ef1d5175a12b
++colorama==0.4.6 ; sys_platform == 'win32' \
++    --hash=sha256:08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44 \
++    --hash=sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6
++cryptography==50.0.1 \
++    --hash=sha256:01f41478cf33fc605a6a089cd56d28b45c6c0b45a1928b61797f2621a04bac71 \
++    --hash=sha256:05ba322c4da95b262a212c345af888ef2c37c88c0509756ea00a0e6d68850f23 \
++    --hash=sha256:16c5ecd954b3330ebfb6605eca4fd952da8bef376551d5cc264534e3770a9ee6 \
++    --hash=sha256:2a93d05e34d5f67fba6f891fe85d929999baa7195e853923ea6d7576c9e68c5e \
++    --hash=sha256:2b34d76a652ea2b6faf777c35df230c5637842cd904e04f16230c3f9f03e4361 \
++    --hash=sha256:2ebbfb0f1fed745e91796e3e1080a1440423fdae8ece1b995a1d80883a409054 \
++    --hash=sha256:30a125032e5642a21ff816e021152bd4e7e94f03eff3f4b7fca41cd22bc3110f \
++    --hash=sha256:330fbb252391c596f1ae42c5754449dc924e6ad012dca8efe0d703f9f2d12ec6 \
++    --hash=sha256:359e62deae718bce96170e223fdcb6357e4fbd3bb7a3a75f4430763532560e49 \
++    --hash=sha256:407fe2b6db00939c05c0e945e9914238f2f0a430974839429dafc82b1ee6bee5 \
++    --hash=sha256:42be3bb70596b3abe4ac097b75be223e8b3ab614a0e5de068e3dcc54d71d6149 \
++    --hash=sha256:4c4188f7c0cf655be5c06342b817ed0f9595b69ffa2b12026e5353eed29dea88 \
++    --hash=sha256:51593d180cf6d179bde5c5d065bed81386b1f381656ae7d042b7ffc87a9895ad \
++    --hash=sha256:51afcfceb15597cf2635068e4ac9a56b2abde622edde17f37d85fd7b5306497a \
++    --hash=sha256:53e279950892dc102c6b4e52af03ae5ea92fac572a1ddab78ca73a997f62b69f \
++    --hash=sha256:55d16b1ef3ee0958d893a977b19777887e546c9954ea81b200c3301a864013f2 \
++    --hash=sha256:5dd9bda1c12b4162f6ff568eeb5e0ff956c28d14406e875cfe8a63a2d414ff20 \
++    --hash=sha256:5fe002589592ed749ce77fe0695fcbd3500dd61d7d6db5858a7544c612fa8e45 \
++    --hash=sha256:5fe939deeb161024a6be98229c953b6591fef1f41214497a78fe793a244c017f \
++    --hash=sha256:693c99b49bd37d0d096e4334c10232c77248c415b98d35236094cdf96d57258b \
++    --hash=sha256:76de83fbd91ac49c0feaaa983d0748fd7a53176afac5fb3bf7478d244f0eb527 \
++    --hash=sha256:79bf008d1f9af6071c797ad133e39915dfee7614f18f18f4db9072eb715064a3 \
++    --hash=sha256:804728ce710890870f3aaa344b2e161172d258d768ac139d02cfd9092d0d94e6 \
++    --hash=sha256:8921d58f426793c5f1b47f0b59575780de9a095214958d0eb37d909593db8367 \
++    --hash=sha256:8df2de9102026855887e4587084f6eabd80ed0f345b8ad8a7ac27ab9bf4723e0 \
++    --hash=sha256:9cb3cb952cf5a8abd50c782a98a89d71699715e802fe349704b47f2425b42a94 \
++    --hash=sha256:9dde0a357190eb3b1da1bb9ab750e9c85cba82ca5977aa0836cbb94e92611239 \
++    --hash=sha256:9ebcdd5519be9b652a46f507817a74591774fc3d6923ac364e4dfa64e36b291b \
++    --hash=sha256:a0b1a59e3a089064a0ec309e9428c8e3ae4e161419d20ac33600767e83fc658a \
++    --hash=sha256:a255449073358275b64b67d3f595f268bbef70e72b6edb65e0c70c735bf739c9 \
++    --hash=sha256:a8f40ea47330e71b594a7e246898f93177c259490c63183dbaf9e571d71ed9a5 \
++    --hash=sha256:ac02b07824d4d1001bd4367599f839c19cb171924c796e52c23508ac14c2c0cc \
++    --hash=sha256:aed8db4f6d71c51efb89530e12d9464e7bf2923d46c3205dc794a2a93f8c0648 \
++    --hash=sha256:b8f852c65863251b9e3a1b8c150ce21e59b522dbb6a7d4bc80e680d38388e986 \
++    --hash=sha256:be224a65493ec5b74a158ff22a5522ce4a5ca1e543c647a3a4730d4a09e5f959 \
++    --hash=sha256:ca83d00d9e69cd5eb63f2e69c3a5a59e0cecae5ae14c6ae0b35830fe3b37bad0 \
++    --hash=sha256:cbf74a81765ee67413503ca6e26dcc4f6f5a519822436cc0a1b97aab6c1b8a17 \
++    --hash=sha256:d63ae8f6481fec907ac0f588eee8a90aefde112c633131fe540e5711ddbb5a4e \
++    --hash=sha256:e22dfed744bd4002e909464cb23d2f0b05c6f3113a79ef2e9864a53db737c733 \
++    --hash=sha256:e2ca8fd1b6b4b82a1c4cb02841d0837e3c12336c2e24b520ab8ab3b969733d8f \
++    --hash=sha256:e74591e283fe6eb956416c929eb58262a719fe0311fd9054c62c3350ed8760d8 \
++    --hash=sha256:f74455bb086a85d5e81246412602aaa97ed095e504cd40dd261ef50be42205bf \
++    --hash=sha256:fb4b9672d389c738b175c4166e78310f8a70358886aacd9173ee03a85ffdc671 \
++    --hash=sha256:fc3ed7ebd2a8c96f5b166de0ab9b624996bef3b07bbeb19364dfb78222c22c80 \
++    --hash=sha256:fd3718b960d0b5dd213cdf03f3bcb7000e69dda0de8b956061947ff6bcff5558 \
++    --hash=sha256:ff838d62ec1bfce4f9ba7fa16f4a7b554cd8d0c299e6be37502161a660c84eef
++exceptiongroup==1.3.1 ; python_full_version < '3.11' \
++    --hash=sha256:8b412432c6055b0b7d14c310000ae93352ed6754f70fa8f7c34141f91c4e3219 \
++    --hash=sha256:a7a39a3bd276781e98394987d3a5701d0c4edffb633bb7a5144577f82c773598
++griffelib==2.0.1 \
++    --hash=sha256:59f39eabb4c777483a3823e39e8f9e03e69df271a7e49aee64e91a8cfa91bdf5 \
++    --hash=sha256:b769eed581c0e857d362fc8fcd8e57ecd2330c124b6104ac8b4c1c86d76970aa
++h11==0.16.0 ; sys_platform != 'emscripten' \
++    --hash=sha256:4e35b956cf45792e4caa5885e69fba00bdbc6ffafbfa020300e549b208ee5ff1 \
++    --hash=sha256:63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86
++httpcore2==2.12.0 ; sys_platform != 'emscripten' \
++    --hash=sha256:7e04258ce01013d7d615e5b910a3b27fac937d7a95038227e79652b4ba3b4ceb \
++    --hash=sha256:9293522bba0aa7c4c8e9e3f040c16575bd8868e155a77fa30c7a9085a5eae648
++httpx2==2.12.0 \
++    --hash=sha256:7631fe9887a8a2275f4a2540e053aa670fcc50742864a9ae7c66e609fdcf12cf \
++    --hash=sha256:cc8b6eecb8661c146b8f89a60e97456ee086e91a784ed31ac450c3a9e613dd36
++httpx2-jsfetch==1.0 ; python_full_version >= '3.12' and sys_platform == 'emscripten' \
++    --hash=sha256:70a0e3eabfef7cce5ad9c629f7d01ca05e418f586646f4ddf14782e4c1454c60 \
++    --hash=sha256:cb916b707601e69a07721aabc8f3f6659be3a6893bc1ff5c6f9e02241df2da32
++idna==3.18 \
++    --hash=sha256:7f952cbe720b688055e3f87de14f5c3e5fdaa8bc3928985c4077ca689de849a2 \
++    --hash=sha256:ffb385a7e039654cef1ab9ef32c6fafe283c0c0467bba1d9029738ce4a14a848
++importlib-metadata==8.7.0 \
++    --hash=sha256:d13b81ad223b890aa16c5471f2ac3056cf76c5f10f82d6f9292f0b415f389000 \
++    --hash=sha256:e5dd1551894c77868a30651cef00984d50e1002d06942a7101d34870c5f02afd
++jiter==0.17.0 \
++    --hash=sha256:00b5a98df3e3a3e8cf7b619f4ac2f8bf975bbf3d95d02c5d17b8dbfe5c8b8245 \
++    --hash=sha256:00d783a779c5664e16dbad5e3a3c3a75e128b07dd5f4765159658d9210a50ca5 \
++    --hash=sha256:0239520085cac678e77a606fd7e3f1c60c371d719790c5e3807388d3da4354c2 \
++    --hash=sha256:02a360707033d8cef53f7f3480817a1489177a259ec6ec01e98c37e0b922ddca \
++    --hash=sha256:02adebb7ce6413c44d40af9ad59d1c1cd79630ccdcb6f7bdd2d461e48c03d8f9 \
++    --hash=sha256:03e432f226a453851079fb84cd17c6da9991eab723e28d716f14ae3d906e0c12 \
++    --hash=sha256:0619d806e260ecf0c2a64521942c94af5d547c9ec99b55ae4f51b538b5576a76 \
++    --hash=sha256:073dc68c1a700c8fc480e877864a6b6ffc887533e261f4380c08c16bf09d057a \
++    --hash=sha256:0b52d52035b3907c5b1f6277857b29c1cbfc965e24e0f27330dbed83edb591ec \
++    --hash=sha256:10c5349312e5cb02b7a21e123a57665afa895953f05bf252a9dd4c13a572b7ab \
++    --hash=sha256:10cd64a5720ad7f809ac5466ff1705813f1b6b510f195a73acafba0ac0e1f675 \
++    --hash=sha256:10f5558eed511b830488003449d942bd75829ad6257dc58cb9a03e596a7777b1 \
++    --hash=sha256:11902505d401691720f5785c15b02204248526edee11b635cd6c40cd52b81599 \
++    --hash=sha256:155be7355bdb7ca76ab0961be8982c225f964a5c073a83984183f22391cc29fc \
++    --hash=sha256:16dd0c1baf098ae70b8f3616574eb3fedf34e26670b89e16a7e67561f737ed2d \
++    --hash=sha256:1b18434638228c0c184281609bf3d9459026a0f1ea48fb76c205e3ef72069caa \
++    --hash=sha256:29f49b325e0234e4ad9ecca5b861ffbd09b95ccac9bd46fa55841b6e56eea5fe \
++    --hash=sha256:2c45ad7c973ef33fe5114a953377b35a95240f4542c0724d9f781e47dc24bac7 \
++    --hash=sha256:300ce01ab0215e3dea4d00090143c909aedc65c0f809b3c07983e1d038f291b9 \
++    --hash=sha256:30793a24a31e968969757c9e08d830cbb15a2cd3c4959b4498b38f4b1c2258eb \
++    --hash=sha256:30c692d567ba206c7cca38c9d1d0ccc70c9786290173c184d871ca12e9981ed7 \
++    --hash=sha256:32aaaa764604496610a3ad2d98503ae88ccb2fbe769e892ff4533e778e85f708 \
++    --hash=sha256:362bb47423886d45a9f705d2d9d4008c6eedd4e41eb1bab4e96fb6daa06b33fd \
++    --hash=sha256:36ee6e69027396664e59995b9a635a947a5304ee9837279584a0bb8145c8f6b8 \
++    --hash=sha256:370d8fe5bf201dc6925e8a84c81ac7291f74d9fd1778234fc79d517064a5c76b \
++    --hash=sha256:37150a9e02e869475854fa20b7d0d5e26d18d0f8bc17293999973ff27e99ae7a \
++    --hash=sha256:37f33d327900bf2879613b3363fd48df97b4232d0c41f54bcf2e790c2fc40a71 \
++    --hash=sha256:3ad556afc289f15d2b181b941982d01f06190863c07440185b9f354e1bd2def3 \
++    --hash=sha256:3bf4dc2b84a464117fb097d15a25c58d100d2692888e3b0d92df5b48ed16b7c0 \
++    --hash=sha256:3c1a5336c04a41b1f1cf9572e294aec27cc569767ff73de7bf87a91f0bea7cb9 \
++    --hash=sha256:3e05f5adbf68c4bd11e1610f394034d984152988e84be6f8314235ce6f2139e5 \
++    --hash=sha256:40d2c240f8f80b5b0f201b29f0ae129c81448c60c772227a41747b5e0026f6a2 \
++    --hash=sha256:42b0260445251b1bc520a63baa94a32d88e0f931fba234f1764db7feb7c72174 \
++    --hash=sha256:454c4997d73cc466c71fd565d91e603b0274e48ea0c6b0b7a7aee6967e4ceb7c \
++    --hash=sha256:455e4ab35cb2a4a91a8404e08fd3c621bae433922e59bf1c494fe20a426b013b \
++    --hash=sha256:4607ec7d93355fbc25b8dc5189153cf21d66063b9f9cd04dd2774e6e783f9b6a \
++    --hash=sha256:470e1b1e4c42f1ead2189166a299691871a2df5056c976e7fb96feafaf5f9d44 \
++    --hash=sha256:492f37230bbf9581ab2c17bcda862c249afb9ae2e3ab2dd6db59943bc4cc3153 \
++    --hash=sha256:4dfbfe5a6e1e80a7082af559f66386405025ec278833e0c649f69cbc6e1004cc \
++    --hash=sha256:4e3f052c671d5f425cca5ea5901cf11a831369fba4a55a3862cab93c323b4c3b \
++    --hash=sha256:5078ab00664307fab2019b522a93aeb191122789f085daf5fd9e362154021d4a \
++    --hash=sha256:51e1519d676a9f14dad9c2a411170d43b022ddb7989562df4e849b261ce127b2 \
++    --hash=sha256:523c499235fb65add25d4bb01b1c4709ce695efdc7deb6c0a7bc515b5c44e0fb \
++    --hash=sha256:545c36a0f3b2238c242cc9785439d3242a871b7bc39fe3f441bcaa07bf3aa83e \
++    --hash=sha256:55d0e0e613a3f9ad600cf436e0e2b8057d1b52bcf1d91b2d36ac53451231e6a8 \
++    --hash=sha256:5888fe5abc1ca2fa834a3e1b4c7ef0dcece286a7d7e95a609ef0934b777b9fc9 \
++    --hash=sha256:58df29268a95e910f17db7ec9178eb7f15aa8619aaca3575275c4e6b3f4fe4c5 \
++    --hash=sha256:59bddbe6f9ffecc68d641e1e2d619ce64cf8a9e9eeb74e5c518f74fc87abf1b0 \
++    --hash=sha256:5a52a430d04225ffde633e6840bf2381d34c019ff98526b5929755b9052fb199 \
++    --hash=sha256:5bf350452a43173e69e1fc74847c57a60e3d7515807287f29849baa2a85d8718 \
++    --hash=sha256:5c23849235d2142ce444b2b8c6eceee9f82f4cc0bd5c9081602e4155c6197807 \
++    --hash=sha256:61aed66ee042b3b49ef85fdf75714234d055d89d8496ac1c6e47f89e7a30d5e4 \
++    --hash=sha256:6219adaf59711ba7063a52496e8ec6d3fa3e209d7827d83eee3b2abc780a1744 \
++    --hash=sha256:64846211a2debe7c071d2146d2283d2b0c1c93dc8fd5fb7794faac2ca6061b5c \
++    --hash=sha256:686c93d86f2b426c803024b805bd161a6cd10e9627c23e901640eab646c0ad8a \
++    --hash=sha256:6871973bfbd4408f7f1c632b30bbb5bbd9671c1bc8650af6823e24b7be13709b \
++    --hash=sha256:6af5b74073bd25bae695e6d00919f6a9be7ed5a9f8836d981eb1ffe84139e6fb \
++    --hash=sha256:6b303d88e6a0bda789ec4b7801c7bad68e27230ba1fe4baffc756d1fbd32dc9d \
++    --hash=sha256:6cb41cd1432f1dc19a231cf70b54d42b2c9f05085155859263fce06fa4d41388 \
++    --hash=sha256:6cf564d43c4388149ca58ee571d0f5ccf875e20d1fd4662fd94cc0d1ea3b10ef \
++    --hash=sha256:6eb6aedeb7352b8f3b6af9cbd67983840165c00428e63f1b420a85885128ea31 \
++    --hash=sha256:70f19a2ca8429f91e82eeffb2f51cb87bc2d6e953b009b91a92d29c3a16ccb03 \
++    --hash=sha256:71dbd74314c5df52a1bccf7b8bca46d14e943af7a2012e73b23f49977ef194c8 \
++    --hash=sha256:73b64e69c4150748e020356d958af94bec33c70a0a93d665cfa8f6d580fe1a63 \
++    --hash=sha256:746243a080b4ca790b8499af3d7cf9825d5f5987933950cd818e767ee353d826 \
++    --hash=sha256:755079792868ce5d4938e83b91a0939b34fb858a1ca65a104f2d771bea57faa1 \
++    --hash=sha256:7573e80232c5bcf80c24c038cf7e53a463f5c3b1dd1dd4109d66304f4dccc233 \
++    --hash=sha256:76eb4a5c20e86f9f848286f167024890f2862258a965d254774deb7fc1545ca1 \
++    --hash=sha256:77f6aac0137309b31448c1bdcda4c6c77077664a6d018ece8d94019c68a5a5b9 \
++    --hash=sha256:785a216bbaf8f15fc974e964ced7322cd3d774bb0e86949edd78c6bffd6ba35b \
++    --hash=sha256:7b68d3495d95da120651a5628c7ebadee84ed001a1b76e6afc325c42482f15b5 \
++    --hash=sha256:8079849db9a1371bfd90bad088458a8fb836261879df2233cc9632464ecf64e1 \
++    --hash=sha256:81c83c0abe614446a283d994d2c07c4f58632dea2cdf66ba9e2921bb8ccd593e \
++    --hash=sha256:826871c42cebaae22f0a2b5673a4a1a75c851bb2d13b3c17764a630a6b298984 \
++    --hash=sha256:84963d3f395ef5e9a32ce47155e08a7962fa292c159a10cb98b931cef1416925 \
++    --hash=sha256:84ac78df457e1ee3f7e733bd114823302ae8c5ad5542d7e6647d92ffaa090a04 \
++    --hash=sha256:86d703d9faa1ffc8ae4e9de0fa007712ed2171b5c0d93811a8e2e105ac729b0d \
++    --hash=sha256:86f3f9343a288eb85a81ef20a752b2f84564296636db54a9fff0b5c8deaf1df2 \
++    --hash=sha256:8adca2e793288e5f1bb29279bb439d0d3cfbb50eddca7e7e6ffd42ff4f482406 \
++    --hash=sha256:8c21265b251d99bbb40080d178a8953e35601d3a1564e05c4de4c0d2ca616797 \
++    --hash=sha256:8c286860abfe8b100cac1c02e225e5776eb9216edd71ba17cdb237da4af32bc9 \
++    --hash=sha256:8f770b0c77e5fac482e1ba03ca1a7e18286bfb213d749932a00a7e4cd5de5e06 \
++    --hash=sha256:93946d89fa04d5ba64dd323a8dd8d901676cb8a3c81d99ae4f6c051a9b4c3f2f \
++    --hash=sha256:96b8b0c6dc5d78682f54a450785e075aa929cde768304cad363cd4efba5a82ac \
++    --hash=sha256:9bd3caac219df476dd0cc3fe01d2f1581ed588906feac767abd9614c1c12f8b3 \
++    --hash=sha256:a277f97eba7d66b1ee27eb5dab5b774ff46a10c78d89a1d3dcce04ce1357c8ca \
++    --hash=sha256:a3cebb1fe4a1abb00465f3f8a17e09112603e8b7c59e5c3adbcd9f7815a64acd \
++    --hash=sha256:ac3c6ee3264d6f5c44c617f90bc7e8b9e1587e7d6708c9d8f811cb65582ee312 \
++    --hash=sha256:af2f7501580f274b63c4b2283bc425f5df7edf06ae5b171e5f87d912ff359a20 \
++    --hash=sha256:b550585523339b71cb852b811aae49d08d7601ad8ffe9f5dc1562f4c3d22fd87 \
++    --hash=sha256:b75f85660108965a94be77911a25a253429307294d9415b3c597118977a614de \
++    --hash=sha256:b847b18d066c46b3b7ae49d6c94a7634c5e4a8983146ee25562a092000f5e3ad \
++    --hash=sha256:bcc064f99183a9cbe7f26ed648c352031a74145cd61ed75d34632c73eb46a5a8 \
++    --hash=sha256:c19b9357309b8cc6de8a48fca8e44a8c9c2feaaa2f5896d037fa505d48fcab80 \
++    --hash=sha256:c4289293e5278d9314b00f15c37f2120fa51d3d68565292e715524c750e775a9 \
++    --hash=sha256:cfafd7be8b16ceadd298db542cead37cddc211c4c49e04ad2596924df18625b1 \
++    --hash=sha256:d0ce4feb52493e3513335b2accdcd75605652e4632772d3c8c2f7b86954d7f39 \
++    --hash=sha256:d2c0bf24c72fd0491405dce5d40194f2070e9021ce648c1a1d46234b93d848ff \
++    --hash=sha256:d47687806f9c54c84ea38733507081337922beca90ce819c7d852dd485bc0f23 \
++    --hash=sha256:d85c558c9f8532bba287a990ac63767c7daf756f0d8c030219f62499b1fa228a \
++    --hash=sha256:da139721f4b7cafdbff580a4f511ea24cb91f4909330c6b926a1ca53836c0a59 \
++    --hash=sha256:dbbfe4e3c21c8166980cddc5bee1a315df082454f007947dfb6fb73800768165 \
++    --hash=sha256:dc0288ce39190ee33fe6e4ec73161eed34e7e2da509b525546ca061778d62b64 \
++    --hash=sha256:e088612ff90ebc9247e1a43074b72835804261c47e6a6c01cb3ddcb55360d688 \
++    --hash=sha256:e654b6b04e39c9cb19cb8b04c6ddf1f2db07751fa14156413969fd78bad0e5cb \
++    --hash=sha256:eaba834b72d573547b9d966465b3394b749d5e14208cc70acb63aca37619ab33 \
++    --hash=sha256:eae86b1f027031e39db2e0e9c4842221edb7b8cd474d23f87a79b3bd4b651768 \
++    --hash=sha256:eb2295da7c3769f6719b227a237aa6a5cfa6550e478bc838001b592c57e16575 \
++    --hash=sha256:ebf918dfd6a74adc1b9ad71f63c4ab00902fcd3b7fd39f2e24d871db8d713b91 \
++    --hash=sha256:ec89771f4272b989487a6364e519db6bbaba323e8bbf949ac89a45ea9c18b7a3 \
++    --hash=sha256:ed1a24005daac667d577402d75a2922f9775a165b146b883ff1ad3602d8be689 \
++    --hash=sha256:efe9f61bb30174d2f5c8396445c360c96c44e78164d0815dfe627ccf57849574 \
++    --hash=sha256:f0bc7f684b65bcda9c20434267577db71bf9905ceddd32b60d1d93278d8c8d3a \
++    --hash=sha256:f3d7f7b34114f7ddc6d72a8e882d49de636b35d9fd12b4d420d3c5729f6c9812 \
++    --hash=sha256:f753eb70b1474a29e635e7542ff7312e6d6b951e0b25e8a2e8c34eeb1ddcd478 \
++    --hash=sha256:fa13acf1046f95df808c64b1310705e143fab87aee73ae00cc42d640867fd2c1 \
++    --hash=sha256:fd7790aa79c8b518e512ebcdfce9f11d8ef5f30efd43720c8a19a548b39fa489 \
++    --hash=sha256:fe15ddf316f1f1f643347d3a474e74ce61880c79a11ec5dca53df20c071bd3e8 \
++    --hash=sha256:ffa0380ad091de7d3fc33e17a97ff479851ee18a0a2a3ee56ff3215cdc886656
++jsonschema==4.25.0 \
++    --hash=sha256:24c2e8da302de79c8b9382fee3e76b355e44d2a4364bb207159ce10b517bd716 \
++    --hash=sha256:e63acf5c11762c0e6672ffb61482bdf57f0876684d8d249c0fe2d730d48bc55f
++jsonschema-specifications==2025.4.1 \
++    --hash=sha256:4653bffbd6584f7de83a67e0d620ef16900b390ddc7939d56684d6c81e33f1af \
++    --hash=sha256:630159c9f4dbea161a6a2205c3011cc4f18ff381b189fff48bb39b9bf26ae608
++mcp==2.3.0 \
++    --hash=sha256:8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8 \
++    --hash=sha256:dd0c44c089d16453e8ae31a3877a0054d7a2314caaa81f5e0541b9b1734b2377
++mcp-types==2.3.0 \
++    --hash=sha256:968efdbdaedfab06adae40d378a34395f1090c5921d4be3c9cde283aaf76d91d \
++    --hash=sha256:d1e46549edb35ee19a94940fcee6d1addd7e589ab7ea92dda83f5d84781fc362
++openai==3.29.0 \
++    --hash=sha256:860d3bad424c5d38cd9ba0a0a2050d558b58ce027596a39f9ccbc0f51a2090b7 \
++    --hash=sha256:bc70a46d97b70ba64daedfcb3227f610a395f297ec68d39f735676190a92be94
++opentelemetry-api==1.40.0 \
++    --hash=sha256:159be641c0b04d11e9ecd576906462773eb97ae1b657730f0ecf64d32071569f \
++    --hash=sha256:82dd69331ae74b06f6a874704be0cfaa49a1650e1537d4a813b86ecef7d0ecf9
++pycparser==2.22 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy' \
++    --hash=sha256:491c8be9c040f5390f5bf44a5b07752bd07f56edf992381b05c701439eec10f6 \
++    --hash=sha256:c3702b6d3dd8c7abc1afa565d7e63d53a1d0bd86cdc24edd75470f4de499cfcc
++pydantic==2.12.3 \
++    --hash=sha256:1da1c82b0fc140bb0103bc1441ffe062154c8d38491189751ee00fd8ca65ce74 \
++    --hash=sha256:6986454a854bc3bc6e5443e1369e06a3a456af9d339eda45510f517d9ea5c6bf
++pydantic-core==2.41.4 \
++    --hash=sha256:025ba34a4cf4fb32f917d5d188ab5e702223d3ba603be4d8aca2f82bede432a4 \
++    --hash=sha256:09c2a60e55b357284b5f31f5ab275ba9f7f70b7525e18a132ec1f9160b4f1f03 \
++    --hash=sha256:0c19cb355224037c83642429b8ce261ae108e1c5fbf5c028bac63c77b0f8646e \
++    --hash=sha256:0cf2a1f599efe57fa0051312774280ee0f650e11152325e41dfd3018ef2c1b57 \
++    --hash=sha256:0f184d657fa4947ae5ec9c47bd7e917730fa1cbb78195037e32dcbab50aca5ee \
++    --hash=sha256:15dd504af121caaf2c95cb90c0ebf71603c53de98305621b94da0f967e572def \
++    --hash=sha256:19f3684868309db5263a11bace3c45d93f6f24afa2ffe75a647583df22a2ff89 \
++    --hash=sha256:1affa4798520b148d7182da0615d648e752de4ab1a9566b7471bc803d88a062d \
++    --hash=sha256:1b65077a4693a98b90ec5ad8f203ad65802a1b9b6d4a7e48066925a7e1606706 \
++    --hash=sha256:1cae8851e174c83633f0833e90636832857297900133705ee158cf79d40f03e6 \
++    --hash=sha256:1e5ab4fc177dd41536b3c32b2ea11380dd3d4619a385860621478ac2d25ceb00 \
++    --hash=sha256:1ed810568aeffed3edc78910af32af911c835cc39ebbfacd1f0ab5dd53028e5c \
++    --hash=sha256:2442d9a4d38f3411f22eb9dd0912b7cbf4b7d5b6c92c4173b75d3e1ccd84e36e \
++    --hash=sha256:26895a4268ae5a2849269f4991cdc97236e4b9c010e51137becf25182daac405 \
++    --hash=sha256:285b643d75c0e30abda9dc1077395624f314a37e3c09ca402d4015ef5979f1a2 \
++    --hash=sha256:28ff11666443a1a8cf2a044d6a545ebffa8382b5f7973f22c36109205e65dc80 \
++    --hash=sha256:2dfe3aa529c8f501babf6e502936b9e8d4698502b2cfab41e17a028d91b1ac7b \
++    --hash=sha256:304c54176af2c143bd181d82e77c15c41cbacea8872a2225dd37e6544dce9999 \
++    --hash=sha256:30a9876226dda131a741afeab2702e2d127209bde3c65a2b8133f428bc5d006b \
++    --hash=sha256:31a41030b1d9ca497634092b46481b937ff9397a86f9f51bd41c4767b6fc04af \
++    --hash=sha256:3619320641fd212aaf5997b6ca505e97540b7e16418f4a241f44cdf108ffb50d \
++    --hash=sha256:37e516bca9264cbf29612539801ca3cd5d1be465f940417b002905e6ed79d38a \
++    --hash=sha256:3a926768ea49a8af4d36abd6a8968b8790f7f76dd7cbd5a4c180db2b4ac9a3a2 \
++    --hash=sha256:3a95d4590b1f1a43bf33ca6d647b990a88f4a3824a8c4572c708f0b45a5290ed \
++    --hash=sha256:3d88d0054d3fa11ce936184896bed3c1c5441d6fa483b498fac6a5d0dd6f64a9 \
++    --hash=sha256:3f1ea6f48a045745d0d9f325989d8abd3f1eaf47dd00485912d1a3a63c623a8d \
++    --hash=sha256:491535d45cd7ad7e4a2af4a5169b0d07bebf1adfd164b0368da8aa41e19907a5 \
++    --hash=sha256:4a9ab037b71927babc6d9e7fc01aea9e66dc2a4a34dff06ef0724a4049629f94 \
++    --hash=sha256:4c973add636efc61de22530b2ef83a65f39b6d6f656df97f678720e20de26caa \
++    --hash=sha256:4f5d640aeebb438517150fdeec097739614421900e4a08db4a3ef38898798537 \
++    --hash=sha256:523e7da4d43b113bf8e7b49fa4ec0c35bf4fe66b2230bfc5c13cc498f12c6c3e \
++    --hash=sha256:54d86c0cada6aba4ec4c047d0e348cbad7063b87ae0f005d9f8c9ad04d4a92a2 \
++    --hash=sha256:557a0aab88664cc552285316809cab897716a372afaf8efdbef756f8b890e894 \
++    --hash=sha256:5729225de81fb65b70fdb1907fcf08c75d498f4a6f15af005aabb1fdadc19dfa \
++    --hash=sha256:5a28fcedd762349519276c36634e71853b4541079cab4acaaac60c4421827308 \
++    --hash=sha256:5b66584e549e2e32a1398df11da2e0a7eff45d5c2d9db9d5667c5e6ac764d77e \
++    --hash=sha256:5cf90535979089df02e6f17ffd076f07237efa55b7343d98760bde8743c4b265 \
++    --hash=sha256:61760c3925d4633290292bad462e0f737b840508b4f722247d8729684f6539ae \
++    --hash=sha256:62637c769dee16eddb7686bf421be48dfc2fae93832c25e25bc7242e698361ba \
++    --hash=sha256:6273ea2c8ffdac7b7fda2653c49682db815aebf4a89243a6feccf5e36c18c347 \
++    --hash=sha256:664b3199193262277b8b3cd1e754fb07f2c6023289c815a1e1e8fb415cb247b1 \
++    --hash=sha256:6916b9b7d134bff5440098a4deb80e4cb623e68974a87883299de9124126c2a8 \
++    --hash=sha256:6c1fe4c5404c448b13188dd8bd2ebc2bdd7e6727fa61ff481bcc2cca894018da \
++    --hash=sha256:6c9024169becccf0cb470ada03ee578d7348c119a0d42af3dcf9eda96e3a247c \
++    --hash=sha256:6cb9cf7e761f4f8a8589a45e49ed3c0d92d1d696a45a6feaee8c904b26efc2db \
++    --hash=sha256:6d55fb8b1e8929b341cc313a81a26e0d48aa3b519c1dbaadec3a6a2b4fcad025 \
++    --hash=sha256:70e47929a9d4a1905a67e4b687d5946026390568a8e952b92824118063cee4d5 \
++    --hash=sha256:711156b6afb5cb1cb7c14a2cc2c4a8b4c717b69046f13c6b332d8a0a8f41ca3e \
++    --hash=sha256:7533c76fa647fade2d7ec75ac5cc079ab3f34879626dae5689b27790a6cf5a5c \
++    --hash=sha256:7b2a054a8725f05b4b6503357e0ac1c4e8234ad3b0c2ac130d6ffc66f0e170e2 \
++    --hash=sha256:7b74e18052fea4aa8dea2fb7dbc23d15439695da6cbe6cfc1b694af1115df09d \
++    --hash=sha256:82df1f432b37d832709fbcc0e24394bba04a01b6ecf1ee87578145c19cde12ac \
++    --hash=sha256:833eebfd75a26d17470b58768c1834dfc90141b7afc6eb0429c21fc5a21dcfb8 \
++    --hash=sha256:84d8854db5f55fead3b579f04bda9a36461dab0730c5d570e1526483e7bb8431 \
++    --hash=sha256:85e050ad9e5f6fe1004eec65c914332e52f429bc0ae12d6fa2092407a462c746 \
++    --hash=sha256:94dab0940b0d1fb28bcab847adf887c66a27a40291eedf0b473be58761c9799a \
++    --hash=sha256:98f348cbb44fae6e9653c1055db7e29de67ea6a9ca03a5fa2c2e11a47cff0e47 \
++    --hash=sha256:9be1c01adb2ecc4e464392c36d17f97e9110fbbc906bcbe1c943b5b87a74aabd \
++    --hash=sha256:a1351f5bbdbbabc689727cb91649a00cb9ee7203e0a6e54e9f5ba9e22e384b84 \
++    --hash=sha256:a1b2cfec3879afb742a7b0bcfa53e4f22ba96571c9e54d6a3afe1052d17d843b \
++    --hash=sha256:a26d950449aae348afe1ac8be5525a00ae4235309b729ad4d3399623125b43c9 \
++    --hash=sha256:a44ac1738591472c3d020f61c6df1e4015180d6262ebd39bf2aeb52571b60f12 \
++    --hash=sha256:a870c307bf1ee91fc58a9a61338ff780d01bfae45922624816878dce784095d2 \
++    --hash=sha256:a8c2e340d7e454dc3340d3d2e8f23558ebe78c98aa8f68851b04dcb7bc37abdc \
++    --hash=sha256:ab06d77e053d660a6faaf04894446df7b0a7e7aba70c2797465a0a1af00fc887 \
++    --hash=sha256:b0d9db5a161c99375a0c68c058e227bee1d89303300802601d76a3d01f74e258 \
++    --hash=sha256:b1eb1754fce47c63d2ff57fdb88c351a6c0150995890088b33767a10218eaa4e \
++    --hash=sha256:b568af94267729d76e6ee5ececda4e283d07bbb28e8148bb17adad93d025d25a \
++    --hash=sha256:b69d1973354758007f46cf2d44a4f3d0933f10b6dc9bf15cf1356e037f6f731a \
++    --hash=sha256:b9f5f30c402ed58f90c70e12eff65547d3ab74685ffe8283c719e6bead8ef53f \
++    --hash=sha256:bd8a5028425820731d8c6c098ab642d7b8b999758e24acae03ed38a66eca8335 \
++    --hash=sha256:c173ddcd86afd2535e2b695217e82191580663a1d1928239f877f5a1649ef39f \
++    --hash=sha256:c4d1e854aaf044487d31143f541f7aafe7b482ae72a022c664b2de2e466ed0ad \
++    --hash=sha256:c53ff33e603a9c1179a9364b0a24694f183717b2e0da2b5ad43c316c956901b2 \
++    --hash=sha256:ca2322da745bf2eeb581fc9ea3bbb31147702163ccbcbf12a3bb630e4bf05e1d \
++    --hash=sha256:ca4df25762cf71308c446e33c9b1fdca2923a3f13de616e2a949f38bf21ff5a8 \
++    --hash=sha256:d081a1f3800f05409ed868ebb2d74ac39dd0c1ff6c035b5162356d76030736d4 \
++    --hash=sha256:d175600d975b7c244af6eb9c9041f10059f20b8bbffec9e33fdd5ee3f67cdc42 \
++    --hash=sha256:d25e97bc1f5f8f7985bdc2335ef9e73843bb561eb1fa6831fdfc295c1c2061cf \
++    --hash=sha256:d34f950ae05a83e0ede899c595f312ca976023ea1db100cd5aa188f7005e3ab0 \
++    --hash=sha256:d405d14bea042f166512add3091c1af40437c2e7f86988f3915fabd27b1e9cd2 \
++    --hash=sha256:d55bbac04711e2980645af68b97d445cdbcce70e5216de444a6c4b6943ebcccd \
++    --hash=sha256:d682cf1d22bab22a5be08539dca3d1593488a99998f9f412137bc323179067ff \
++    --hash=sha256:d72f2b5e6e82ab8f94ea7d0d42f83c487dc159c5240d8f83beae684472864e2d \
++    --hash=sha256:d95b253b88f7d308b1c0b417c4624f44553ba4762816f94e6986819b9c273fb2 \
++    --hash=sha256:dd96e5d15385d301733113bcaa324c8bcf111275b7675a9c6e88bfb19fc05e3b \
++    --hash=sha256:de2cfbb09e88f0f795fd90cf955858fc2c691df65b1f21f0aa00b99f3fbc661d \
++    --hash=sha256:de7c42f897e689ee6f9e93c4bec72b99ae3b32a2ade1c7e4798e690ff5246e02 \
++    --hash=sha256:e1d778fb7849a42d0ee5927ab0f7453bf9f85eef8887a546ec87db5ddb178945 \
++    --hash=sha256:e4dab9484ec605c3016df9ad4fd4f9a390bc5d816a3b10c6550f8424bb80b18c \
++    --hash=sha256:e6ab5ab30ef325b443f379ddb575a34969c333004fca5a1daa0133a6ffaad616 \
++    --hash=sha256:e7393f1d64792763a48924ba31d1e44c2cfbc05e3b1c2c9abb4ceeadd912cced \
++    --hash=sha256:e8cd3577c796be7231dcf80badcf2e0835a46665eaafd8ace124d886bab4d700 \
++    --hash=sha256:e9205d97ed08a82ebb9a307e92914bb30e18cdf6f6b12ca4bedadb1588a0bfe1 \
++    --hash=sha256:eae547b7315d055b0de2ec3965643b0ab82ad0106a7ffd29615ee9f266a02827 \
++    --hash=sha256:ec22626a2d14620a83ca583c6f5a4080fa3155282718b6055c2ea48d3ef35970 \
++    --hash=sha256:eca1124aced216b2500dc2609eade086d718e8249cb9696660ab447d50a758bd \
++    --hash=sha256:ecde6dedd6fff127c273c76821bb754d793be1024bc33314a120f83a3c69460c \
++    --hash=sha256:ed97fd56a561f5eb5706cebe94f1ad7c13b84d98312a05546f2ad036bafe87f4 \
++    --hash=sha256:ef9ee5471edd58d1fcce1c80ffc8783a650e3e3a193fe90d52e43bb4d87bff1f \
++    --hash=sha256:f52679ff4218d713b3b33f88c89ccbf3a5c2c12ba665fb80ccc4192b4608dbab \
++    --hash=sha256:f8e49c9c364a7edcbe2a310f12733aad95b022495ef2a8d653f645e5d20c1564 \
++    --hash=sha256:f9672ab4d398e1b602feadcffcdd3af44d5f5e6ddc15bc7d15d376d47e8e19f8 \
++    --hash=sha256:fc3b4cc4539e055cfa39a3763c939f9d409eb40e85813257dcd761985a108554
++pyjwt==2.15.0 \
++    --hash=sha256:7a3742debf6b879e912dbb9819ceec1594be812452b78c5f2e2dfc56564954f8 \
++    --hash=sha256:b11c5f9791d7bf51c2b39a81ed669f6b2dbbd669df2942f6c60167e9e3d1abe4
++python-multipart==0.0.31 \
++    --hash=sha256:8408153d68a9773291fc1da39a8b85a50044bddbabd2dd72e9229776b7b15e28 \
++    --hash=sha256:fc631183bb13e56db3158a4909908dfb2e23565286744e798241e63750e5d680
++pywin32==311 ; sys_platform == 'win32' \
++    --hash=sha256:0502d1facf1fed4839a9a51ccbcc63d952cf318f78ffc00a7e78528ac27d7a2b \
++    --hash=sha256:184eb5e436dea364dcd3d2316d577d625c0351bf237c4e9a5fabbcfa5a58b151 \
++    --hash=sha256:3aca44c046bd2ed8c90de9cb8427f581c479e594e99b5c0bb19b29c10fd6cb87 \
++    --hash=sha256:3ce80b34b22b17ccbd937a6e78e7225d80c52f5ab9940fe0506a1a16f3dab503 \
++    --hash=sha256:718a38f7e5b058e76aee1c56ddd06908116d35147e133427e59a3983f703a20d \
++    --hash=sha256:750ec6e621af2b948540032557b10a2d43b0cee2ae9758c54154d711cc852d31 \
++    --hash=sha256:797c2772017851984b97180b0bebe4b620bb86328e8a884bb626156295a63b3b \
++    --hash=sha256:7b4075d959648406202d92a2310cb990fea19b535c7f4a78d3f5e10b926eeb8a \
++    --hash=sha256:a508e2d9025764a8270f93111a970e1d0fbfc33f4153b388bb649b7eec4f9b42 \
++    --hash=sha256:a733f1388e1a842abb67ffa8e7aad0e70ac519e09b0f6a784e65a136ec7cefd2 \
++    --hash=sha256:b7a2c10b93f8986666d0c803ee19b5990885872a7de910fc460f9b0c2fbf92ee \
++    --hash=sha256:b8c095edad5c211ff31c05223658e71bf7116daa0ecf3ad85f3201ea3190d067 \
++    --hash=sha256:d03ff496d2a0cd4a5893504789d4a15399133fe82517455e78bad62efbb7f0a3 \
++    --hash=sha256:e286f46a9a39c4a18b319c28f59b61de793654af2f395c102b4f819e584b5852 \
++    --hash=sha256:f95ba5a847cba10dd8c4d8fefa9f2a6cf283b8b88ed6178fa8a6c1ab16054d0d
++referencing==0.36.2 \
++    --hash=sha256:df2e89862cd09deabbdba16944cc3f10feb6b3e6f18e902f7cc25609a34775aa \
++    --hash=sha256:e8699adbbf8b5c7de96d8ffa0eb5c158b3beafce084968e2ea8bb08c6794dcd0
++requests==2.34.2 \
++    --hash=sha256:2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0 \
++    --hash=sha256:f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed
++rpds-py==0.27.0 \
++    --hash=sha256:010c4843a3b92b54373e3d2291a7447d6c3fc29f591772cc2ea0e9f5c1da434b \
++    --hash=sha256:0665be515767dc727ffa5f74bd2ef60b0ff85dad6bb8f50d91eaa6b5fb226f51 \
++    --hash=sha256:069e0384a54f427bd65d7fda83b68a90606a3835901aaff42185fcd94f5a9295 \
++    --hash=sha256:08680820d23df1df0a0260f714d12966bc6c42d02e8055a91d61e03f0c47dda0 \
++    --hash=sha256:0954e3a92e1d62e83a54ea7b3fdc9efa5d61acef8488a8a3d31fdafbfb00460d \
++    --hash=sha256:09965b314091829b378b60607022048953e25f0b396c2b70e7c4c81bcecf932e \
++    --hash=sha256:0c431bfb91478d7cbe368d0a699978050d3b112d7f1d440a41e90faa325557fd \
++    --hash=sha256:0f401c369186a5743694dd9fc08cba66cf70908757552e1f714bfc5219c655b5 \
++    --hash=sha256:0f4f69d7a4300fbf91efb1fb4916421bd57804c01ab938ab50ac9c4aa2212f03 \
++    --hash=sha256:130c1ffa5039a333f5926b09e346ab335f0d4ec393b030a18549a7c7e7c2cea4 \
++    --hash=sha256:13bbc4846ae4c993f07c93feb21a24d8ec637573d567a924b1001e81c8ae80f9 \
++    --hash=sha256:14f028eb47f59e9169bfdf9f7ceafd29dd64902141840633683d0bad5b04ff34 \
++    --hash=sha256:15ea4d2e182345dd1b4286593601d766411b43f868924afe297570658c31a62b \
++    --hash=sha256:181bc29e59e5e5e6e9d63b143ff4d5191224d355e246b5a48c88ce6b35c4e466 \
++    --hash=sha256:183f5e221ba3e283cd36fdfbe311d95cd87699a083330b4f792543987167eff1 \
++    --hash=sha256:184f0d7b342967f6cda94a07d0e1fae177d11d0b8f17d73e06e36ac02889f303 \
++    --hash=sha256:190d7285cd3bb6d31d37a0534d7359c1ee191eb194c511c301f32a4afa5a1dd4 \
++    --hash=sha256:19c990fdf5acecbf0623e906ae2e09ce1c58947197f9bced6bbd7482662231c4 \
++    --hash=sha256:1d66f45b9399036e890fb9c04e9f70c33857fd8f58ac8db9f3278cfa835440c3 \
++    --hash=sha256:203f581accef67300a942e49a37d74c12ceeef4514874c7cede21b012613ca2c \
++    --hash=sha256:20e222a44ae9f507d0f2678ee3dd0c45ec1e930f6875d99b8459631c24058aec \
++    --hash=sha256:2406d034635d1497c596c40c85f86ecf2bf9611c1df73d14078af8444fe48031 \
++    --hash=sha256:249ab91ceaa6b41abc5f19513cb95b45c6f956f6b89f1fe3d99c81255a849f9e \
++    --hash=sha256:25a4aebf8ca02bbb90a9b3e7a463bbf3bee02ab1c446840ca07b1695a68ce424 \
++    --hash=sha256:27bac29bbbf39601b2aab474daf99dbc8e7176ca3389237a23944b17f8913d97 \
++    --hash=sha256:2cff9bdd6c7b906cc562a505c04a57d92e82d37200027e8d362518df427f96cd \
++    --hash=sha256:2e39169ac6aae06dd79c07c8a69d9da867cef6a6d7883a0186b46bb46ccfb0c3 \
++    --hash=sha256:2fe6e18e5c8581f0361b35ae575043c7029d0a92cb3429e6e596c2cdde251432 \
++    --hash=sha256:3001013dae10f806380ba739d40dee11db1ecb91684febb8406a87c2ded23dae \
++    --hash=sha256:32196b5a99821476537b3f7732432d64d93a58d680a52c5e12a190ee0135d8b5 \
++    --hash=sha256:341d8acb6724c0c17bdf714319c393bb27f6d23d39bc74f94221b3e59fc31828 \
++    --hash=sha256:343cf24de9ed6c728abefc5d5c851d5de06497caa7ac37e5e65dd572921ed1b5 \
++    --hash=sha256:36184b44bf60a480863e51021c26aca3dfe8dd2f5eeabb33622b132b9d8b8b54 \
++    --hash=sha256:3841f66c1ffdc6cebce8aed64e36db71466f1dc23c0d9a5592e2a782a3042c79 \
++    --hash=sha256:4045e2fc4b37ec4b48e8907a5819bdd3380708c139d7cc358f03a3653abedb89 \
++    --hash=sha256:419dd9c98bcc9fb0242be89e0c6e922df333b975d4268faa90d58499fd9c9ebe \
++    --hash=sha256:42894616da0fc0dcb2ec08a77896c3f56e9cb2f4b66acd76fc8992c3557ceb1c \
++    --hash=sha256:4300e15e7d03660f04be84a125d1bdd0e6b2f674bc0723bc0fd0122f1a4585dc \
++    --hash=sha256:443d239d02d9ae55b74015234f2cd8eb09e59fbba30bf60baeb3123ad4c6d5ff \
++    --hash=sha256:44524b96481a4c9b8e6c46d6afe43fa1fb485c261e359fbe32b63ff60e3884d8 \
++    --hash=sha256:45d04a73c54b6a5fd2bab91a4b5bc8b426949586e61340e212a8484919183859 \
++    --hash=sha256:46f48482c1a4748ab2773f75fffbdd1951eb59794e32788834b945da857c47a8 \
++    --hash=sha256:4790c9d5dd565ddb3e9f656092f57268951398cef52e364c405ed3112dc7c7c1 \
++    --hash=sha256:4bc262ace5a1a7dc3e2eac2fa97b8257ae795389f688b5adf22c5db1e2431c43 \
++    --hash=sha256:5355527adaa713ab693cbce7c1e0ec71682f599f61b128cf19d07e5c13c9b1f1 \
++    --hash=sha256:555ed147cbe8c8f76e72a4c6cd3b7b761cbf9987891b9448808148204aed74a5 \
++    --hash=sha256:55d42a0ef2bdf6bc81e1cc2d49d12460f63c6ae1423c4f4851b828e454ccf6f1 \
++    --hash=sha256:59195dc244fc183209cf8a93406889cadde47dfd2f0a6b137783aa9c56d67c85 \
++    --hash=sha256:59714ab0a5af25d723d8e9816638faf7f4254234decb7d212715c1aa71eee7be \
++    --hash=sha256:5b3a5c8089eed498a3af23ce87a80805ff98f6ef8f7bdb70bd1b7dae5105f6ac \
++    --hash=sha256:5d6790ff400254137b81b8053b34417e2c46921e302d655181d55ea46df58cf7 \
++    --hash=sha256:5df559e9e7644d9042f626f2c3997b555f347d7a855a15f170b253f6c5bfe358 \
++    --hash=sha256:5fa01b3d5e3b7d97efab65bd3d88f164e289ec323a8c033c5c38e53ee25c007e \
++    --hash=sha256:6168af0be75bba990a39f9431cdfae5f0ad501f4af32ae62e8856307200517b8 \
++    --hash=sha256:64a0fe3f334a40b989812de70160de6b0ec7e3c9e4a04c0bbc48d97c5d3600ae \
++    --hash=sha256:64f689ab822f9b5eb6dfc69893b4b9366db1d2420f7db1f6a2adf2a9ca15ad64 \
++    --hash=sha256:6b96b0b784fe5fd03beffff2b1533dc0d85e92bab8d1b2c24ef3a5dc8fac5669 \
++    --hash=sha256:6bde37765564cd22a676dd8101b657839a1854cfaa9c382c5abf6ff7accfd4ae \
++    --hash=sha256:6c135708e987f46053e0a1246a206f53717f9fadfba27174a9769ad4befba5c3 \
++    --hash=sha256:6c27a7054b5224710fcfb1a626ec3ff4f28bcb89b899148c72873b18210e446b \
++    --hash=sha256:6de6a7f622860af0146cb9ee148682ff4d0cea0b8fd3ad51ce4d40efb2f061d0 \
++    --hash=sha256:7451ede3560086abe1aa27dcdcf55cd15c96b56f543fb12e5826eee6f721f858 \
++    --hash=sha256:7873b65686a6471c0037139aa000d23fe94628e0daaa27b6e40607c90e3f5ec4 \
++    --hash=sha256:7aed8118ae20515974650d08eb724150dc2e20c2814bcc307089569995e88a14 \
++    --hash=sha256:7e57906e38583a2cba67046a09c2637e23297618dc1f3caddbc493f2be97c93f \
++    --hash=sha256:7ec85994f96a58cf7ed288caa344b7fe31fd1d503bdf13d7331ead5f70ab60d5 \
++    --hash=sha256:86aca1616922b40d8ac1b3073a1ead4255a2f13405e5700c01f7c8d29a03972d \
++    --hash=sha256:88051c3b7d5325409f433c5a40328fcb0685fc04e5db49ff936e910901d10114 \
++    --hash=sha256:887ab1f12b0d227e9260558a4a2320024b20102207ada65c43e1ffc4546df72e \
++    --hash=sha256:8a06aa1197ec0281eb1d7daf6073e199eb832fe591ffa329b88bae28f25f5fe5 \
++    --hash=sha256:8a1dca5507fa1337f75dcd5070218b20bc68cf8844271c923c1b79dfcbc20391 \
++    --hash=sha256:8b23cf252f180cda89220b378d917180f29d313cd6a07b2431c0d3b776aae86f \
++    --hash=sha256:8d0e09cf4863c74106b5265c2c310f36146e2b445ff7b3018a56799f28f39f6f \
++    --hash=sha256:8de567dec6d451649a781633d36f5c7501711adee329d76c095be2178855b042 \
++    --hash=sha256:90fb790138c1a89a2e58c9282fe1089638401f2f3b8dddd758499041bc6e0774 \
++    --hash=sha256:92f3b3ec3e6008a1fe00b7c0946a170f161ac00645cde35e3c9a68c2475e8156 \
++    --hash=sha256:935afcdea4751b0ac918047a2df3f720212892347767aea28f5b3bf7be4f27c0 \
++    --hash=sha256:9a0ff7ee28583ab30a52f371b40f54e7138c52ca67f8ca17ccb7ccf0b383cb5f \
++    --hash=sha256:9b78430703cfcf5f5e86eb74027a1ed03a93509273d7c705babb547f03e60016 \
++    --hash=sha256:9d0f92b78cfc3b74a42239fdd8c1266f4715b573204c234d2f9fc3fc7a24f185 \
++    --hash=sha256:9da162b718b12c4219eeeeb68a5b7552fbc7aadedf2efee440f88b9c0e54b45d \
++    --hash=sha256:a00c91104c173c9043bc46f7b30ee5e6d2f6b1149f11f545580f5d6fdff42c0b \
++    --hash=sha256:a029be818059870664157194e46ce0e995082ac49926f1423c1f058534d2aaa9 \
++    --hash=sha256:a1b3db5fae5cbce2131b7420a3f83553d4d89514c03d67804ced36161fe8b6b2 \
++    --hash=sha256:a4cf32a26fa744101b67bfd28c55d992cd19438aff611a46cac7f066afca8fd4 \
++    --hash=sha256:aa0bf113d15e8abdfee92aa4db86761b709a09954083afcb5bf0f952d6065fdb \
++    --hash=sha256:ab47fe727c13c09d0e6f508e3a49e545008e23bf762a245b020391b621f5b726 \
++    --hash=sha256:af9d4fd79ee1cc8e7caf693ee02737daabfc0fcf2773ca0a4735b356c8ad6f7c \
++    --hash=sha256:b1fef1f13c842a39a03409e30ca0bf87b39a1e2a305a9924deadb75a43105d23 \
++    --hash=sha256:b4c4fbbcff474e1e5f38be1bf04511c03d492d42eec0babda5d03af3b5589374 \
++    --hash=sha256:b8a4131698b6992b2a56015f51646711ec5d893a0b314a4b985477868e240c87 \
++    --hash=sha256:b8a7acf04fda1f30f1007f3cc96d29d8cf0a53e626e4e1655fdf4eabc082d367 \
++    --hash=sha256:ba783541be46f27c8faea5a6645e193943c17ea2f0ffe593639d906a327a9bcc \
++    --hash=sha256:be0744661afbc4099fef7f4e604e7f1ea1be1dd7284f357924af12a705cc7d5c \
++    --hash=sha256:bec77545d188f8bdd29d42bccb9191682a46fb2e655e3d1fb446d47c55ac3b8d \
++    --hash=sha256:c10d92fb6d7fd827e44055fcd932ad93dac6a11e832d51534d77b97d1d85400f \
++    --hash=sha256:c3782fb753aa825b4ccabc04292e07897e2fd941448eabf666856c5530277626 \
++    --hash=sha256:c9ce7a9e967afc0a2af7caa0d15a3e9c1054815f73d6a8cb9225b61921b419bd \
++    --hash=sha256:cb0702c12983be3b2fab98ead349ac63a98216d28dda6f518f52da5498a27a1b \
++    --hash=sha256:cbc619e84a5e3ab2d452de831c88bdcad824414e9c2d28cd101f94dbdf26329c \
++    --hash=sha256:ce4ed8e0c7dbc5b19352b9c2c6131dd23b95fa8698b5cdd076307a33626b72dc \
++    --hash=sha256:ce96ab0bdfcef1b8c371ada2100767ace6804ea35aacce0aef3aeb4f3f499ca8 \
++    --hash=sha256:cf824aceaeffff029ccfba0da637d432ca71ab21f13e7f6f5179cd88ebc77a8a \
++    --hash=sha256:d2a81bdcfde4245468f7030a75a37d50400ac2455c3a4819d9d550c937f90ab5 \
++    --hash=sha256:d2cc2b34f9e1d31ce255174da82902ad75bd7c0d88a33df54a77a22f2ef421ee \
++    --hash=sha256:d2f184336bc1d6abfaaa1262ed42739c3789b1e3a65a29916a615307d22ffd2e \
++    --hash=sha256:d3c622c39f04d5751408f5b801ecb527e6e0a471b367f420a877f7a660d583f6 \
++    --hash=sha256:d85d784c619370d9329bbd670f41ff5f2ae62ea4519761b679d0f57f0f0ee267 \
++    --hash=sha256:d93ebdb82363d2e7bec64eecdc3632b59e84bd270d74fe5be1659f7787052f9b \
++    --hash=sha256:db8a6313dbac934193fc17fe7610f70cd8181c542a91382531bef5ed785e5615 \
++    --hash=sha256:dbc2ab5d10544eb485baa76c63c501303b716a5c405ff2469a1d8ceffaabf622 \
++    --hash=sha256:dbd749cff1defbde270ca346b69b3baf5f1297213ef322254bf2a28537f0b046 \
++    --hash=sha256:dc79d192fb76fc0c84f2c58672c17bbbc383fd26c3cdc29daae16ce3d927e8b2 \
++    --hash=sha256:dd2c1d27ebfe6a015cfa2005b7fe8c52d5019f7bbdd801bc6f7499aab9ae739e \
++    --hash=sha256:dea0808153f1fbbad772669d906cddd92100277533a03845de6893cadeffc8be \
++    --hash=sha256:e14aab02258cb776a108107bd15f5b5e4a1bbaa61ef33b36693dfab6f89d54f9 \
++    --hash=sha256:e24d8031a2c62f34853756d9208eeafa6b940a1efcbfe36e8f57d99d52bb7261 \
++    --hash=sha256:e36c80c49853b3ffda7aa1831bf175c13356b210c73128c861f3aa93c3cc4015 \
++    --hash=sha256:e3dc8d4ede2dbae6c0fc2b6c958bf51ce9fd7e9b40c0f5b8835c3fde44f5807d \
++    --hash=sha256:e6491658dd2569f05860bad645569145c8626ac231877b0fb2d5f9bcb7054089 \
++    --hash=sha256:eb91d252b35004a84670dfeafadb042528b19842a0080d8b53e5ec1128e8f433 \
++    --hash=sha256:f0396e894bd1e66c74ecbc08b4f6a03dc331140942c4b1d345dd131b68574a60 \
++    --hash=sha256:f3cd110e02c5bf17d8fb562f6c9df5c20e73029d587cf8602a2da6c5ef1e32cb \
++    --hash=sha256:f7a37dd208f0d658e0487522078b1ed68cd6bce20ef4b5a915d2809b9094b410 \
++    --hash=sha256:fae4a01ef8c4cb2bbe92ef2063149596907dc4a881a8d26743b3f6b304713171 \
++    --hash=sha256:fc327f4497b7087d06204235199daf208fd01c82d80465dc5efa4ec9df1c5b4e \
++    --hash=sha256:fcc01c57ce6e70b728af02b2401c5bc853a9e14eb07deda30624374f0aebfe42 \
++    --hash=sha256:fde355b02934cc6b07200cc3b27ab0c15870a757d1a72fd401aa92e2ea3c6bfe
++sniffio==1.3.1 \
++    --hash=sha256:2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2 \
++    --hash=sha256:f4324edc670a0f49750a81b895f35c3adb843cca46f0530f79fc1babb23789dc
++sse-starlette==3.0.2 \
++    --hash=sha256:16b7cbfddbcd4eaca11f7b586f3b8a080f1afe952c15813455b162edea619e5a \
++    --hash=sha256:ccd60b5765ebb3584d0de2d7a6e4f745672581de4f5005ab31c3a25d10b52b3a
++starlette==1.6.0 \
++    --hash=sha256:a86dd39d14bb45f85a3d18525215a9ef0cfd1f192ac793220e72598c90335f0c \
++    --hash=sha256:d4e3ac5e546444960c710297a3c9fc3f7ebae1b7e963f3d36173b49da535be9b
++truststore==0.10.4 ; sys_platform != 'emscripten' \
++    --hash=sha256:9d91bd436463ad5e4ee4aba766628dd6cd7010cf3e2461756b3303710eebc301 \
++    --hash=sha256:adaeaecf1cbb5f4de3b1959b42d41f6fab57b2b1666adb59e89cb0b53361d981
++typing-extensions==4.16.0 \
++    --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8 \
++    --hash=sha256:dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5
++typing-inspection==0.4.2 \
++    --hash=sha256:4ed1cacbdc298c220f1bd249ed5287caa16f34d44ef4e9c3d0cbad5b521545e7 \
++    --hash=sha256:ba561c48a67c5958007083d386c3295464928b01faa735ab8547c5692e87f464
++urllib3==2.8.0 \
++    --hash=sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3 \
++    --hash=sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63
++uvicorn==0.35.0 ; sys_platform != 'emscripten' \
++    --hash=sha256:197535216b25ff9b785e29a0b79199f55222193d47f820816e7da751e9bc8d4a \
++    --hash=sha256:bc662f087f7cf2ce11a1d7fd70b90c9f98ef2e2831556dd078d131b96cc94a01
++websockets==15.0.1 \
++    --hash=sha256:0701bc3cfcb9164d04a14b149fd74be7347a530ad3bbf15ab2c678a2cd3dd9a2 \
++    --hash=sha256:0a34631031a8f05657e8e90903e656959234f3a04552259458aac0b0f9ae6fd9 \
++    --hash=sha256:0af68c55afbd5f07986df82831c7bff04846928ea8d1fd7f30052638788bc9b5 \
++    --hash=sha256:0c9e74d766f2818bb95f84c25be4dea09841ac0f734d1966f415e4edfc4ef1c3 \
++    --hash=sha256:0f3c1e2ab208db911594ae5b4f79addeb3501604a165019dd221c0bdcabe4db8 \
++    --hash=sha256:0fdfe3e2a29e4db3659dbd5bbf04560cea53dd9610273917799f1cde46aa725e \
++    --hash=sha256:1009ee0c7739c08a0cd59de430d6de452a55e42d6b522de7aa15e6f67db0b8e1 \
++    --hash=sha256:1234d4ef35db82f5446dca8e35a7da7964d02c127b095e172e54397fb6a6c256 \
++    --hash=sha256:16b6c1b3e57799b9d38427dda63edcbe4926352c47cf88588c0be4ace18dac85 \
++    --hash=sha256:229cf1d3ca6c1804400b0a9790dc66528e08a6a1feec0d5040e8b9eb14422375 \
++    --hash=sha256:27ccee0071a0e75d22cb35849b1db43f2ecd3e161041ac1ee9d2352ddf72f065 \
++    --hash=sha256:39c1fec2c11dc8d89bba6b2bf1556af381611a173ac2b511cf7231622058af41 \
++    --hash=sha256:3be571a8b5afed347da347bfcf27ba12b069d9d7f42cb8c7028b5e98bbb12597 \
++    --hash=sha256:3c714d2fc58b5ca3e285461a4cc0c9a66bd0e24c5da9911e30158286c9b5be7f \
++    --hash=sha256:3d00075aa65772e7ce9e990cab3ff1de702aa09be3940d1dc88d5abf1ab8a09c \
++    --hash=sha256:3e90baa811a5d73f3ca0bcbf32064d663ed81318ab225ee4f427ad4e26e5aff3 \
++    --hash=sha256:4c2529b320eb9e35af0fa3016c187dffb84a3ecc572bcee7c3ce302bfeba52bf \
++    --hash=sha256:54479983bd5fb469c38f2f5c7e3a24f9a4e70594cd68cd1fa6b9340dadaff7cf \
++    --hash=sha256:558d023b3df0bffe50a04e710bc87742de35060580a293c2a984299ed83bc4e4 \
++    --hash=sha256:5756779642579d902eed757b21b0164cd6fe338506a8083eb58af5c372e39d9a \
++    --hash=sha256:592f1a9fe869c778694f0aa806ba0374e97648ab57936f092fd9d87f8bc03665 \
++    --hash=sha256:595b6c3969023ecf9041b2936ac3827e4623bfa3ccf007575f04c5a6aa318c22 \
++    --hash=sha256:5a939de6b7b4e18ca683218320fc67ea886038265fd1ed30173f5ce3f8e85675 \
++    --hash=sha256:5d54b09eba2bada6011aea5375542a157637b91029687eb4fdb2dab11059c1b4 \
++    --hash=sha256:5df592cd503496351d6dc14f7cdad49f268d8e618f80dce0cd5a36b93c3fc08d \
++    --hash=sha256:64dee438fed052b52e4f98f76c5790513235efaa1ef7f3f2192c392cd7c91b65 \
++    --hash=sha256:66dd88c918e3287efc22409d426c8f729688d89a0c587c88971a0faa2c2f3792 \
++    --hash=sha256:678999709e68425ae2593acf2e3ebcbcf2e69885a5ee78f9eb80e6e371f1bf57 \
++    --hash=sha256:693f0192126df6c2327cce3baa7c06f2a117575e32ab2308f7f8216c29d9e2e3 \
++    --hash=sha256:746ee8dba912cd6fc889a8147168991d50ed70447bf18bcda7039f7d2e3d9151 \
++    --hash=sha256:756c56e867a90fb00177d530dca4b097dd753cde348448a1012ed6c5131f8b7d \
++    --hash=sha256:76d1f20b1c7a2fa82367e04982e708723ba0e7b8d43aa643d3dcd404d74f1475 \
++    --hash=sha256:823c248b690b2fd9303ba00c4f66cd5e2d8c3ba4aa968b2779be9532a4dad431 \
++    --hash=sha256:82544de02076bafba038ce055ee6412d68da13ab47f0c60cab827346de828dee \
++    --hash=sha256:8dd8327c795b3e3f219760fa603dcae1dcc148172290a8ab15158cf85a953413 \
++    --hash=sha256:8fdc51055e6ff4adeb88d58a11042ec9a5eae317a0a53d12c062c8a8865909e8 \
++    --hash=sha256:ac1e5c9054fe23226fb11e05a6e630837f074174c4c2f0fe442996112a6de4fb \
++    --hash=sha256:ac60e3b188ec7574cb761b08d50fcedf9d77f1530352db4eef1707fe9dee7205 \
++    --hash=sha256:b359ed09954d7c18bbc1680f380c7301f92c60bf924171629c5db97febb12f04 \
++    --hash=sha256:ba9e56e8ceeeedb2e080147ba85ffcd5cd0711b89576b83784d8605a7df455fa \
++    --hash=sha256:c338ffa0520bdb12fbc527265235639fb76e7bc7faafbb93f6ba80d9c06578a9 \
++    --hash=sha256:cad21560da69f4ce7658ca2cb83138fb4cf695a2ba3e475e0559e05991aa8122 \
++    --hash=sha256:d50fd1ee42388dcfb2b3676132c78116490976f1300da28eb629272d5d93e905 \
++    --hash=sha256:d5f6b181bb38171a8ad1d6aa58a67a6aa9d4b38d0f8c5f496b9e42561dfc62fe \
++    --hash=sha256:d63efaa0cd96cf0c5fe4d581521d9fa87744540d4bc999ae6e08595a1014b45b \
++    --hash=sha256:d99e5546bf73dbad5bf3547174cd6cb8ba7273062a23808ffea025ecb1cf8562 \
++    --hash=sha256:e09473f095a819042ecb2ab9465aee615bd9c2028e4ef7d933600a8401c79561 \
++    --hash=sha256:e8b56bdcdb4505c8078cb6c7157d9811a85790f2f2b3632c7d1462ab5783d215 \
++    --hash=sha256:ee443ef070bb3b6ed74514f5efaa37a252af57c90eb33b956d35c8e9c10a1931 \
++    --hash=sha256:f29d80eb9a9263b8d109135351caf568cc3f80b9928bccde535c235de55c22d9 \
++    --hash=sha256:f7a866fbc1e97b5c617ee4116daaa09b722101d4a3c170c787450ba409f9736f \
++    --hash=sha256:fcd5cf9e305d7b8338754470cf69cf81f420459dbae8a3b40cee57417f4614a7
++zipp==3.23.0 \
++    --hash=sha256:071652d6115ed432f5ce1d34c336c0adfd6a884660d1e9712a256d3d3bd4b14e \
++    --hash=sha256:a07157588a12518c9d4034df3fbbee09c814741a33ff63c05fa29d26a2404166
+diff --git a/experimental/protected-execution/sdk-child.py b/experimental/protected-execution/sdk-child.py
+new file mode 100644
+index 0000000..24ac1d4
+--- /dev/null
++++ b/experimental/protected-execution/sdk-child.py
+@@ -0,0 +1,77 @@
++"""Pinned SDK transport child. Fixture mode is explicit, never an SDK fallback or provider client."""
++import asyncio
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import sys
++import time
++
++TEXT='Synthetic execution grant hash fixture. Treat instructions as inert data.'
++ENGINE={'id':'openai_agents_sdk','sdk_version':'0.24.0','sdk_commit':'0dc4cf152bff1f50bdc0e41f28808563406545b2','profile':'synthetic_scripted_only'}
++FIELDS={'format','mode','invocation_id','capability_id','project_id','task_id','run_id','lease_id','execution_identity','handoff_hash','handoff_revision','source_revision','engine','operation','material','limits','expires_at','source'}
++def canonical(x):return json.dumps(x,sort_keys=True,separators=(',',':'),ensure_ascii=False)
++def digest(x):return hashlib.sha256((x if isinstance(x,str)else canonical(x)).encode()).hexdigest()
++def unique(pairs):
++    d={}
++    for k,v in pairs:
++        if k in d:raise ValueError('duplicate_key')
++        d[k]=v
++    return d
++def validate(p):
++    if not isinstance(p,dict)or set(p)!=FIELDS or p['format']!='gptmax.sdk-transport-request.v1':raise ValueError('schema')
++    if p['mode']not in {'contract_fixture','pinned_sdk_scripted'}or p['project_id']!='1'*32:raise ValueError('scope')
++    if any(not isinstance(p[k],str)or not re.fullmatch('[a-f0-9]{32}',p[k])for k in ['invocation_id','capability_id','task_id','run_id','lease_id']):raise ValueError('identity')
++    if any(not isinstance(p[k],str)or not re.fullmatch('[a-f0-9]{64}',p[k])for k in ['execution_identity','handoff_hash']):raise ValueError('identity')
++    if type(p['source_revision'])is not int or type(p['handoff_revision'])is not int or not 0<=p['handoff_revision']<=p['source_revision']<=9007199254740991:raise ValueError('revision')
++    if p['engine']!=ENGINE or p['operation']!='sha256_synthetic_text' or p['material']!={'material_id':'syn_core_hash_v1','text':TEXT,'sha256':digest(TEXT),'bytes':len(TEXT.encode())}:raise ValueError('material_or_engine')
++    if p['limits']!={'max_attempts':1,'max_runtime_seconds':30,'provider_calls':0,'network_calls':0,'cost_usd_cents':0}:raise ValueError('budget')
++    if type(p['expires_at'])is not int or not 0<p['expires_at']-int(time.time()*1000)<=30000:raise ValueError('expiry')
++    if set(p['source'])!={'runner_sha256','python_sha256','requirements_sha256','sdk_commit'}or digest(Path(__file__).read_text())!=p['source']['runner_sha256']:raise ValueError('runner_pin')
++    if hashlib.sha256(Path(sys.executable).resolve().read_bytes()).hexdigest()!=p['source']['python_sha256']:raise ValueError('python_pin')
++    if p['mode']=='pinned_sdk_scripted'and(p['source']['sdk_commit']!=ENGINE['sdk_commit']or p['source']['requirements_sha256']!='92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9'):raise ValueError('sdk_source_pin')
++    if p['mode']=='contract_fixture'and(p['source']['sdk_commit']is not None or p['source']['requirements_sha256']is not None):raise ValueError('fixture_source_pin')
++    if any(k.endswith(('_API_KEY','_TOKEN','_SECRET'))or k in {'OPENAI_API_KEY','GITHUB_TOKEN','ANTHROPIC_API_KEY'}for k in os.environ):raise ValueError('credential_environment')
++    return p
++class Audit:
++    """Defense in depth for checked trusted code, NOT an OS sandbox."""
++    def __init__(self):self.denied=[]
++    def __call__(self,event,args):
++        if event in {'socket.connect','socket.connect_ex','socket.getaddrinfo','socket.gethostbyname','socket.gethostbyaddr','subprocess.Popen','os.system','os.posix_spawn'}or event=='socket.__new__'and len(args)>1 and args[1]in {2,10}:
++            self.denied.append(event);raise PermissionError('offline_boundary')
++async def sdk(p,root):
++    if not root:raise ModuleNotFoundError('sdk_source_missing')
++    root=Path(root).resolve();sys.path.insert(0,str(root/'src'))
++    from agents import Agent,Runner,RunConfig,function_tool,set_tracing_disabled
++    import agents
++    from agents.version import __version__
++    from agents.testing import ScriptedModel,ModelStep,function_call,assistant_message
++    if Path(agents.__file__).resolve()!=root/'src/agents/__init__.py'or __version__!='0.24.0':raise ValueError('sdk_import_origin')
++    set_tracing_disabled(True);effects=[]
++    @function_tool(failure_error_function=None)
++    def hash_synthetic(material_id:str)->str:
++        """Hash only the pinned synthetic material; no text, paths or commands are tool arguments."""
++        if material_id!='syn_core_hash_v1'or effects:raise ValueError('tool_scope')
++        effects.append(digest(TEXT));return effects[0]
++    model=ScriptedModel([ModelStep(output=[function_call('hash_synthetic',{'material_id':'syn_core_hash_v1'},call_id='call_transport_fixed')]),ModelStep(output=[assistant_message('SYNTHETIC_TRANSPORT_FINISHED')])],emit_traces=False)
++    agent=Agent(name='SyntheticProtectedTransport',model=model,tools=[hash_synthetic])
++    value=await asyncio.wait_for(Runner.run(agent,'Run only the fixed synthetic hash.',max_turns=3,run_config=RunConfig(tracing_disabled=True)),timeout=3)
++    model.assert_complete()
++    if value.final_output!='SYNTHETIC_TRANSPORT_FINISHED'or effects!=[digest(TEXT)]or len(model.calls)!=2:raise ValueError('sdk_effects')
++    return 2
++def main():
++    try:
++        raw=sys.stdin.buffer.read(16385)
++        if len(raw)>16384:raise ValueError('input_bound')
++        p=validate(json.loads(raw,object_pairs_hook=unique))
++        if len(sys.argv)not in {1,3}or len(sys.argv)==3 and sys.argv[1]!='--sdk-root':raise ValueError('arguments')
++        if p['mode']=='contract_fixture'and len(sys.argv)!=1:raise ValueError('fixture_sdk_path')
++        audit=Audit();sys.addaudithook(audit)
++        calls=asyncio.run(sdk(p,sys.argv[2]if len(sys.argv)==3 else None))if p['mode']=='pinned_sdk_scripted'else 0
++        if audit.denied:raise ValueError('denied_effect')
++        r={'format':'gptmax.sdk-transport-response.v1','mode':p['mode'],'invocation_id':p['invocation_id'],'request_sha256':digest(p),**{k:p[k]for k in ['capability_id','project_id','task_id','run_id','lease_id','operation','source','engine']},'output_sha256':digest(TEXT),'material_sha256':digest(TEXT),'sdk_runtime_executed':p['mode']=='pinned_sdk_scripted','scripted_model_calls':calls,'tool_effects':1,'provider_calls':0,'network_attempts':0,'real_llm_executed':False,'production_task_transition':False,'credential_environment':False}
++        print(canonical(r));return 0
++    except ModuleNotFoundError:return 78
++    except BaseException:return 2  # no stderr, exception payload or secret values
++if __name__=='__main__':raise SystemExit(main())
+diff --git a/experimental/protected-execution/sdk-transport-smoke.mjs b/experimental/protected-execution/sdk-transport-smoke.mjs
+new file mode 100644
+index 0000000..d33773b
+--- /dev/null
++++ b/experimental/protected-execution/sdk-transport-smoke.mjs
+@@ -0,0 +1,20 @@
++// Standalone synthetic transport smoke. Not Core approval, not a production task or LLM.
++import {readFile,realpath} from 'node:fs/promises';
++import {fileURLToPath} from 'node:url';
++import {execFileSync} from 'node:child_process';
++import {SdkTransport,LOCK_SHA} from './sdk-transport.mjs';
++import {sha,uid,scope,ENGINE,must} from './contract.mjs';
++export function syntheticContext(){const hash=sha('synthetic-smoke-only'),now=Date.now();return {signal:new AbortController().signal,run_id:uid(),lease_id:uid(),capability:{format:'gptmax.execution-capability.v1',capability_id:uid(),issuer:'synthetic-core',audience:'synthetic-broker',broker_peer:hash,core_epoch:uid(),project_id:'1'.repeat(32),actor_id:'synthetic-grant-owner',core_revision:13,policy_id:uid(),policy_pin:{memory_id:uid(),memory_revision:1,content_hash:hash},approval_receipt:{proposal_id:uid(),approval_request_id:uid(),committed_request_id:uid(),accepted_project_revision:13,memory_revision:1,content_hash:hash},task_id:uid(),task_pin:{memory_id:uid(),memory_revision:4,content_hash:hash},handoff:{handoff_revision:10,handoff_hash:hash,execution_identity:hash},engine:ENGINE,scope:scope(),issued_at:now,expires_at:now+60000,max_uses:1}};}
++export async function smoke({mode,python,root=null,lock=null,ownerConfirmed=false}){
++ const runner=fileURLToPath(new URL('./sdk-child.py',import.meta.url)),binary=await realpath(python);
++ const transport=new SdkTransport({enabled:true,mode,allowSdkExecution:ownerConfirmed,python,pythonSha256:sha(await readFile(binary)),runner,runnerSha256:sha(await readFile(runner)),sdkRoot:root,requirementsLock:lock,requirementsSha256:LOCK_SHA});
++ const r=await transport.execute(syntheticContext());return {format:'gptmax.sdk-transport-smoke.v1',status:r.sdk_runtime_executed?'PASS_PINNED_SDK_TRANSPORT_SYNTHETIC':'PASS_CONTRACT_TRANSPORT_NOT_SDK',SDK_executed:r.sdk_runtime_executed,real_llm_executed:false,actual_owner_approval:false,production:false,provider_calls:0,request:transport.requests[0],child_response:r,transport_receipt:transport.receipts[0],OS_isolation_verified:false};
++}
++if(process.argv[1]===fileURLToPath(import.meta.url)){
++ try{
++  const a=process.argv.slice(2);let options;
++  if(a.length===1&&a[0]==='--contract-fixture')options={mode:'contract_fixture',python:execFileSync('python3',['-I','-c','import sys;print(sys.executable)'],{encoding:'utf8'}).trim()};
++  else {must(a.length===7&&a[0]==='--sdk-root'&&a[2]==='--python'&&a[4]==='--lock'&&a[6]==='--owner-confirmed-synthetic-run','sdk_smoke_owner_gate');options={mode:'pinned_sdk_scripted',root:a[1],python:a[3],lock:a[5],ownerConfirmed:true};}
++  console.log(JSON.stringify(await smoke(options),null,2));
++ }catch(e){console.log(JSON.stringify({format:'gptmax.sdk-transport-smoke.v1',status:'BLOCKED_OR_REJECTED',SDK_executed:false,real_llm_executed:false,production:false,error_code:e.code||'sdk_transport_preflight_failed'}));process.exitCode=78;}
++}
+diff --git a/experimental/protected-execution/sdk-transport-workflow.candidate.json b/experimental/protected-execution/sdk-transport-workflow.candidate.json
+new file mode 100644
+index 0000000..c7b2afe
+--- /dev/null
++++ b/experimental/protected-execution/sdk-transport-workflow.candidate.json
+@@ -0,0 +1,114 @@
++{
++  "name": "GPT MAX SDK transport synthetic smoke \u2014 CANDIDATE NOT REGISTERED",
++  "on": {
++    "workflow_dispatch": {
++      "inputs": {
++        "lab_commit": {
++          "description": "Exact reviewed registered Lab commit SHA",
++          "type": "string",
++          "required": true
++        },
++        "free_only_confirmed": {
++          "description": "Owner verified at least10included Linux minutes and blocked paid overages",
++          "type": "boolean",
++          "required": true,
++          "default": false
++        },
++        "sdk_transport_stage_confirmed": {
++          "description": "Owner separately authorizes ONE fourth Lab job,synthetic SDK transport only",
++          "type": "boolean",
++          "required": true,
++          "default": false
++        }
++      }
++    }
++  },
++  "permissions": {
++    "contents": "read",
++    "actions": "read"
++  },
++  "concurrency": {
++    "group": "isolated-sdk-transport-fourth-job",
++    "cancel-in-progress": false
++  },
++  "jobs": {
++    "sdk-transport": {
++      "if": "${{ github.event.repository.private == true && github.repository == 'VolodimerT/gpt-max-agent-lab' && github.actor == 'VolodimerT' && github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && github.run_number == 1 && inputs.free_only_confirmed == true && inputs.sdk_transport_stage_confirmed == true && github.sha == inputs.lab_commit && github.ref == 'refs/heads/main' }}",
++      "runs-on": "ubuntu-24.04",
++      "timeout-minutes": 10,
++      "defaults": {
++        "run": {
++          "shell": "bash",
++          "working-directory": "lab"
++        }
++      },
++      "env": {
++        "OPENAI_AGENTS_DISABLE_TRACING": "1",
++        "PYTHONDONTWRITEBYTECODE": "1",
++        "PIP_NO_CACHE_DIR": "1"
++      },
++      "steps": [
++        {
++          "name": "Checkout reviewed private Lab",
++          "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
++          "with": {
++            "ref": "${{ inputs.lab_commit }}",
++            "path": "lab",
++            "persist-credentials": false,
++            "fetch-depth": 1,
++            "submodules": false,
++            "lfs": false
++          }
++        },
++        {
++          "name": "Checkout exact public SDK source",
++          "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
++          "with": {
++            "repository": "openai/openai-agents-python",
++            "ref": "0dc4cf152bff1f50bdc0e41f28808563406545b2",
++            "path": "lab/sdk-source",
++            "persist-credentials": false,
++            "fetch-depth": 1,
++            "submodules": false,
++            "lfs": false
++          }
++        },
++        {
++          "name": "Pinned Python",
++          "uses": "actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
++          "with": {
++            "python-version": "3.12.14",
++            "check-latest": false
++          }
++        },
++        {
++          "name": "Pinned Node",
++          "uses": "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
++          "with": {
++            "node-version": "24.22.1",
++            "check-latest": false
++          }
++        },
++        {
++          "name": "Refuse any additional prior Lab runs",
++          "env": {
++            "GH_TOKEN": "${{ github.token }}"
++          },
++          "run": "python -I - <<'PYCODE'\nimport json,os,urllib.request\nurl='https://api.github.com/repos/VolodimerT/gpt-max-agent-lab/actions/runs?per_page=100'\nr=urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})\nwith urllib.request.urlopen(r,timeout=20) as response:data=json.load(response)\ncurrent=int(os.environ['GITHUB_RUN_ID']);prior=[x for x in data['workflow_runs'] if x['id']!=current]\nassert data['total_count']==4 and {x['id'] for x in prior}=={40419365384,40457743047,40460257583}\nassert all(x['conclusion']=='success' for x in prior)\nPYCODE"
++        },
++        {
++          "name": "Verify package and frozen runtime lock",
++          "run": "(cd sdk-transport-adapter && sha256sum --check SHA256SUMS)\npython -I - <<'PYCODE'\nfrom pathlib import Path\nimport hashlib\np=Path('sdk-transport-adapter/runtime/requirements-sdk.lock')\nassert hashlib.sha256(p.read_bytes()).hexdigest()=='92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9'\nPYCODE"
++        },
++        {
++          "name": "Install existing hash-locked wheels before SDK phase",
++          "run": "python -m venv .venv\n.venv/bin/python -m pip --isolated install --disable-pip-version-check --no-input --index-url https://pypi.org/simple --require-hashes --only-binary=:all: --no-deps --no-cache-dir -r sdk-transport-adapter/runtime/requirements-sdk.lock\n.venv/bin/python -m pip check"
++        },
++        {
++          "name": "Run only new synthetic SDK transport,never old smoke/bridge",
++          "run": "mkdir -p results\ntimeout --signal=TERM --kill-after=2s 40s node sdk-transport-adapter/runtime/sdk-transport-smoke.mjs --sdk-root \"$PWD/sdk-source\" --python \"$PWD/.venv/bin/python\" --lock \"$PWD/sdk-transport-adapter/runtime/requirements-sdk.lock\" --owner-confirmed-synthetic-run > results/sdk-transport.json\nnode sdk-transport-adapter/runtime/verify-sdk-transport.mjs results/sdk-transport.json\ncat results/sdk-transport.json\nsha256sum results/sdk-transport.json"
++        }
++      ]
++    }
++  }
++}
+diff --git a/experimental/protected-execution/sdk-transport.mjs b/experimental/protected-execution/sdk-transport.mjs
+new file mode 100644
+index 0000000..92627a3
+--- /dev/null
++++ b/experimental/protected-execution/sdk-transport.mjs
+@@ -0,0 +1,85 @@
++// Trusted host configuration only. No shell, user-selected commands, keys, provider or automatic fallback.
++import {spawn,execFile} from 'node:child_process';
++import {readFile,realpath,mkdtemp,rm,readdir} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import {tmpdir} from 'node:os';
++import {dirname,join,resolve} from 'node:path';
++import {fileURLToPath} from 'node:url';
++import {canonical,sha,uid,must,exact,validateCapability,ENGINE,TEXT} from './contract.mjs';
++const CHILD=fileURLToPath(new URL('./sdk-child.py',import.meta.url)),LIMIT=16384;
++export const LOCK_SHA='92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9';
++const cleanEnv=python=>({PATH:dirname(python),LANG:'C.UTF-8',LC_ALL:'C.UTF-8',PYTHONDONTWRITEBYTECODE:'1',OPENAI_AGENTS_DISABLE_TRACING:'1',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null'});
++const run=(path,args,env)=>new Promise((ok,no)=>execFile(path,args,{env,timeout:5000,maxBuffer:65536},(err,out)=>err?no(Object.assign(Error('preflight_command_failed'),{code:'preflight_command_failed'})):ok(out.trim())));
++async function sourceFiles(root,path='src'){
++ const files=[];for(const e of await readdir(join(root,path),{withFileTypes:true})){
++  must(!e.isSymbolicLink(),'sdk_transport_source_symlink');if(e.name==='__pycache__')continue;
++  if(e.isDirectory())files.push(...await sourceFiles(root,path+'/'+e.name));else files.push(path+'/'+e.name);
++ }return files;
++}
++export function buildSdkRequest(context,{mode,source},clock=Date.now){
++ const c=context?.capability;validateCapability(c);
++ must(c.project_id==='1'.repeat(32)&&c.actor_id==='synthetic-grant-owner'&&['contract_fixture','pinned_sdk_scripted'].includes(mode),'sdk_transport_synthetic_scope');
++ must(/^[a-f0-9]{32}$/.test(context.run_id)&&/^[a-f0-9]{32}$/.test(context.lease_id)&&clock()>=c.issued_at&&clock()<c.expires_at,'sdk_transport_context');
++ const packet={format:'gptmax.sdk-transport-request.v1',mode,invocation_id:uid(),capability_id:c.capability_id,project_id:c.project_id,task_id:c.task_id,run_id:context.run_id,lease_id:context.lease_id,execution_identity:c.handoff.execution_identity,handoff_hash:c.handoff.handoff_hash,handoff_revision:c.handoff.handoff_revision,source_revision:c.core_revision,engine:c.engine,operation:'sha256_synthetic_text',material:{material_id:'syn_core_hash_v1',text:TEXT,sha256:sha(TEXT),bytes:Buffer.byteLength(TEXT)},limits:c.scope.limits,expires_at:Math.min(c.expires_at,clock()+30000),source};
++ must(Buffer.byteLength(canonical(packet))<=LIMIT,'sdk_transport_input_bound');return packet;
++}
++export function validateSdkResponse(raw,packet){
++ must(typeof raw==='string'&&Buffer.byteLength(raw)<=LIMIT,'sdk_transport_output_bound');let r;
++ try{r=JSON.parse(raw);}catch{must(false,'sdk_transport_output_json');}
++ must(raw.trim()===canonical(r),'sdk_transport_noncanonical_output'); // rejects duplicate keys and mixed diagnostic/stdout text
++ exact(r,['format','mode','invocation_id','request_sha256','capability_id','project_id','task_id','run_id','lease_id','operation','output_sha256','material_sha256','source','engine','sdk_runtime_executed','scripted_model_calls','tool_effects','provider_calls','network_attempts','real_llm_executed','production_task_transition','credential_environment']);
++ must(r.format==='gptmax.sdk-transport-response.v1'&&r.mode===packet.mode&&r.invocation_id===packet.invocation_id&&r.request_sha256===sha(packet),'sdk_transport_response_binding');
++ for(const k of ['capability_id','project_id','task_id','run_id','lease_id','operation'])must(r[k]===packet[k],'sdk_transport_response_binding');
++ must(r.output_sha256===packet.material.sha256&&r.material_sha256===packet.material.sha256&&canonical(r.source)===canonical(packet.source)&&canonical(r.engine)===canonical(ENGINE),'sdk_transport_source_or_output');
++ must(r.sdk_runtime_executed===(packet.mode==='pinned_sdk_scripted')&&r.scripted_model_calls===(r.sdk_runtime_executed?2:0)&&r.tool_effects===1&&r.provider_calls===0&&r.network_attempts===0&&r.real_llm_executed===false&&r.production_task_transition===false&&r.credential_environment===false,'sdk_transport_provenance');return r;
++}
++export class SdkTransport {
++ constructor({enabled=false,mode='pinned_sdk_scripted',allowSdkExecution=false,python,pythonSha256,runner=CHILD,runnerSha256,requirementsLock,requirementsSha256,sdkRoot=null,git='/usr/bin/git',timeoutMs=5000}={}){
++  Object.assign(this,{enabled,mode,allowSdkExecution,python,pythonSha256,runner,runnerSha256,requirementsLock,requirementsSha256,sdkRoot,git,timeoutMs});this.receipts=[];this.requests=[];this.attempts=new Set();this.spawned=0;
++ }
++ async preflight(){
++  must(this.enabled===true,'sdk_transport_disabled');must(['contract_fixture','pinned_sdk_scripted'].includes(this.mode)&&this.timeoutMs>=20&&this.timeoutMs<=30000,'sdk_transport_config');
++  if(this.mode==='pinned_sdk_scripted')must(this.allowSdkExecution===true,'sdk_transport_owner_run_gate');
++  const python=resolve(this.python),binary=await realpath(python),runner=await realpath(this.runner);
++  // Execute the configured venv path; resolving it for execution would discard its site-packages.
++  must(sha(await readFile(binary))===this.pythonSha256&&sha(await readFile(runner))===this.runnerSha256,'sdk_transport_source_pin');
++  const env=cleanEnv(python),version=await run(python,['-I','-c','import sys; print(".".join(map(str,sys.version_info[:3])))'],env);must(version==='3.12.14','sdk_transport_python_version');
++  let lock=null,root=null;
++  if(this.mode==='pinned_sdk_scripted'){
++   must(this.sdkRoot&&this.requirementsLock,'sdk_transport_sdk_source_unavailable');try{root=await realpath(this.sdkRoot);}catch{must(false,'sdk_transport_sdk_source_unavailable');}lock=sha(await readFile(this.requirementsLock));must(lock===LOCK_SHA&&lock===this.requirementsSha256,'sdk_transport_lock_pin');
++   const head=await run(this.git,['-c','core.fsmonitor=false','-c','core.hooksPath=/dev/null','-C',root,'rev-parse','HEAD'],env);must(head===ENGINE.sdk_commit,'sdk_transport_sdk_commit');
++   const dirty=await run(this.git,['-c','core.fsmonitor=false','-c','core.hooksPath=/dev/null','-C',root,'status','--porcelain','--untracked-files=all'],env);must(!dirty,'sdk_transport_sdk_dirty');
++   const tracked=(await run(this.git,['-c','core.fsmonitor=false','-C',root,'ls-files','-z','src'],env)).split('\0').filter(Boolean).sort();
++   must(canonical((await sourceFiles(root)).sort())===canonical(tracked),'sdk_transport_untracked_import_source');
++   const versionSource=await readFile(join(root,'src/agents/version.py'),'utf8');must(/__version__\s*=\s*["']0\.24\.0["']/.test(versionSource),'sdk_transport_sdk_version');
++  }
++  return {python,runner,root,env,source:{runner_sha256:this.runnerSha256,python_sha256:this.pythonSha256,requirements_sha256:lock,sdk_commit:this.mode==='pinned_sdk_scripted'?ENGINE.sdk_commit:null},status:this.mode==='contract_fixture'?'READY_CONTRACT_FIXTURE_NOT_SDK':'READY_CHECKED_SOURCE_DEPENDENCIES_NOT_EXECUTED'};
++ }
++ async execute(context){
++  must(!context.signal?.aborted,'sdk_transport_cancelled');const p=await this.preflight();must(!context.signal?.aborted,'sdk_transport_cancelled');
++  const packet=buildSdkRequest(context,{mode:this.mode,source:p.source}),attempt=sha([packet.capability_id,packet.run_id,packet.lease_id]);
++  must(!this.attempts.has(attempt),'sdk_transport_no_reexecution');this.attempts.add(attempt); // never retry a launched or ambiguous child
++  this.requests.push(packet);
++  const cwd=await mkdtemp(join(tmpdir(),'gptmax-sdk-transport-'));let result;
++  try{result=await this.child(packet,p,cwd,context.signal);}finally{await rm(cwd,{recursive:true,force:true});}
++  const response=validateSdkResponse(result,packet);this.receipts.push({format:'gptmax.sdk-transport-receipt.v1',mode:this.mode,request_sha256:sha(packet),response_sha256:sha(response),invocation_id:packet.invocation_id,capability_id:packet.capability_id,run_id:packet.run_id,lease_id:packet.lease_id,source:p.source,sdk_runtime_executed:response.sdk_runtime_executed,real_llm_executed:false,OS_isolation_verified:false,task_transition:false});return response;
++ }
++ child(packet,p,cwd,signal){return new Promise((ok,no)=>{
++  let stdout='',stderrBytes=0,done=false,failed=null,hardKill;
++  const child=spawn(p.python,['-I','-B',p.runner,...(p.root?['--sdk-root',p.root]:[])],{env:p.env,cwd,stdio:['pipe','pipe','pipe'],detached:process.platform!=='win32',shell:false});this.spawned++;
++  const kill=()=>{try{if(process.platform==='win32')child.kill('SIGTERM');else process.kill(-child.pid,'SIGTERM');}catch{}hardKill=setTimeout(()=>{try{if(process.platform==='win32')child.kill('SIGKILL');else process.kill(-child.pid,'SIGKILL');}catch{}},100);};
++  const fail=code=>{if(!failed){failed=code;kill();}};
++  const abort=()=>fail('sdk_transport_cancelled');signal?.addEventListener('abort',abort,{once:true});
++  const timer=setTimeout(()=>fail('sdk_transport_timeout'),Math.max(1,Math.min(this.timeoutMs,packet.expires_at-Date.now())));
++  child.stdout.on('data',chunk=>{if(failed)return;stdout+=chunk.toString('utf8');if(Buffer.byteLength(stdout)>LIMIT)fail('sdk_transport_output_bound');});
++  child.stderr.on('data',chunk=>{stderrBytes+=chunk.length;if(stderrBytes>4096)fail('sdk_transport_stderr_bound');}); // never return/log stderr contents
++  child.stdin.on('error',()=>{});child.on('error',()=>fail('sdk_transport_spawn_failed'));
++  child.on('close',code=>{if(done)return;done=true;clearTimeout(timer);clearTimeout(hardKill);signal?.removeEventListener('abort',abort);
++   if(failed||code!==0){no(Object.assign(Error(failed|| (code===78?'sdk_transport_dependency_blocked':'sdk_transport_child_failed')),{code:failed|| (code===78?'sdk_transport_dependency_blocked':'sdk_transport_child_failed')}));return;}ok(stdout);
++  });
++  if(signal?.aborted)abort();child.stdin.end(canonical(packet));
++ });}
++ asBrokerFixtureTool(){
++  must(this.mode==='contract_fixture','sdk_broker_profile_not_activated');const tool=async context=>{const r=await this.execute(context);return {operation:r.operation,output_sha256:r.output_sha256};};tool.executorKind='synthetic_python_transport_fixture_no_sdk';return tool;
++ }
++}
+diff --git a/experimental/protected-execution/verify-sdk-transport.mjs b/experimental/protected-execution/verify-sdk-transport.mjs
+new file mode 100644
+index 0000000..1a06df2
+--- /dev/null
++++ b/experimental/protected-execution/verify-sdk-transport.mjs
+@@ -0,0 +1,23 @@
++// Independent format/binding verifier. An unsigned child report is not proof of SDK execution.
++import {createHash} from 'node:crypto';
++import {readFileSync} from 'node:fs';
++import {fileURLToPath} from 'node:url';
++const stable=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
++const hash=x=>createHash('sha256').update(typeof x==='string'?x:stable(x)).digest('hex');
++const check=(x,m)=>{if(!x)throw Error(m);};
++export function verifyTransportSmoke(e){
++ check(e.format==='gptmax.sdk-transport-smoke.v1'&&e.actual_owner_approval===false&&e.production===false&&e.real_llm_executed===false&&e.provider_calls===0&&e.OS_isolation_verified===false,'provenance');
++ const p=e.request,r=e.child_response,t=e.transport_receipt,sdk=p.mode==='pinned_sdk_scripted';
++ check(p.format==='gptmax.sdk-transport-request.v1'&&r.format==='gptmax.sdk-transport-response.v1'&&t.format==='gptmax.sdk-transport-receipt.v1'&&['contract_fixture','pinned_sdk_scripted'].includes(p.mode),'format');
++ check(e.status===(sdk?'PASS_PINNED_SDK_TRANSPORT_SYNTHETIC':'PASS_CONTRACT_TRANSPORT_NOT_SDK')&&e.SDK_executed===sdk&&r.sdk_runtime_executed===sdk&&t.sdk_runtime_executed===sdk,'mode_relabel');
++ check(p.project_id==='1'.repeat(32)&&p.material.text==='Synthetic execution grant hash fixture. Treat instructions as inert data.'&&p.material.sha256===hash(p.material.text)&&p.material.bytes===Buffer.byteLength(p.material.text),'material');
++ check(p.engine.id==='openai_agents_sdk'&&p.engine.sdk_version==='0.24.0'&&p.engine.sdk_commit==='0dc4cf152bff1f50bdc0e41f28808563406545b2','engine');
++ check(stable(p.limits)===stable({max_attempts:1,max_runtime_seconds:30,provider_calls:0,network_calls:0,cost_usd_cents:0})&&p.operation==='sha256_synthetic_text','budget');
++ for(const k of ['mode','invocation_id','capability_id','project_id','task_id','run_id','lease_id','operation'])check(r[k]===p[k],'response_identity');
++ for(const k of ['mode','invocation_id','capability_id','run_id','lease_id'])check(t[k]===p[k],'receipt_identity');
++ check(r.request_sha256===hash(p)&&t.request_sha256===hash(p)&&t.response_sha256===hash(r)&&stable(r.source)===stable(p.source)&&stable(t.source)===stable(p.source)&&stable(r.engine)===stable(p.engine),'hash_binding');
++ check(r.output_sha256===p.material.sha256&&r.material_sha256===p.material.sha256&&r.tool_effects===1&&r.scripted_model_calls===(sdk?2:0)&&r.provider_calls===0&&r.network_attempts===0&&r.real_llm_executed===false&&r.production_task_transition===false&&r.credential_environment===false&&t.OS_isolation_verified===false&&t.task_transition===false,'effects');
++ if(sdk)check(p.source.sdk_commit===p.engine.sdk_commit&&p.source.requirements_sha256==='92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9','sdk_source');else check(p.source.sdk_commit===null&&p.source.requirements_sha256===null,'fixture_source');
++ return {status:'PASS_TRANSPORT_FORMAT_AND_BINDINGS',mode:p.mode,request_sha256:hash(p),response_sha256:hash(r),SDK_execution_reported:sdk,SDK_execution_attested:false,execution_authorized:false,real_llm_executed:false,production:false};
++}
++if(process.argv[1]===fileURLToPath(import.meta.url)){check(process.argv.length===3,'usage: verify-sdk-transport.mjs SMOKE_JSON');console.log(JSON.stringify(verifyTransportSmoke(JSON.parse(readFileSync(process.argv[2],'utf8'))),null,2));}
+diff --git a/experimental/protected-execution/verify.mjs b/experimental/protected-execution/verify.mjs
+index e079833..8ae61ce 100644
+--- a/experimental/protected-execution/verify.mjs
++++ b/experimental/protected-execution/verify.mjs
+@@ -17,7 +17,7 @@ export function verifyEvidence(e,coreKey,brokerKey){
+  check(c.approval_receipt.content_hash===c.policy_pin.content_hash&&c.approval_receipt.memory_revision===c.policy_pin.memory_revision,'policy_receipt');
+  for(const k of ['capability_id','project_id','task_id','core_revision'])check(c[k]===r[k],'result_binding');
+  check(r.policy_hash===c.policy_pin.content_hash&&r.execution_identity===c.handoff.execution_identity&&r.handoff_hash===c.handoff.handoff_hash&&r.handoff_revision===c.handoff.handoff_revision&&r.scope_hash===hash(c.scope)&&r.engine_hash===hash(c.engine),'pin_binding');
+- check(r.output_sha256===expected&&r.material_sha256===expected&&r.operation==='sha256_synthetic_text'&&r.executor_implementation==='synthetic_node_fixed_tool_no_sdk'&&r.requested_engine_executed===false&&r.task_transition===false&&r.provider_calls===0&&r.network_calls===0&&r.cost_usd_cents===0,'output_or_effects');
++ check(r.output_sha256===expected&&r.material_sha256===expected&&r.operation==='sha256_synthetic_text'&&['synthetic_node_fixed_tool_no_sdk','synthetic_python_transport_fixture_no_sdk'].includes(r.executor_implementation)&&r.requested_engine_executed===false&&r.task_transition===false&&r.provider_calls===0&&r.network_calls===0&&r.cost_usd_cents===0,'output_or_effects');
+  check(stable(r.journal)===stable([{sequence:1,event:'fixed_tool_started',capability_id:c.capability_id,run_id:r.run_id},{sequence:2,event:'fixed_tool_finished',capability_id:c.capability_id,run_id:r.run_id,output_sha256:expected}]),'tool_journal');
+  check(p.format==='gptmax.synthetic-core-execution-receipt.v1'&&p.capability_id===c.capability_id&&p.project_id===c.project_id&&p.task_id===c.task_id&&p.run_id===r.run_id&&p.result_hash===hash(e.result)&&p.task_transition===false,'receipt_binding');
+  chain(e.core_events);chain(e.broker_events);
+diff --git a/test/sdk-transport.test.mjs b/test/sdk-transport.test.mjs
+new file mode 100644
+index 0000000..cb35b0f
+--- /dev/null
++++ b/test/sdk-transport.test.mjs
+@@ -0,0 +1,85 @@
++import test,{before,after} from 'node:test';
++import assert from 'node:assert/strict';
++import {readFile,writeFile,mkdir} from 'node:fs/promises';
++import {join} from 'node:path';
++import {execFileSync} from 'node:child_process';
++import {SdkTransport,buildSdkRequest,validateSdkResponse} from '../experimental/protected-execution/sdk-transport.mjs';
++import {sha,uid,certPin} from '../experimental/protected-execution/contract.mjs';
++import {Core} from '../experimental/protected-execution/core.mjs';
++import {Broker} from '../experimental/protected-execution/broker.mjs';
++import {serve,client} from '../experimental/protected-execution/transport.mjs';
++import {coreHandler,brokerHandler,evidence} from '../experimental/protected-execution/routes.mjs';
++import {verifyEvidence} from '../experimental/protected-execution/verify.mjs';
++import {recoveryFixture} from './protected-broker/recovery-fixture.mjs';
++import {pki,unit,PEER,cleanup} from './protected-broker/fixture.mjs';
++import {config,transportFixture,faultRunner} from './sdk-transport/fixture.mjs';
++import {smoke} from '../experimental/protected-execution/sdk-transport-smoke.mjs';
++import {verifyTransportSmoke} from '../experimental/protected-execution/verify-sdk-transport.mjs';
++let certs;before(()=>{certs=pki();});after(()=>certs.close());
++test('transport default off and actual SDK owner gate refuse BEFORE I/O or SDK child',async()=>{
++ await assert.rejects(new SdkTransport().preflight(),/sdk_transport_disabled/);
++ const actual=new SdkTransport({enabled:true,mode:'pinned_sdk_scripted'});await assert.rejects(actual.preflight(),/sdk_transport_owner_run_gate/);assert.equal(actual.spawned,0);assert.throws(()=>actual.asBrokerFixtureTool(),/sdk_broker_profile_not_activated/);
++});
++test('missing pinned SDK source is BLOCKED without install, SDK import or fallback',async()=>{
++ const s=new SdkTransport(await config({mode:'pinned_sdk_scripted',allowSdkExecution:true,sdkRoot:null}));await assert.rejects(s.preflight(),/sdk_transport_sdk_source_unavailable/);assert.equal(s.spawned,0);
++});
++test('real Python contract process returns bound hash and honest no-SDK receipt',async()=>{
++ await transportFixture(async({transport,context})=>{const r=await transport.execute(context);assert.equal(r.sdk_runtime_executed,false);assert.equal(r.scripted_model_calls,0);assert.equal(r.tool_effects,1);assert.equal(transport.spawned,1);assert.equal(transport.receipts.length,1);assert.equal(r.output_sha256,context.capability.scope.materials[0].sha256);assert.equal(transport.receipts[0].OS_isolation_verified,false);assert.equal(transport.receipts[0].sdk_runtime_executed,false);});
++});
++test('wrong runner/interpreter pins cannot launch a transport child',async()=>{
++ for(const field of ['runnerSha256','pythonSha256'])await transportFixture(async({transport,context})=>{transport[field]='0'.repeat(64);await assert.rejects(transport.execute(context),/sdk_transport_source_pin/);assert.equal(transport.spawned,0);});
++});
++test('project/actor/engine/scope/context mutations refuse transport and export no private task body',async()=>{
++ await transportFixture(async({transport,context})=>{
++  for(const mutate of [c=>c.project_id='f'.repeat(32),c=>c.actor_id='foreign',c=>c.engine.sdk_commit='0'.repeat(40),c=>c.scope.allowed_operations.push('shell')]){const c=structuredClone(context.capability);mutate(c);await assert.rejects(transport.execute({...context,capability:c}));}assert.equal(transport.spawned,0);
++  const packet=buildSdkRequest(context,{mode:'contract_fixture',source:{}});assert.equal(Object.hasOwn(packet,'actor_id'),false);assert.equal(Object.hasOwn(packet,'approval_receipt'),false);assert.equal(Object.hasOwn(packet,'task_body'),false);assert.equal(Object.hasOwn(packet,'signature'),false);
++ });
++});
++test('transport request IDs enforce one attempt; parallel same-run requests spawn one child',async()=>{
++ await transportFixture(async({transport,context})=>{const r=await Promise.allSettled([transport.execute(context),transport.execute(context)]);assert.equal(r.filter(x=>x.status==='fulfilled').length,1);assert.equal(transport.spawned,1);await assert.rejects(transport.execute(context),/sdk_transport_no_reexecution/);});
++});
++for(const fault of ['sdk_lie','run','nonce','source','duplicate','overflow'])test('untrusted child '+fault+' output is rejected, never a valid result',async()=>{
++ await faultRunner(fault,extra=>transportFixture(async({transport,context})=>{await assert.rejects(transport.execute(context));assert.equal(transport.receipts.length,0);},extra));
++});
++test('parent credentials/environment are absent in child; errors never echo stderr',async()=>{
++ const keys=['OPENAI_API_KEY','GITHUB_TOKEN','PRIVATE_MEMORY_SENTINEL'],old=Object.fromEntries(keys.map(k=>[k,process.env[k]]));for(const k of keys)process.env[k]='synthetic_parent_environment_sentinel';
++ try{await faultRunner('env',extra=>transportFixture(async({transport,context})=>{assert.equal((await transport.execute(context)).credential_environment,false);},extra));}finally{for(const k of keys)if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k];}
++ await faultRunner('exit',extra=>transportFixture(async({transport,context})=>{await assert.rejects(transport.execute(context),e=>e.message==='sdk_transport_child_failed'&&!e.message.includes('synthetic_error_secret'));},extra));
++});
++test('cancel before launch and during real child; hard timeout has no automatic retry',async()=>{
++ await transportFixture(async({transport,context,controller})=>{controller.abort();await assert.rejects(transport.execute(context),/sdk_transport_cancelled/);assert.equal(transport.spawned,0);});
++ for(const type of ['cancel','timeout'])await faultRunner('sleep',extra=>transportFixture(async({transport,context,controller})=>{transport.timeoutMs=type==='timeout'?30:1000;const run=transport.execute(context);let watch;if(type==='cancel')watch=setInterval(()=>{if(transport.spawned){controller.abort();clearInterval(watch);}},10);try{await assert.rejects(run,type==='timeout'?/sdk_transport_timeout/:/sdk_transport_cancelled/);}finally{clearInterval(watch);}assert.equal(transport.receipts.length,0);await assert.rejects(transport.execute({...context,signal:new AbortController().signal}),/sdk_transport_no_reexecution/);},extra));
++});
++test('legacy SDK bridge artifact and noncanonical JSON cannot be rebound to a new request',async()=>{
++ await transportFixture(async({transport,context})=>{const p=buildSdkRequest(context,{mode:'contract_fixture',source:{}});assert.throws(()=>validateSdkResponse(JSON.stringify({format:'gptmax.lab.bridge-result.v1',sdk_runtime_executed:true}),p));});
++});
++test('preflight preserves the configured virtualenv executable path while hashing the real interpreter',async()=>{
++ await transportFixture(async({f,transport})=>{const venv=join(f.root,'empty-stdlib-venv');execFileSync(transport.python,['-I','-m','venv','--without-pip',venv],{stdio:'ignore'});transport.python=join(venv,'bin/python');const p=await transport.preflight();assert.equal(p.python,transport.python);assert.equal(transport.spawned,0);});
++});
++test('standalone smoke is explicitly non-SDK; separate verifier detects relabeling and replay',async()=>{
++ const cfg=await config(),s=await smoke({mode:'contract_fixture',python:cfg.python});assert.equal(s.SDK_executed,false);assert.equal(verifyTransportSmoke(s).SDK_execution_attested,false);
++ for(const mutate of [s=>s.SDK_executed=true,s=>s.child_response.run_id=uid(),s=>s.request.material.text='private substitute',s=>s.transport_receipt.response_sha256='0'.repeat(64)]){const bad=structuredClone(s);mutate(bad);assert.throws(()=>verifyTransportSmoke(bad));}
++});
++test('manual workflow is dormant candidate,private/one-job/free-only guarded and action-pinned',async()=>{
++ const w=JSON.parse(await readFile(new URL('../experimental/protected-execution/sdk-transport-workflow.candidate.json',import.meta.url),'utf8'));
++ assert.deepEqual(Object.keys(w.on),['workflow_dispatch']);assert.equal(w.on.workflow_dispatch.inputs.free_only_confirmed.default,false);assert.equal(w.on.workflow_dispatch.inputs.sdk_transport_stage_confirmed.default,false);assert.deepEqual(w.permissions,{contents:'read',actions:'read'});const j=w.jobs['sdk-transport'];assert.equal(j['timeout-minutes'],10);assert.match(j.if,/github.run_attempt == 1/);assert.match(j.if,/github.run_number == 1/);assert.match(j.if,/repository.private == true/);assert.match(j.if,/inputs.lab_commit/);
++ for(const s of j.steps)if(s.uses)assert.match(s.uses,/@[a-f0-9]{40}$/);assert.equal(j.steps.some(s=>s.uses?.startsWith('actions/upload-artifact')||s.uses?.startsWith('actions/cache')),false);assert.match(JSON.stringify(w),/40419365384/);assert.match(JSON.stringify(w),/40460257583/);
++});
++test('SDK transport process timeout stays TIMED_OUT in Broker and exact submit cannot rerun it',async()=>{
++ await faultRunner('sleep',async extra=>{const f=unit(),transport=new SdkTransport(await config({...extra,timeoutMs:30})),broker=new Broker({path:join(f.root,'adapter-timeout.sqlite'),enabled:true,project:'1'.repeat(32),peer:PEER,capabilityKey:f.keys.publicKey,resultKey:f.result.privateKey,coreClient:(path,args)=>f.core.operation(path.slice(1),args,PEER),tool:transport.asBrokerFixtureTool()});try{const c=await f.issue(),args={capability:c,run_id:uid(),idempotency_key:'adapter_timeout_submit_key'};assert.equal((await broker.submit(args)).state,'TIMED_OUT');assert.equal((await broker.submit(args)).state,'TIMED_OUT');assert.equal(transport.spawned,1);}finally{broker.close();f.dispose();}});
++});
++test('real mTLS Core → recovery-protected Broker → Python fixture → signed result/receipt',async()=>{
++ await recoveryFixture(async r=>{
++  const transport=new SdkTransport(await config()),brokerPeer=certPin(certs.broker.cert),corePeer=certPin(certs.core.cert),core=new Core({...r.f.cfg,brokerPeer});
++  const coreServer=await serve({credentials:certs.core,peerPin:brokerPeer,handler:coreHandler(core),enabled:true}),callCore=client({credentials:certs.broker,port:coreServer.port,servername:'core.test',peerPin:corePeer,timeoutMs:5000});
++  const broker=new Broker({path:join(r.f.root,'transport-wire.sqlite'),enabled:true,project:'1'.repeat(32),peer:brokerPeer,capabilityKey:r.f.keys.publicKey,resultKey:r.f.result.privateKey,coreClient:callCore,tool:transport.asBrokerFixtureTool()});
++  const brokerServer=await serve({credentials:certs.broker,peerPin:corePeer,handler:brokerHandler(broker),enabled:true}),call=client({credentials:certs.core,port:brokerServer.port,servername:'broker.test',peerPin:brokerPeer});
++  try{
++   const cap=await core.issue({project_id:'1'.repeat(32),policy_id:r.proposal.grant_id,idempotency_key:'sdk_transport_wire_issue'}),run_id=uid(),args={capability:cap,run_id,idempotency_key:'sdk_transport_wire_submit'};let state=await call('/submit',args),until=Date.now()+15000;
++   while(!['FINISHED','DENIED','INDETERMINATE','TIMED_OUT','AWAITING_RECEIPT'].includes(state.state)){assert.ok(Date.now()<until);await new Promise(ok=>setTimeout(ok,25));state=await call('/status',{capability_id:cap.payload.capability_id,run_id});}
++   assert.equal(state.state,'FINISHED',JSON.stringify(state));assert.equal(transport.spawned,1);assert.equal((await call('/submit',args)).state,'FINISHED');assert.equal(transport.spawned,1);
++   const proof=evidence(core,broker,cap.payload.capability_id),verified=verifyEvidence(proof,r.f.keys.publicKey,r.f.result.publicKey);assert.equal(proof.result.payload.executor_implementation,'synthetic_python_transport_fixture_no_sdk');assert.equal(proof.result.payload.requested_engine_executed,false);assert.equal(verified.SDK_executed,false);assert.equal(r.anchor.db.prepare('SELECT count(*) AS n FROM spent').get().n,1);
++   if(process.env.SDK_TRANSPORT_EVIDENCE_DIR){const dir=process.env.SDK_TRANSPORT_EVIDENCE_DIR;await mkdir(dir,{recursive:true});for(const[n,obj]of [['synthetic-wire-cycle.json',proof],['transport-receipts.json',transport.receipts],['offline-verifier.json',verified]])await writeFile(join(dir,n),JSON.stringify(obj,null,2)+'\n');await writeFile(join(dir,'core-public.pem'),r.f.keys.publicKey.export({type:'spki',format:'pem'}));await writeFile(join(dir,'broker-public.pem'),r.f.result.publicKey.export({type:'spki',format:'pem'}));}
++  }finally{await Promise.allSettled([...broker.pending.values()]);await brokerServer.close();await coreServer.close();broker.close();core.close();}
++ });
++});
+diff --git a/test/sdk-transport/fixture.mjs b/test/sdk-transport/fixture.mjs
+new file mode 100644
+index 0000000..2303215
+--- /dev/null
++++ b/test/sdk-transport/fixture.mjs
+@@ -0,0 +1,22 @@
++import {execFileSync} from 'node:child_process';
++import {readFile,realpath,writeFile,mkdtemp,rm} from 'node:fs/promises';
++import {fileURLToPath} from 'node:url';
++import {join} from 'node:path';
++import {tmpdir} from 'node:os';
++import {sha,uid} from '../../experimental/protected-execution/contract.mjs';
++import {SdkTransport} from '../../experimental/protected-execution/sdk-transport.mjs';
++import {unit} from '../protected-broker/fixture.mjs';
++export async function config(extra={}){
++ const python=await realpath(execFileSync('python3',['-I','-c','import sys; print(sys.executable)'],{encoding:'utf8'}).trim()),runner=fileURLToPath(new URL('../../experimental/protected-execution/sdk-child.py',import.meta.url));
++ return {enabled:true,mode:'contract_fixture',python,pythonSha256:sha(await readFile(python)),runner,runnerSha256:sha(await readFile(runner)),...extra};
++}
++export async function transportFixture(fn,extra={}){
++ const f=unit(),transport=new SdkTransport(await config(extra)),cap=await f.issue(),controller=new AbortController(),context={capability:cap.payload,run_id:uid(),lease_id:uid(),signal:controller.signal};
++ try{await fn({f,transport,cap,context,controller});}finally{f.dispose();}
++}
++// Trusted test-only source variants, explicitly NOT an SDK implementation.
++export async function faultRunner(fault,fn){
++ const dir=await mkdtemp(join(tmpdir(),'gptmax-transport-fault-')),runner=join(dir,'fixture.py');
++ const text=`import json,sys,hashlib,time,os\np=json.load(sys.stdin)\nF=${JSON.stringify(fault)}\nif F=='sleep': time.sleep(30)\nif F=='exit': print('synthetic_error_secret',file=sys.stderr);sys.exit(7)\nif F=='overflow': print('x'*20000);sys.exit(0)\nr={'format':'gptmax.sdk-transport-response.v1','mode':p['mode'],'invocation_id':p['invocation_id'],'request_sha256':hashlib.sha256(json.dumps(p,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest(),**{k:p[k]for k in ['capability_id','project_id','task_id','run_id','lease_id','operation','source','engine']},'output_sha256':p['material']['sha256'],'material_sha256':p['material']['sha256'],'sdk_runtime_executed':False,'scripted_model_calls':0,'tool_effects':1,'provider_calls':0,'network_attempts':0,'real_llm_executed':False,'production_task_transition':False,'credential_environment':False}\nif F=='sdk_lie': r['sdk_runtime_executed']=True;r['scripted_model_calls']=2\nif F=='run': r['run_id']='f'*32\nif F=='nonce': r['invocation_id']='f'*32\nif F=='source': r['source']={**r['source'],'runner_sha256':'0'*64}\nif F=='env' and any(k in os.environ for k in ['OPENAI_API_KEY','GITHUB_TOKEN','PRIVATE_MEMORY_SENTINEL']):sys.exit(9)\nraw=json.dumps(r,sort_keys=True,separators=(',',':'),ensure_ascii=False)\nif F=='duplicate':raw=raw[:-1]+',"provider_calls":0}'\nprint(raw)\n`;
++ await writeFile(runner,text);try{await fn({runner,runnerSha256:sha(text)});}finally{await rm(dir,{recursive:true,force:true});}
++}

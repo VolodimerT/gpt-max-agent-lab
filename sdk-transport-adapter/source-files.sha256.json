@@ -1,0 +1,18 @@
+{
+  "base_commit": "805725b89e2ccee7a3553210f86776cfa1b93412",
+  "candidate_commit": "52435944d27e9756be4cda47ebf3e382502a4c5d",
+  "files": {
+    "docs/SDK-TRANSPORT-ADAPTER-CANDIDATE.md": "655aa2be59e29242714a1877710345ef62f6deafc9fa4bbcafc1b8018a87b42e",
+    "experimental/protected-execution/broker.mjs": "992818d98ec8877c51ff32bff47a00987b143844fb922fd31ed54dc1d31f85c2",
+    "experimental/protected-execution/contract.mjs": "d7fb4afa8b784df549bc3b8e0efc97e83564271762b8ebd3ff738a2f2a7d2858",
+    "experimental/protected-execution/requirements-sdk.lock": "92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9",
+    "experimental/protected-execution/sdk-child.py": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
+    "experimental/protected-execution/sdk-transport-smoke.mjs": "a6096c47f8ccf314141e43c6eadebbf662a91b24ebc6e5e84d66fc80617d3bb4",
+    "experimental/protected-execution/sdk-transport-workflow.candidate.json": "45b217a926dec6b5a88e8d49a07ca0069eab9d887c32878503025de1c0005f40",
+    "experimental/protected-execution/sdk-transport.mjs": "11cde00cf402debff831515d0f9f7340f9248e9b712f743cadd45a8df26bf9ba",
+    "experimental/protected-execution/verify-sdk-transport.mjs": "b92aefd3b349e40827aa944780165b343b5f31e9b15ba4b4368a01c839ddc0f8",
+    "experimental/protected-execution/verify.mjs": "332899193870375994af12eacf75eca85ee651666f4cf92c06ab819554562b0f",
+    "test/sdk-transport.test.mjs": "fe4ab9829d210b42b957c4f802bb6c9a5f33023d2a83f72e4055a7ccebfb6b73",
+    "test/sdk-transport/fixture.mjs": "236f6b966a9ca8b72aa27f23716daf1f14cf9312831139e57b4e29d4f57add29"
+  }
+}

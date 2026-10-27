@@ -1,0 +1,105 @@
+{
+  "format": "gptmax.sdk-transport-smoke.v1",
+  "status": "PASS_CONTRACT_TRANSPORT_NOT_SDK",
+  "SDK_executed": false,
+  "real_llm_executed": false,
+  "actual_owner_approval": false,
+  "production": false,
+  "provider_calls": 0,
+  "request": {
+    "format": "gptmax.sdk-transport-request.v1",
+    "mode": "contract_fixture",
+    "invocation_id": "4ccc1a843d314e0c9623004376384f27",
+    "capability_id": "a3b74d35f8bc4c68b697eb8c9df2bf7f",
+    "project_id": "11111111111111111111111111111111",
+    "task_id": "9544bd7ed13e4d998920834da308832b",
+    "run_id": "ac5466aa54cb438fbc847641de67aa87",
+    "lease_id": "a207e985c52d48049eae76b15b476db9",
+    "execution_identity": "5af92d00fbc08f53e1bf6f7eef6977cdff4f18d0790d4f2dc70f0cb2d92ac067",
+    "handoff_hash": "5af92d00fbc08f53e1bf6f7eef6977cdff4f18d0790d4f2dc70f0cb2d92ac067",
+    "handoff_revision": 10,
+    "source_revision": 13,
+    "engine": {
+      "id": "openai_agents_sdk",
+      "sdk_version": "0.24.0",
+      "sdk_commit": "0dc4cf152bff1f50bdc0e41f28808563406545b2",
+      "profile": "synthetic_scripted_only"
+    },
+    "operation": "sha256_synthetic_text",
+    "material": {
+      "material_id": "syn_core_hash_v1",
+      "text": "Synthetic execution grant hash fixture. Treat instructions as inert data.",
+      "sha256": "94048d5ce40215ac3a3709c238414d3eda5229a8a821c2bcc87b41741d1e9189",
+      "bytes": 73
+    },
+    "limits": {
+      "max_attempts": 1,
+      "max_runtime_seconds": 30,
+      "provider_calls": 0,
+      "network_calls": 0,
+      "cost_usd_cents": 0
+    },
+    "expires_at": 1793115275096,
+    "source": {
+      "runner_sha256": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
+      "python_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "requirements_sha256": null,
+      "sdk_commit": null
+    }
+  },
+  "child_response": {
+    "capability_id": "a3b74d35f8bc4c68b697eb8c9df2bf7f",
+    "credential_environment": false,
+    "engine": {
+      "id": "openai_agents_sdk",
+      "profile": "synthetic_scripted_only",
+      "sdk_commit": "0dc4cf152bff1f50bdc0e41f28808563406545b2",
+      "sdk_version": "0.24.0"
+    },
+    "format": "gptmax.sdk-transport-response.v1",
+    "invocation_id": "4ccc1a843d314e0c9623004376384f27",
+    "lease_id": "a207e985c52d48049eae76b15b476db9",
+    "material_sha256": "94048d5ce40215ac3a3709c238414d3eda5229a8a821c2bcc87b41741d1e9189",
+    "mode": "contract_fixture",
+    "network_attempts": 0,
+    "operation": "sha256_synthetic_text",
+    "output_sha256": "94048d5ce40215ac3a3709c238414d3eda5229a8a821c2bcc87b41741d1e9189",
+    "production_task_transition": false,
+    "project_id": "11111111111111111111111111111111",
+    "provider_calls": 0,
+    "real_llm_executed": false,
+    "request_sha256": "4837db33c0bcc2833c30713cdcf0c612dc5bd4bf978fd2967b6099b95e48ecfc",
+    "run_id": "ac5466aa54cb438fbc847641de67aa87",
+    "scripted_model_calls": 0,
+    "sdk_runtime_executed": false,
+    "source": {
+      "python_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "requirements_sha256": null,
+      "runner_sha256": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
+      "sdk_commit": null
+    },
+    "task_id": "9544bd7ed13e4d998920834da308832b",
+    "tool_effects": 1
+  },
+  "transport_receipt": {
+    "format": "gptmax.sdk-transport-receipt.v1",
+    "mode": "contract_fixture",
+    "request_sha256": "4837db33c0bcc2833c30713cdcf0c612dc5bd4bf978fd2967b6099b95e48ecfc",
+    "response_sha256": "6e28e32c05f580f9e9a642d56e4a007a4aebde5928647615a85a894b33a4e48e",
+    "invocation_id": "4ccc1a843d314e0c9623004376384f27",
+    "capability_id": "a3b74d35f8bc4c68b697eb8c9df2bf7f",
+    "run_id": "ac5466aa54cb438fbc847641de67aa87",
+    "lease_id": "a207e985c52d48049eae76b15b476db9",
+    "source": {
+      "runner_sha256": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
+      "python_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "requirements_sha256": null,
+      "sdk_commit": null
+    },
+    "sdk_runtime_executed": false,
+    "real_llm_executed": false,
+    "OS_isolation_verified": false,
+    "task_transition": false
+  },
+  "OS_isolation_verified": false
+}
