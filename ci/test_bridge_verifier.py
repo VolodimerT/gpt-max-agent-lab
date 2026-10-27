@@ -3,6 +3,7 @@ import copy
 import importlib.util
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -41,7 +42,14 @@ class Verifier(unittest.TestCase):
         v=format_fixture();v['result_sha256']='0'*64
         with self.assertRaises(ValueError):verify(v)
     def test_missing_sdk_blocks_instead_of_mock_pass(self):
-        p=subprocess.run([sys.executable,'-I',str(Path(__file__).resolve().parent/'run_bridge.py')],capture_output=True,text=True,timeout=5)
+        # CI already checks out sdk-source. This negative test must remove that
+        # dependency explicitly rather than assuming the caller's SDK is absent.
+        root=Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory()as directory:
+            isolated=Path(directory)
+            for name in ['ci','bridge','evidence']:
+                shutil.copytree(root/name,isolated/name,ignore=shutil.ignore_patterns('__pycache__'))
+            p=subprocess.run([sys.executable,'-I',str(isolated/'ci/run_bridge.py')],capture_output=True,text=True,timeout=5)
         self.assertEqual(p.returncode,78,p.stderr);v=json.loads(p.stdout);self.assertEqual(v['status'],'BLOCKED_SDK_SOURCE_UNAVAILABLE');self.assertIs(v['sdk_runtime_executed'],False)
     def test_prerequisite_exact_actual_lifecycle(self):
         import run_bridge
