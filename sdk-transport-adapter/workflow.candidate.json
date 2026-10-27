@@ -1,0 +1,114 @@
+{
+  "name": "GPT MAX SDK transport synthetic smoke \u2014 CANDIDATE NOT REGISTERED",
+  "on": {
+    "workflow_dispatch": {
+      "inputs": {
+        "lab_commit": {
+          "description": "Exact reviewed registered Lab commit SHA",
+          "type": "string",
+          "required": true
+        },
+        "free_only_confirmed": {
+          "description": "Owner verified at least10included Linux minutes and blocked paid overages",
+          "type": "boolean",
+          "required": true,
+          "default": false
+        },
+        "sdk_transport_stage_confirmed": {
+          "description": "Owner separately authorizes ONE fourth Lab job,synthetic SDK transport only",
+          "type": "boolean",
+          "required": true,
+          "default": false
+        }
+      }
+    }
+  },
+  "permissions": {
+    "contents": "read",
+    "actions": "read"
+  },
+  "concurrency": {
+    "group": "isolated-sdk-transport-fourth-job",
+    "cancel-in-progress": false
+  },
+  "jobs": {
+    "sdk-transport": {
+      "if": "${{ github.event.repository.private == true && github.repository == 'VolodimerT/gpt-max-agent-lab' && github.actor == 'VolodimerT' && github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && github.run_number == 1 && inputs.free_only_confirmed == true && inputs.sdk_transport_stage_confirmed == true && github.sha == inputs.lab_commit && github.ref == 'refs/heads/main' }}",
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 10,
+      "defaults": {
+        "run": {
+          "shell": "bash",
+          "working-directory": "lab"
+        }
+      },
+      "env": {
+        "OPENAI_AGENTS_DISABLE_TRACING": "1",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PIP_NO_CACHE_DIR": "1"
+      },
+      "steps": [
+        {
+          "name": "Checkout reviewed private Lab",
+          "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "with": {
+            "ref": "${{ inputs.lab_commit }}",
+            "path": "lab",
+            "persist-credentials": false,
+            "fetch-depth": 1,
+            "submodules": false,
+            "lfs": false
+          }
+        },
+        {
+          "name": "Checkout exact public SDK source",
+          "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "with": {
+            "repository": "openai/openai-agents-python",
+            "ref": "0dc4cf152bff1f50bdc0e41f28808563406545b2",
+            "path": "lab/sdk-source",
+            "persist-credentials": false,
+            "fetch-depth": 1,
+            "submodules": false,
+            "lfs": false
+          }
+        },
+        {
+          "name": "Pinned Python",
+          "uses": "actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "with": {
+            "python-version": "3.12.14",
+            "check-latest": false
+          }
+        },
+        {
+          "name": "Pinned Node",
+          "uses": "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "with": {
+            "node-version": "24.22.1",
+            "check-latest": false
+          }
+        },
+        {
+          "name": "Refuse any additional prior Lab runs",
+          "env": {
+            "GH_TOKEN": "${{ github.token }}"
+          },
+          "run": "python -I - <<'PYCODE'\nimport json,os,urllib.request\nurl='https://api.github.com/repos/VolodimerT/gpt-max-agent-lab/actions/runs?per_page=100'\nr=urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})\nwith urllib.request.urlopen(r,timeout=20) as response:data=json.load(response)\ncurrent=int(os.environ['GITHUB_RUN_ID']);prior=[x for x in data['workflow_runs'] if x['id']!=current]\nassert data['total_count']==4 and {x['id'] for x in prior}=={40419365384,40457743047,40460257583}\nassert all(x['conclusion']=='success' for x in prior)\nPYCODE"
+        },
+        {
+          "name": "Verify package and frozen runtime lock",
+          "run": "(cd sdk-transport-adapter && sha256sum --check SHA256SUMS)\npython -I - <<'PYCODE'\nfrom pathlib import Path\nimport hashlib\np=Path('sdk-transport-adapter/runtime/requirements-sdk.lock')\nassert hashlib.sha256(p.read_bytes()).hexdigest()=='92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9'\nPYCODE"
+        },
+        {
+          "name": "Install existing hash-locked wheels before SDK phase",
+          "run": "python -m venv .venv\n.venv/bin/python -m pip --isolated install --disable-pip-version-check --no-input --index-url https://pypi.org/simple --require-hashes --only-binary=:all: --no-deps --no-cache-dir -r sdk-transport-adapter/runtime/requirements-sdk.lock\n.venv/bin/python -m pip check"
+        },
+        {
+          "name": "Run only new synthetic SDK transport,never old smoke/bridge",
+          "run": "mkdir -p results\ntimeout --signal=TERM --kill-after=2s 40s node sdk-transport-adapter/runtime/sdk-transport-smoke.mjs --sdk-root \"$PWD/sdk-source\" --python \"$PWD/.venv/bin/python\" --lock \"$PWD/sdk-transport-adapter/runtime/requirements-sdk.lock\" --owner-confirmed-synthetic-run > results/sdk-transport.json\nnode sdk-transport-adapter/runtime/verify-sdk-transport.mjs results/sdk-transport.json\ncat results/sdk-transport.json\nsha256sum results/sdk-transport.json"
+        }
+      ]
+    }
+  }
+}

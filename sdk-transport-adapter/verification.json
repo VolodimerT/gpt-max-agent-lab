@@ -1,0 +1,159 @@
+{
+  "format": "gptmax.sdk-transport-candidate-verification.v2",
+  "status": "PASS_SOURCE_BYTE_INTEGRITY_SYNTHETIC_TRANSPORT_REAL_SDK_NOT_RUN",
+  "base_commit": "805725b89e2ccee7a3553210f86776cfa1b93412",
+  "previous_core_commit": "52435944d27e9756be4cda47ebf3e382502a4c5d",
+  "candidate_commit": "96f89d992dcb0f65f69758a08d7e94030b06030f",
+  "branch": "experiment/sdk-source-integrity",
+  "changed_files_vs_prior": 4,
+  "changed_files_vs_base": 12,
+  "patch_sha256": "b7a7f351423055a3a349092cbc092ba8c1c397b94ea9af63128cea0edd1d49f5",
+  "targeted_tests": {
+    "pass": 27,
+    "fail": 0,
+    "exit_code": 0
+  },
+  "full_regression": {
+    "pass": 440,
+    "fail": 0,
+    "exit_code": 0,
+    "includes_targeted": true
+  },
+  "build": {
+    "status": "PASS_TWO_IDENTICAL_LOCAL_BUILDS",
+    "source_fingerprint": "fc769d2b8c1dab6817b0c3b4cf6029318ecc96142dcef86fa642473a9bd5b7ff",
+    "source_files": 94,
+    "bundle_sha256": "259c290e594258e3f0220670c8f2ff998432bcce8c1cb50b0d0c9f7388db4a79",
+    "published": false,
+    "host_sources": "separate Git/file SHA pins;host sources excluded from Worker manifest"
+  },
+  "security_fix": [
+    "raw import source bytes compared with pinned Git tree, not index/status hints",
+    "replace refs ignored; source symlinks/extra ignored imports/bytecode caches refused",
+    "Python -I/-B with fresh empty private pycache_prefix",
+    "src root symlink and FIFO/special files refused before reading"
+  ],
+  "bytecode_control": {
+    "status": "PASS_STDLIB_BYTECODE_CONTROL",
+    "without_private_prefix": "cached synthetic value",
+    "with_private_prefix": "pinned synthetic source",
+    "SDK_executed": false,
+    "provider_calls": 0,
+    "production_changed": false,
+    "fixture": "inert local module only; demonstrates -B does not prevent cache reads"
+  },
+  "SDK_executed_in_stage": false,
+  "new_Actions_jobs": 0,
+  "provider_calls": 0,
+  "real_grants": 0,
+  "paid_resources": 0,
+  "production_changes": false,
+  "workflow_registered": false,
+  "workflow_dispatched": false,
+  "historical_prior_candidate_verification": {
+    "format": "gptmax.sdk-transport-candidate-verification.v1",
+    "status": "PASS_CONTRACT_TRANSPORT_REAL_SDK_RUN_NOT_PERFORMED",
+    "base_commit": "805725b89e2ccee7a3553210f86776cfa1b93412",
+    "candidate_commit": "52435944d27e9756be4cda47ebf3e382502a4c5d",
+    "branch": "experiment/sdk-transport-adapter",
+    "changed_files": 12,
+    "patch_sha256": "a05efabf0cf809e33025ee0f4bc6bbe533acac87dd3b7f91689c5bd4a94aaa4b",
+    "targeted_tests": {
+      "pass": 20,
+      "fail": 0
+    },
+    "full_regression": {
+      "pass": 433,
+      "fail": 0,
+      "includes_targeted": true,
+      "exit_code": 0
+    },
+    "build": {
+      "status": "PASS_TWO_IDENTICAL_LOCAL_BUILDS",
+      "source_fingerprint": "68539d67bf2d8b0366fda08214d074b125f2a78afd789d55d3234ecc3d57e332",
+      "source_files": 94,
+      "bundle_sha256": "8d8e22c90cb91e403e3be95fa2953039faf406159291eb26e8712d0f4e9d35ba",
+      "published": false,
+      "host_sources": "Experimental modules separately pinned byGit/file hashes"
+    },
+    "wire_verifier": {
+      "status": "PASS_SYNTHETIC_MTLS_CAPABILITY_CYCLE",
+      "capability_id": "c6b03f68c9c64ba9acf3eefc541ad731",
+      "run_id": "1e036077ed794129b9f5bdcc21fe837e",
+      "result_sha256": "cc2cf15942be513e750d1f0b385e0a02401f28ebcebb5bf7bb81f9d553a56bb8",
+      "receipt_sha256": "f123c6d8b0f5d990b94e27b52df3aca114fc262daaf7ac150625ca00e81c51bf",
+      "task_transition": false,
+      "SDK_executed": false,
+      "LLM_executed": false,
+      "production": false
+    },
+    "standalone_contract_verifier": {
+      "status": "PASS_TRANSPORT_FORMAT_AND_BINDINGS",
+      "mode": "contract_fixture",
+      "request_sha256": "4837db33c0bcc2833c30713cdcf0c612dc5bd4bf978fd2967b6099b95e48ecfc",
+      "response_sha256": "6e28e32c05f580f9e9a642d56e4a007a4aebde5928647615a85a894b33a4e48e",
+      "SDK_execution_reported": false,
+      "SDK_execution_attested": false,
+      "execution_authorized": false,
+      "real_llm_executed": false,
+      "production": false
+    },
+    "SDK_executed_in_stage": false,
+    "actual_SDK_transport_smoke": "BLOCKED_OWNER_RUNTIME_OR_FOURTH_JOB",
+    "fixture_executor": "real stdlib Python child;no SDK import/fallback",
+    "future_SDK_profile": "pinned SDK0.24.0/source0dc4cf15 ScriptedModel standalone only,NOT_RUN;asBrokerFixtureTool refuses SDK mode",
+    "workflow_registered": false,
+    "workflow_dispatched": false,
+    "new_Actions_jobs": 0,
+    "real_LLM_or_provider_calls": 0,
+    "paid_resources": 0,
+    "production_changes": false,
+    "real_grants_or_private_export": false,
+    "apply_check": "PASS_READONLY_NO_APPLICATION",
+    "reverse_check": "PASS_READONLY_NO_ROLLBACK",
+    "runtime_file_sha256": {
+      "sdk-transport.mjs": "11cde00cf402debff831515d0f9f7340f9248e9b712f743cadd45a8df26bf9ba",
+      "sdk-child.py": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
+      "contract.mjs": "d7fb4afa8b784df549bc3b8e0efc97e83564271762b8ebd3ff738a2f2a7d2858",
+      "requirements-sdk.lock": "92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9",
+      "verify-sdk-transport.mjs": "b92aefd3b349e40827aa944780165b343b5f31e9b15ba4b4368a01c839ddc0f8",
+      "sdk-transport-smoke.mjs": "a6096c47f8ccf314141e43c6eadebbf662a91b24ebc6e5e84d66fc80617d3bb4"
+    },
+    "NOT_VERIFIED": [
+      "actual SDK/ScriptedModel import+run through NEW adapter",
+      "SDK Broker provenance profile and activation",
+      "external-host PKI/OS isolation/global anchor rollback",
+      "current free quota and paid-overage blocking",
+      "registered workflow and actual fourth job"
+    ]
+  },
+  "NOT_VERIFIED": [
+    "actual pinned SDK transport run",
+    "real SDK Broker provenance profile",
+    "immutable filesystem / TOCTOU against privileged host writers",
+    "dependency/site startup integrity on external host",
+    "OS isolation and external PKI",
+    "current free quota / fourth job authorization"
+  ],
+  "packaged_contract_verifier": {
+    "status": "PASS_TRANSPORT_FORMAT_AND_BINDINGS",
+    "mode": "contract_fixture",
+    "request_sha256": "8e3bccbc482ea86e71453e7188342f6747b057c3fe98f72f36e17cdc7064708f",
+    "response_sha256": "45279d72844011492f60140f6e2ae2eedab35626871b868014049eb5d2b36749",
+    "SDK_execution_reported": false,
+    "SDK_execution_attested": false,
+    "execution_authorized": false,
+    "real_llm_executed": false,
+    "production": false
+  },
+  "runtime_file_sha256": {
+    "sdk-transport.mjs": "029483cd2f39dd421723f7051469c43c65b398a5640b93e1f1b4e8a560a37825",
+    "sdk-child.py": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
+    "contract.mjs": "d7fb4afa8b784df549bc3b8e0efc97e83564271762b8ebd3ff738a2f2a7d2858",
+    "requirements-sdk.lock": "92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9",
+    "verify-sdk-transport.mjs": "b92aefd3b349e40827aa944780165b343b5f31e9b15ba4b4368a01c839ddc0f8",
+    "sdk-transport-smoke.mjs": "a6096c47f8ccf314141e43c6eadebbf662a91b24ebc6e5e84d66fc80617d3bb4"
+  },
+  "intermediate_commit_preserved": "432451cf53b2921c69d983e8da60226fc62014dc",
+  "intermediate_lab_commit_preserved": "fccb5e86a678ae838fd7c641128ed8e584882535"
+}
