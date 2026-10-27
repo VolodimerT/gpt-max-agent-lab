@@ -1,0 +1,507 @@
+diff --git a/docs/SDK-BROKER-V2-CANDIDATE.md b/docs/SDK-BROKER-V2-CANDIDATE.md
+new file mode 100644
+index 0000000..7800383
+--- /dev/null
++++ b/docs/SDK-BROKER-V2-CANDIDATE.md
+@@ -0,0 +1,45 @@
++# SDK Broker v2 — isolated default-off candidate
++
++Base Core `96f89d992dcb0f65f69758a08d7e94030b06030f`. The prior actual SDK transport run40558397092/job122380526821 at Lab ee380f3a remains immutable historical calibration. It is not replayed or rebound to this changed host source. This candidate is NOT activated/deployed and has no new SDK/Actions/provider execution.
++
++## Concrete change
++
++Separate v2 capability/result/Core receipt and Ed25519 signature domains bind the mode and trusted interpreter/runner/lock/SDK source pins at issuance. Legacy v1 semantics and domains are preserved; neither direction accepts the other profile. The policy must still be current, personally confirmed in the existing synthetic approval protocol, grant-bound, one-use and retained-anchor checked. The v2 capability additionally pins the execution profile selected by the reviewed trusted host configuration; a historical standalone smoke is never authorization.
++
++Core and Broker require their own `sdkV2Enabled=true` AND an exact validated `sdkProfile`; omission remains off. The transport requires `asBrokerV2Tool({enabled:true})` and its existing transport/SDK execution flags independently. `asBrokerFixtureTool()` still refuses pinned_sdk_scripted. No startup/server or Worker path enables v2. Profile selection is host configuration, never a task argument. Actual v2 SDK mode is prepared but NOT_RUN.
++
++Two honest profiles are retained:
++
++- `contract_fixture`: real stdlib Python child, no SDK import/model calls; v2 result/receipt explicitly requested_engine_executed=false.
++- `pinned_sdk_scripted`: pinned SDK0.24.0, two ScriptedModel calls, one fixed hash, provider/network/cost0. Separate actual SDK execution gate is still required. NOT_RUN through v2 Broker in this stage.
++
++The result embeds a bounded8KiB request/response/unsigned transport-receipt transcript, checks context/material/budget/source/nonce/run/lease/expiry, and signs its digest and the full result. Core signs a new receipt binding the signed result hash, profile, transcript, lease and verified journal head only after current policy and authority result fence pass. Child success labels cannot change the mode or authority. Signing keys, mTLS keys and approval receipts stay host-only; no production memory/task text is exported to Python. No automatic Agent MAX task complete/verify.
++
++## State and recovery
++
++The existing atomic start fence and outside-backup anchor are unchanged. v2 capabilities include the profile inside the capability hash spent by those ledgers. An old/unspent v1 capability cannot upgrade; a changed v2 profile cannot downgrade/rebind. Broker restart, lost complete response and status reconciliation never restart an ambiguous tool. Replay after both local host stores are lost is denied by the retained anchor in a real local D1 test. Cross-process SDK RunState recovery remains unsupported.
++
++Historical backup readers and independent verifier now recognize v2 domains and transcripts without treating restored history as fresh authority. Existing v1 backups remain readable. Older readers without v2 support reject v2 histories; no backward compatibility with an old reader is claimed. No production backup/restore/schema change occurred.
++
++## Validation scope
++
++Targeted tests run the real stdlib Python fixture and actual local Core/Broker, SQLite journals, mTLS, existing Miniflare/D1 personal-confirmation fixture, atomic authority fence and retained anchor. In-flight fault cases use explicit inert Node tools with zero Python/SDK execution; they are not fake SDK packages. Tests cover default-off and cross-profile rejection, signatures and binding tamper, replay/restart, prelaunch cancel, late cancel/timeout/stale policy, in-flight abort/timeout/stale authority, crash boundary, lost-result-ack recovery, signed backup/history verification and loss of both host stores with retained anchor.
++
++The independent `verify-sdk-broker.mjs` imports no Core/Broker/contract validators, and uses the existing separate transport-format verifier. Its actual generated proof is `contract_fixture`, SDK_execution_reported=false, SDK_execution_attested=false, LLM=false, production=false. Signed protocol fixture proof must never be described as a real SDK Broker execution. Test-generated signing keys are ephemeral/public-only evidence; no production key or owner grant is used.
++
++Reproduce in an isolated exact Core checkout with existing lock dependencies:
++
++```sh
++npm run build
++node --test test/sdk-broker-v2.test.mjs
++node --test test/*.test.mjs
++node experimental/protected-execution/verify-sdk-broker.mjs SYNTHETIC_V2_WIRE_JSON CORE_PUBLIC_PEM BROKER_PUBLIC_PEM
++```
++
++The build fingerprint excludes experimental host modules; their Git/source SHA pins are separate. Generated Worker build-info is not part of the source-only delta and is regenerated by the standard build. Production Site31/stable1.0/r14 is unchanged.
++
++## Next gate
++
++First review the exact isolated candidate/source pins and local tests in the draft PR. No merge, SDK Broker activation, workflow registration or fifth Actions job is authorized by this candidate. A future actual v2 SDK Broker cycle requires separately reviewed packaged runtime/harness, explicit activation/job approval, exact future registered main SHA, fresh included minutes>=10 and blocked overages. The old fourth-run workflow is first-run-only and MUST NOT be rerun or weakened.
++
++NOT_VERIFIED: actual SDK execution through v2 Broker/Core acceptance, malicious privileged host/immutable filesystem, OS sandbox, production PKI/rotation, all-store+anchor rollback, cross-process SDK recovery, user task execution, AI Critic, Work/Codex direct dispatch, multiagent autonomy. Synthetic local protocol PASS and historic standalone SDK PASS are separate evidence.
+diff --git a/experimental/protected-execution/broker.mjs b/experimental/protected-execution/broker.mjs
+index 7d5b340..a06e279 100644
+--- a/experimental/protected-execution/broker.mjs
++++ b/experimental/protected-execution/broker.mjs
+@@ -1,16 +1,19 @@
+ import {Store} from './store.mjs';
+ import {canonical,sha,must,exact,checked,signed,validateCapability,resultPayload,validateResult,CAP_DOMAIN,RESULT_DOMAIN,RECEIPT_DOMAIN} from './contract.mjs';
+ import {fixedTool} from './fixed-tool.mjs';
++import {validateExecutionProfile,validateExecutionResult,capDomain,resultDomain,receiptDomain,sdkResultPayload,validateSdkReceipt} from './contract.mjs';
+ const terminal=new Set(['FINISHED','CANCELLED','TIMED_OUT','INDETERMINATE','DENIED']);
+ export class Broker {
+- constructor({path,enabled=false,project,peer,capabilityKey,resultKey,coreClient,clock=Date.now,tool=fixedTool,timeoutMs=30000,heartbeatMs=250}){
++ constructor({path,enabled=false,project,peer,capabilityKey,resultKey,coreClient,clock=Date.now,tool=fixedTool,timeoutMs=30000,heartbeatMs=250,sdkV2Enabled=false,sdkProfile=null}){
+   must(timeoutMs>=20&&timeoutMs<=30000&&heartbeatMs>=10&&heartbeatMs<=1000,'invalid_runtime');
++  this.sdkProfile=sdkV2Enabled===true?structuredClone(validateExecutionProfile(sdkProfile)):null;
++  this.executorKind=tool.executorKind??'synthetic_node_fixed_tool_no_sdk';must(this.sdkProfile?this.executorKind==='source_pinned_python_transport_v2':['synthetic_node_fixed_tool_no_sdk','synthetic_python_transport_fixture_no_sdk'].includes(this.executorKind),'unactivated_executor_profile');
+   this.store=new Store(path);Object.assign(this,{enabled,project,peer,capabilityKey,resultKey,coreClient,clock,tool,timeoutMs,heartbeatMs});this.pending=new Map();
+-  this.executorKind=tool.executorKind??'synthetic_node_fixed_tool_no_sdk';must(['synthetic_node_fixed_tool_no_sdk','synthetic_python_transport_fixture_no_sdk'].includes(this.executorKind),'unactivated_executor_profile');
+  }
+  close(){must(this.pending.size===0,'broker_busy');this.store.close();}
+  validate(envelope){
+-  must(this.enabled===true,'execution_disabled');const c=checked(envelope,this.capabilityKey,CAP_DOMAIN);validateCapability(c);
++  must(this.enabled===true,'execution_disabled');const kind=this.sdkProfile?'gptmax.execution-capability.v2':'gptmax.execution-capability.v1';must(envelope?.payload?.format===kind,'broker_execution_profile_denied');const c=checked(envelope,this.capabilityKey,capDomain(envelope.payload));validateCapability(c);
++  if(this.sdkProfile)must(canonical(c.execution_profile)===canonical(this.sdkProfile),'broker_execution_profile_denied');
+   must(c.project_id===this.project&&c.broker_peer===this.peer&&this.clock()>=c.issued_at&&this.clock()<c.expires_at,'broker_scope_or_expiry');return c;
+  }
+  accept(args){
+@@ -40,9 +43,12 @@ export class Broker {
+   }catch{this.mark(id,'INDETERMINATE','core_status_unavailable');}return this.public(this.store.get(id));
+  }
+  async acceptReceipt(id,row,status){
+-  const c=row.capability.payload,p=checked(status.receipt,this.capabilityKey,RECEIPT_DOMAIN);
++  const c=row.capability.payload,p=checked(status.receipt,this.capabilityKey,receiptDomain(c));
++  if(c.format==='gptmax.execution-capability.v2')validateSdkReceipt(p,c,row.run_id,row.lease_id,row.result);
++  else{
+   exact(p,['format','capability_id','project_id','task_id','run_id','result_hash','journal_head','task_transition']);
+   must(p.format==='gptmax.synthetic-core-execution-receipt.v1'&&p.capability_id===id&&p.project_id===c.project_id&&p.task_id===c.task_id&&p.run_id===row.run_id&&p.result_hash===sha(row.result)&&/^[a-f0-9]{64}$/.test(p.journal_head)&&p.task_transition===false,'core_receipt_binding');
++  }
+   this.store.transaction(()=>{const r=this.store.get(id);must(!terminal.has(r.state),'broker_terminal');r.state='FINISHED';r.receipt=status.receipt;this.store.save(id,r);this.store.event(id,'receipt_accepted',{receipt_hash:sha(status.receipt)});});
+  }
+  drive(id){
+@@ -68,10 +74,11 @@ export class Broker {
+    timer=setTimeout(()=>abort('tool_timeout'),Math.min(this.timeoutMs,c.expires_at-this.clock(),30000));
+    heartbeat=setInterval(async()=>{if(watchBusy||!active)return;watchBusy=true;try{const s=await this.call('/heartbeat',row,{lease_id:row.lease_id});if(active){if(s.state!=='RUNNING'||s.run_id!==row.run_id||s.lease_id!==row.lease_id)abort('core_terminal');else renew(s.lease_until);}}catch{if(active)abort('revalidation_or_transport_failed');}finally{watchBusy=false;}},this.heartbeatMs);
+    const output=await Promise.race([this.tool({signal:controller.signal,capability:c,run_id:row.run_id,lease_id:row.lease_id}),abortPromise]);
+-   must(canonical(output)===canonical({operation:'sha256_synthetic_text',output_sha256:c.scope.materials[0].sha256}),'tool_output_denied');
++   if(this.sdkProfile){exact(output,['operation','output_sha256','transcript']);must(output.operation==='sha256_synthetic_text'&&output.output_sha256===c.scope.materials[0].sha256,'tool_output_denied');}
++   else must(canonical(output)===canonical({operation:'sha256_synthetic_text',output_sha256:c.scope.materials[0].sha256}),'tool_output_denied');
+    active=false;clearInterval(heartbeat);clearTimeout(timer);clearTimeout(leaseTimer);controller.abort();
+    const journal=[{sequence:1,event:'fixed_tool_started',capability_id:id,run_id:row.run_id},{sequence:2,event:'fixed_tool_finished',capability_id:id,run_id:row.run_id,output_sha256:output.output_sha256}];
+-   const result=resultPayload(c,row.run_id,row.lease_id,journal,this.executorKind);validateResult(result,c,row.run_id,row.lease_id);row.result=signed(result,this.resultKey,RESULT_DOMAIN);
++   const result=this.sdkProfile?sdkResultPayload(c,row.run_id,row.lease_id,journal,output.transcript,this.clock()):resultPayload(c,row.run_id,row.lease_id,journal,this.executorKind);validateExecutionResult(result,c,row.run_id,row.lease_id,this.clock());row.result=signed(result,this.resultKey,resultDomain(c));
+    this.store.transaction(()=>{this.store.save(id,row);this.store.event(id,'candidate_persisted',{result_hash:sha(row.result)});});
+    // Revalidation occurs again in complete. A result never changes Agent MAX task state.
+    const complete=await this.call('/complete',row,{lease_id:row.lease_id,result:row.result});must(complete.state==='FINISHED','result_not_accepted');await this.acceptReceipt(id,row,complete);
+diff --git a/experimental/protected-execution/contract.mjs b/experimental/protected-execution/contract.mjs
+index adceeeb..906ac60 100644
+--- a/experimental/protected-execution/contract.mjs
++++ b/experimental/protected-execution/contract.mjs
+@@ -20,7 +20,23 @@ export function checked(envelope,key,domain){
+ export const CAP_DOMAIN='GPTMAX_EXECUTION_CAPABILITY_V1';
+ export const RESULT_DOMAIN='GPTMAX_BROKER_RESULT_V1';
+ export const RECEIPT_DOMAIN='GPTMAX_CORE_RECEIPT_V1';
++export const SDK_CAP_DOMAIN='GPTMAX_SDK_CAPABILITY_V2';
++export const SDK_RESULT_DOMAIN='GPTMAX_SDK_BROKER_RESULT_V2';
++export const SDK_RECEIPT_DOMAIN='GPTMAX_SDK_CORE_RECEIPT_V2';
++export function validateExecutionProfile(p){
++ exact(p,['format','mode','source']);exact(p.source,['runner_sha256','python_sha256','requirements_sha256','sdk_commit']);
++ must(p.format==='gptmax.sdk-execution-profile.v2'&&['contract_fixture','pinned_sdk_scripted'].includes(p.mode),'sdk_profile_shape');
++ must(p.source.runner_sha256==='71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3'&&isHash(p.source.python_sha256),'sdk_profile_source');
++ must(p.mode==='contract_fixture'?p.source.requirements_sha256===null&&p.source.sdk_commit===null:p.source.requirements_sha256==='92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9'&&p.source.sdk_commit===ENGINE.sdk_commit,'sdk_profile_source');return p;
++}
++export const capDomain=c=>c?.format==='gptmax.execution-capability.v2'?SDK_CAP_DOMAIN:CAP_DOMAIN;
++export const resultDomain=c=>c?.format==='gptmax.execution-capability.v2'?SDK_RESULT_DOMAIN:RESULT_DOMAIN;
++export const receiptDomain=c=>c?.format==='gptmax.execution-capability.v2'?SDK_RECEIPT_DOMAIN:RECEIPT_DOMAIN;
+ export function validateCapability(c){
++ if(c?.format==='gptmax.execution-capability.v2'){
++  validateExecutionProfile(c.execution_profile);must(c.project_id==='1'.repeat(32)&&c.actor_id==='synthetic-grant-owner','sdk_v2_synthetic_only');
++  const {execution_profile,...old}=c;validateCapability({...old,format:'gptmax.execution-capability.v1'});return;
++ }
+  exact(c,['format','capability_id','issuer','audience','broker_peer','core_epoch','project_id','actor_id','core_revision','policy_id','policy_pin','approval_receipt','task_id','task_pin','handoff','engine','scope','issued_at','expires_at','max_uses']);
+  must(c.format==='gptmax.execution-capability.v1'&&c.issuer==='synthetic-core'&&c.audience==='synthetic-broker'&&isId(c.capability_id)&&isId(c.core_epoch)&&isId(c.project_id)&&isId(c.policy_id)&&isId(c.task_id)&&isHash(c.broker_peer)&&typeof c.actor_id==='string'&&c.actor_id.length>0,'capability_binding');
+  must(Number.isSafeInteger(c.core_revision)&&c.core_revision>=0&&Number.isSafeInteger(c.issued_at)&&Number.isSafeInteger(c.expires_at)&&c.expires_at>c.issued_at&&c.expires_at-c.issued_at<=60000&&c.max_uses===1,'capability_limits');
+@@ -40,3 +56,33 @@ export function validateResult(result,c,run,lease){
+  must(['synthetic_node_fixed_tool_no_sdk','synthetic_python_transport_fixture_no_sdk'].includes(result.executor_implementation),'unactivated_executor_profile');
+  must(canonical(result)===canonical(resultPayload(c,run,lease,wanted,result.executor_implementation)),'result_binding_or_output');
+ }
++
++// New profile, separate signature domains. Neither v1 relabeling nor old smoke is authorization.
++export function validateTranscript(t,c,run,lease,now=null){
++ validateCapability(c);must(c.format==='gptmax.execution-capability.v2','sdk_v2_capability_required');
++ exact(t,['request','response','receipt']);must(Buffer.byteLength(canonical(t))<=8000,'sdk_transcript_bound');
++ const p=t.request,r=t.response,q=t.receipt,profile=c.execution_profile,sdk=profile.mode==='pinned_sdk_scripted';
++ exact(p,['format','mode','invocation_id','capability_id','project_id','task_id','run_id','lease_id','execution_identity','handoff_hash','handoff_revision','source_revision','engine','operation','material','limits','expires_at','source']);
++ must(p.format==='gptmax.sdk-transport-request.v1'&&p.mode===profile.mode&&isId(p.invocation_id)&&isId(run)&&isId(lease),'sdk_transcript_identity');
++ must(p.capability_id===c.capability_id&&p.project_id===c.project_id&&p.task_id===c.task_id&&p.run_id===run&&p.lease_id===lease&&p.execution_identity===c.handoff.execution_identity&&p.handoff_hash===c.handoff.handoff_hash&&p.handoff_revision===c.handoff.handoff_revision&&p.source_revision===c.core_revision,'sdk_transcript_binding');
++ must(canonical(p.engine)===canonical(c.engine)&&canonical(p.source)===canonical(profile.source)&&canonical(p.limits)===canonical(c.scope.limits)&&p.operation==='sha256_synthetic_text'&&canonical(p.material)===canonical({material_id:'syn_core_hash_v1',text:TEXT,sha256:sha(TEXT),bytes:Buffer.byteLength(TEXT)}),'sdk_transcript_source_or_scope');
++ must(Number.isSafeInteger(p.expires_at)&&p.expires_at>c.issued_at&&p.expires_at<=c.expires_at&&(now===null||now<p.expires_at),'sdk_transcript_expired');
++ const response={format:'gptmax.sdk-transport-response.v1',mode:p.mode,invocation_id:p.invocation_id,request_sha256:sha(p),capability_id:c.capability_id,project_id:c.project_id,task_id:c.task_id,run_id:run,lease_id:lease,operation:p.operation,output_sha256:sha(TEXT),material_sha256:sha(TEXT),source:profile.source,engine:c.engine,sdk_runtime_executed:sdk,scripted_model_calls:sdk?2:0,tool_effects:1,provider_calls:0,network_attempts:0,real_llm_executed:false,production_task_transition:false,credential_environment:false};
++ must(canonical(r)===canonical(response),'sdk_transcript_response');
++ const receipt={format:'gptmax.sdk-transport-receipt.v1',mode:p.mode,request_sha256:sha(p),response_sha256:sha(r),invocation_id:p.invocation_id,capability_id:c.capability_id,run_id:run,lease_id:lease,source:profile.source,sdk_runtime_executed:sdk,real_llm_executed:false,OS_isolation_verified:false,task_transition:false};
++ must(canonical(q)===canonical(receipt),'sdk_transcript_receipt');return t;
++}
++export function sdkResultPayload(c,run,lease,journal,transcript,now=null){
++ validateTranscript(transcript,c,run,lease,now);
++ return {format:'gptmax.synthetic-sdk-broker-result.v2',...binding(c),run_id:run,lease_id:lease,operation:'sha256_synthetic_text',material_sha256:sha(TEXT),output_sha256:sha(TEXT),journal,executor_implementation:'source_pinned_python_transport_v2',execution_profile:c.execution_profile,transcript,transcript_sha256:sha(transcript),requested_engine_executed:c.execution_profile.mode==='pinned_sdk_scripted',sdk_execution_attested:false,real_llm_executed:false,provider_calls:0,network_calls:0,cost_usd_cents:0,task_transition:false};
++}
++export function validateSdkResult(r,c,run,lease,now=null){
++ const journal=[{sequence:1,event:'fixed_tool_started',capability_id:c.capability_id,run_id:run},{sequence:2,event:'fixed_tool_finished',capability_id:c.capability_id,run_id:run,output_sha256:sha(TEXT)}];
++ must(canonical(r)===canonical(sdkResultPayload(c,run,lease,journal,r?.transcript,now)),'sdk_result_binding');
++}
++export function validateExecutionResult(r,c,run,lease,now=null){return c.format==='gptmax.execution-capability.v2'?validateSdkResult(r,c,run,lease,now):validateResult(r,c,run,lease);}
++export function sdkReceiptPayload(c,run,lease,result,journal_head){
++ must(isHash(journal_head),'sdk_receipt_journal');
++ return {format:'gptmax.synthetic-core-sdk-receipt.v2',capability_id:c.capability_id,project_id:c.project_id,task_id:c.task_id,run_id:run,lease_id:lease,result_hash:sha(result),profile_sha256:sha(c.execution_profile),transcript_sha256:result.payload.transcript_sha256,journal_head,requested_engine_executed:c.execution_profile.mode==='pinned_sdk_scripted',sdk_execution_attested:false,task_transition:false};
++}
++export function validateSdkReceipt(p,c,run,lease,result){must(canonical(p)===canonical(sdkReceiptPayload(c,run,lease,result,p?.journal_head)),'sdk_receipt_binding');}
+diff --git a/experimental/protected-execution/core.mjs b/experimental/protected-execution/core.mjs
+index 09c5d89..282296d 100644
+--- a/experimental/protected-execution/core.mjs
++++ b/experimental/protected-execution/core.mjs
+@@ -1,15 +1,17 @@
+ import {Store} from './store.mjs';
+ import {canonical,sha,uid,must,deny,signed,checked,validateCapability,validateResult,CAP_DOMAIN,RESULT_DOMAIN,RECEIPT_DOMAIN} from './contract.mjs';
++import {validateExecutionProfile,validateExecutionResult,capDomain,resultDomain,receiptDomain,sdkReceiptPayload} from './contract.mjs';
+ const terminal=new Set(['FINISHED','CANCELLED','TIMED_OUT','INDETERMINATE','DENIED']);
+ export class Core {
+- constructor({path,authority,actor,project,enabled=false,capabilityKey,brokerResultKey,brokerPeer,clock=Date.now,leaseMs=2000}){
++ constructor({path,authority,actor,project,enabled=false,capabilityKey,brokerResultKey,brokerPeer,clock=Date.now,leaseMs=2000,sdkV2Enabled=false,sdkProfile=null}){
++  this.sdkProfile=sdkV2Enabled===true?structuredClone(validateExecutionProfile(sdkProfile)):null;
+   this.store=new Store(path);Object.assign(this,{authority,actor,project,enabled,capabilityKey,brokerResultKey,brokerPeer,clock,leaseMs});
+   must(leaseMs>=50&&leaseMs<=5000,'invalid_lease');
+  }
+  close(){this.store.close();}
+  gate(){must(this.enabled===true,'execution_disabled');}
+  async current(c){
+-  this.gate();validateCapability(c);must(c.actor_id===this.actor&&c.project_id===this.project&&c.broker_peer===this.brokerPeer,'core_scope');
++  this.gate();validateCapability(c);must(this.sdkProfile?c.format==='gptmax.execution-capability.v2'&&canonical(c.execution_profile)===canonical(this.sdkProfile):c.format==='gptmax.execution-capability.v1','core_execution_profile_denied');must(c.actor_id===this.actor&&c.project_id===this.project&&c.broker_peer===this.brokerPeer,'core_scope');
+   const s=await this.authority(c.policy_id),d=s.policy;
+   must(s.actor_id===c.actor_id&&s.project_id===c.project_id&&s.revision===c.core_revision&&d.epoch===c.core_epoch&&d.state==='approved'&&Date.parse(d.expires_at)>this.clock(),'policy_stale');
+   must(canonical(s.policy_pin)===canonical(c.policy_pin)&&canonical(s.receipt)===canonical(c.approval_receipt)&&d.task_id===c.task_id&&canonical(d.task_pin)===canonical(c.task_pin)&&canonical(d.handoff)===canonical(c.handoff)&&canonical(d.engine)===canonical(c.engine)&&canonical(d.scope)===canonical(c.scope),'policy_binding');
+@@ -19,11 +21,12 @@ export class Core {
+   this.gate();must(project_id===this.project&&typeof idempotency_key==='string'&&/^[A-Za-z0-9_-]{16,100}$/.test(idempotency_key),'issue_scope');
+   const s=await this.authority(policy_id),d=s.policy,now=this.clock();
+   must(s.actor_id===this.actor&&s.project_id===this.project&&d.grant_id===policy_id,'issue_scope');
+-  const requestHash=sha({project_id,policy_id,snapshot_hash:s.snapshot_hash});
++  const requestHash=sha({project_id,policy_id,snapshot_hash:s.snapshot_hash,...(this.sdkProfile?{execution_profile:this.sdkProfile}:{})});
+   const prior=this.store.byRequest(idempotency_key);
+   if(prior){must(prior.request_hash===requestHash,'idempotency_conflict');await this.current(prior.capability.payload);return prior.capability;}
+   const c={format:'gptmax.execution-capability.v1',capability_id:uid(),issuer:'synthetic-core',audience:'synthetic-broker',broker_peer:this.brokerPeer,core_epoch:d.epoch,project_id,actor_id:this.actor,core_revision:s.revision,policy_id,policy_pin:s.policy_pin,approval_receipt:s.receipt,task_id:d.task_id,task_pin:d.task_pin,handoff:d.handoff,engine:d.engine,scope:d.scope,issued_at:now,expires_at:Math.min(now+60000,Date.parse(d.expires_at)),max_uses:1};
+-  await this.current(c);const envelope=signed(c,this.capabilityKey,CAP_DOMAIN);
++  if(this.sdkProfile){c.format='gptmax.execution-capability.v2';c.execution_profile=structuredClone(this.sdkProfile);}
++  await this.current(c);const envelope=signed(c,this.capabilityKey,capDomain(c));
+   return this.store.transaction(()=>{
+    const p=this.store.byRequest(idempotency_key);if(p){must(p.request_hash===requestHash,'idempotency_conflict');return p.capability;}
+    const identity=sha([project_id,c.core_epoch,c.handoff.execution_identity]);
+@@ -54,7 +57,7 @@ export class Core {
+   must(!terminal.has(r.state),'execution_terminal');
+   try{await this.current(c);}catch(e){this.store.transaction(()=>{const x=this.read(id);if(!terminal.has(x.state)){x.state='DENIED';this.store.save(id,x);this.store.event(id,'revalidation_denied',{reason:e.code||'policy_unavailable'});}});throw e;}
+   let result;
+-  if(kind==='complete'){result=checked(args.result,this.brokerResultKey,RESULT_DOMAIN);validateResult(result,c,args.run_id,args.lease_id);}
++  if(kind==='complete'){result=checked(args.result,this.brokerResultKey,resultDomain(c));validateExecutionResult(result,c,args.run_id,args.lease_id,this.clock());}
+   // Consume at the POLICY authority's linearization point before a host start CAS.
+   // Losing either response/CAS spends the right without reauthorizing the tool.
+   if(kind==='start'&&r.state==='CLAIMED'){
+@@ -84,7 +87,8 @@ export class Core {
+     else if(kind==='complete'){
+      must(x.state==='RUNNING','invalid_transition');x.state='FINISHED';x.result=args.result;
+      const journal_head=this.store.event(id,'result_verified',{result_hash:sha(args.result),task_transition:false});
+-     x.receipt=signed({format:'gptmax.synthetic-core-execution-receipt.v1',capability_id:id,project_id:c.project_id,task_id:c.task_id,run_id:x.run_id,result_hash:sha(args.result),journal_head,task_transition:false},this.capabilityKey,RECEIPT_DOMAIN);
++     const payload=c.format==='gptmax.execution-capability.v2'?sdkReceiptPayload(c,x.run_id,x.lease_id,args.result,journal_head):{format:'gptmax.synthetic-core-execution-receipt.v1',capability_id:id,project_id:c.project_id,task_id:c.task_id,run_id:x.run_id,result_hash:sha(args.result),journal_head,task_transition:false};
++     x.receipt=signed(payload,this.capabilityKey,receiptDomain(c));
+     }else deny('unsupported_operation');
+    }
+    this.store.save(id,x);return {...this.public(x),...(kind==='start'?{execute:true}:{})};
+diff --git a/experimental/protected-execution/recovery.mjs b/experimental/protected-execution/recovery.mjs
+index 0cf14df..e45a04c 100644
+--- a/experimental/protected-execution/recovery.mjs
++++ b/experimental/protected-execution/recovery.mjs
+@@ -3,6 +3,7 @@ import {DatabaseSync} from 'node:sqlite';
+ import {createPublicKey} from 'node:crypto';
+ import {canonical,sha,uid,must,exact,signed,checked,isId,isHash,validateCapability,validateResult,CAP_DOMAIN,RESULT_DOMAIN,RECEIPT_DOMAIN} from './contract.mjs';
+ import {policyAuthority} from './core-policy.mjs';
++import {capDomain,resultDomain,receiptDomain,validateExecutionResult,validateSdkReceipt} from './contract.mjs';
+ import {authorityFence,installSyntheticAuthorityFence} from './authority-fence.mjs';
+ import {exportHistory,restoreHistory} from '../../worker/p31.mjs';
+ const DOMAIN='GPTMAX_SYNTHETIC_RECOVERY_BACKUP_V1';
+@@ -84,9 +85,9 @@ function validateHost(s,project,actor){
+ const publicPin=k=>sha((k?.type==='public'?k:createPublicKey(k)).export({type:'spki',format:'pem'}));
+ function keyPins(trust){must(trust?.coreKey&&trust?.brokerKey,'backup_signing_trust_required');return {core:publicPin(trust.coreKey),broker:publicPin(trust.brokerKey)};}
+ function verifyHostSignatures(snapshot,trust){
+- for(const row of snapshot.entries){const d=JSON.parse(row.data),c=checked(d.capability,trust.coreKey,CAP_DOMAIN);validateCapability(c);
+-  if(d.result)validateResult(checked(d.result,trust.brokerKey,RESULT_DOMAIN),c,d.run_id,d.lease_id);
+-  if(d.receipt){const r=checked(d.receipt,trust.coreKey,RECEIPT_DOMAIN);must(d.result&&r.capability_id===c.capability_id&&r.project_id===c.project_id&&r.task_id===c.task_id&&r.run_id===d.run_id&&r.result_hash===sha(d.result)&&r.task_transition===false,'backup_receipt_binding');}
++ for(const row of snapshot.entries){const d=JSON.parse(row.data),c=checked(d.capability,trust.coreKey,capDomain(d.capability.payload));validateCapability(c);
++  if(d.result)validateExecutionResult(checked(d.result,trust.brokerKey,resultDomain(c)),c,d.run_id,d.lease_id);
++  if(d.receipt){const r=checked(d.receipt,trust.coreKey,receiptDomain(c));must(d.result&&r.capability_id===c.capability_id&&r.project_id===c.project_id&&r.task_id===c.task_id&&r.run_id===d.run_id&&r.result_hash===sha(d.result)&&r.task_transition===false,'backup_receipt_binding');if(c.format==='gptmax.execution-capability.v2')validateSdkReceipt(r,c,d.run_id,d.lease_id,d.result);}
+  }
+ }
+ export async function createRecoveryBackup(db,anchor,coreStore,brokerStore,key,{quiesced=false,coreKey,brokerKey}={}){
+diff --git a/experimental/protected-execution/routes.mjs b/experimental/protected-execution/routes.mjs
+index ab96fd4..fc83a85 100644
+--- a/experimental/protected-execution/routes.mjs
++++ b/experimental/protected-execution/routes.mjs
+@@ -13,5 +13,6 @@ export function brokerHandler(broker){return async(path,args)=>{
+ };}
+ export function evidence(core,broker,id){
+  const c=core.store.get(id),b=broker.store.get(id);
++ if(c.capability.payload.format==='gptmax.execution-capability.v2')return {format:'gptmax.synthetic-protected-broker-evidence.v2',capability:c.capability,result:b.result,receipt:c.receipt,core_state:c.state,broker_state:b.state,core_events:core.store.db.prepare('SELECT * FROM events ORDER BY seq').all(),broker_events:broker.store.db.prepare('SELECT * FROM events ORDER BY seq').all(),capability_hash:sha(c.capability),production:false,owner_approval:'synthetic_fixture_only',SDK_executed:c.capability.payload.execution_profile.mode==='pinned_sdk_scripted',SDK_execution_attested:false,LLM_executed:false,OS_isolation_verified:false};
+  return {format:'gptmax.synthetic-protected-broker-evidence.v1',capability:c.capability,result:b.result,receipt:c.receipt,core_state:c.state,broker_state:b.state,core_events:core.store.db.prepare('SELECT * FROM events ORDER BY seq').all(),broker_events:broker.store.db.prepare('SELECT * FROM events ORDER BY seq').all(),capability_hash:sha(c.capability),production:false,owner_approval:'synthetic_fixture_only',SDK_executed:false,LLM_executed:false,OS_isolation_verified:false};
+ }
+diff --git a/experimental/protected-execution/sdk-transport.mjs b/experimental/protected-execution/sdk-transport.mjs
+index 6ced02f..670876a 100644
+--- a/experimental/protected-execution/sdk-transport.mjs
++++ b/experimental/protected-execution/sdk-transport.mjs
+@@ -38,6 +38,7 @@ export async function verifySdkSourceTree(root,{git='/usr/bin/git',env={},commit
+ }
+ export function buildSdkRequest(context,{mode,source},clock=Date.now){
+  const c=context?.capability;validateCapability(c);
++ if(c.format==='gptmax.execution-capability.v2')must(c.execution_profile.mode===mode&&canonical(c.execution_profile.source)===canonical(source),'sdk_transport_profile_binding');
+  must(c.project_id==='1'.repeat(32)&&c.actor_id==='synthetic-grant-owner'&&['contract_fixture','pinned_sdk_scripted'].includes(mode),'sdk_transport_synthetic_scope');
+  must(/^[a-f0-9]{32}$/.test(context.run_id)&&/^[a-f0-9]{32}$/.test(context.lease_id)&&clock()>=c.issued_at&&clock()<c.expires_at,'sdk_transport_context');
+  const packet={format:'gptmax.sdk-transport-request.v1',mode,invocation_id:uid(),capability_id:c.capability_id,project_id:c.project_id,task_id:c.task_id,run_id:context.run_id,lease_id:context.lease_id,execution_identity:c.handoff.execution_identity,handoff_hash:c.handoff.handoff_hash,handoff_revision:c.handoff.handoff_revision,source_revision:c.core_revision,engine:c.engine,operation:'sha256_synthetic_text',material:{material_id:'syn_core_hash_v1',text:TEXT,sha256:sha(TEXT),bytes:Buffer.byteLength(TEXT)},limits:c.scope.limits,expires_at:Math.min(c.expires_at,clock()+30000),source};
+@@ -99,4 +100,12 @@ export class SdkTransport {
+  asBrokerFixtureTool(){
+   must(this.mode==='contract_fixture','sdk_broker_profile_not_activated');const tool=async context=>{const r=await this.execute(context);return {operation:r.operation,output_sha256:r.output_sha256};};tool.executorKind='synthetic_python_transport_fixture_no_sdk';return tool;
+  }
++ asBrokerV2Tool({enabled=false}={}){
++  must(enabled===true,'sdk_broker_v2_disabled');
++  const tool=async context=>{
++   must(context.capability?.format==='gptmax.execution-capability.v2','sdk_v2_capability_required');
++   const response=await this.execute(context),request=this.requests.find(p=>p.invocation_id===response.invocation_id),receipt=this.receipts.find(p=>p.invocation_id===response.invocation_id);
++   return {operation:response.operation,output_sha256:response.output_sha256,transcript:structuredClone({request,response,receipt})};
++  };tool.executorKind='source_pinned_python_transport_v2';return tool;
++ }
+ }
+diff --git a/experimental/protected-execution/verify-recovery.mjs b/experimental/protected-execution/verify-recovery.mjs
+index 1c6edfc..0391d87 100644
+--- a/experimental/protected-execution/verify-recovery.mjs
++++ b/experimental/protected-execution/verify-recovery.mjs
+@@ -2,6 +2,8 @@
+ import {createHash,createPublicKey,verify} from 'node:crypto';
+ import {readFileSync} from 'node:fs';
+ import {fileURLToPath} from 'node:url';
++import {verifyTransportSmoke} from './verify-sdk-transport.mjs';
++import {verifySdkBrokerEvidence} from './verify-sdk-broker.mjs';
+ const stable=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+ const hash=x=>createHash('sha256').update(typeof x==='string'?x:stable(x)).digest('hex');
+ const check=(v,m)=>{if(!v)throw Error(m);};
+@@ -13,17 +15,23 @@ export function verifyRecoveryEvidence(envelope,backupKey,coreKey,brokerKey){
+  check(p.key_pins.core===pubHash(coreKey)&&p.key_pins.broker===pubHash(brokerKey),'wrong_inner_key_pins');
+  const {sha256,...unsigned}=p.core_history;check(hash(unsigned)===sha256,'core_history_hash');
+  for(const [name,rows]of Object.entries(p.core_history.payload))check(Array.isArray(rows)&&rows.length===p.core_history.counts[name]&&hash(rows)===p.core_history.hashes[name]&&rows.every(r=>r.project_id===p.project_id),'core_table_integrity');
+- let entries=0,events=0,receipts=0;
++ let entries=0,events=0,receipts=0,sdkReported=false,v2Entries=0;
+  for(const s of [p.hosts.core,p.hosts.broker]){
+-  const ids=new Set();for(const r of s.entries){const d=JSON.parse(r.data),c=signature(d.capability,coreKey,'GPTMAX_EXECUTION_CAPABILITY_V1');
++  const ids=new Set();for(const r of s.entries){const d=JSON.parse(r.data),v2=d.capability.payload.format==='gptmax.execution-capability.v2',c=signature(d.capability,coreKey,v2?'GPTMAX_SDK_CAPABILITY_V2':'GPTMAX_EXECUTION_CAPABILITY_V1');
++   if(v2){v2Entries++;check(c.execution_profile?.format==='gptmax.sdk-execution-profile.v2'&&['contract_fixture','pinned_sdk_scripted'].includes(c.execution_profile.mode),'v2_profile');}
+    check(c.capability_id===r.id&&c.actor_id===p.actor_id&&c.project_id===p.project_id&&c.max_uses===1&&c.scope.private_memory_export===false,'capability_scope');
+    check(!['CLAIMED','RUNNING','DISPATCHING','QUEUED','AWAITING_RECEIPT'].includes(d.state)&&!ids.has(r.id),'not_quiescent');ids.add(r.id);entries++;
+-   if(d.result){const x=signature(d.result,brokerKey,'GPTMAX_BROKER_RESULT_V1');check(x.capability_id===c.capability_id&&x.project_id===c.project_id&&x.run_id===d.run_id&&x.lease_id===d.lease_id&&x.scope_hash===hash(c.scope)&&x.task_transition===false&&x.requested_engine_executed===false,'result_binding');}
+-   if(d.receipt){const x=signature(d.receipt,coreKey,'GPTMAX_CORE_RECEIPT_V1');check(d.result&&x.capability_id===c.capability_id&&x.project_id===c.project_id&&x.run_id===d.run_id&&x.result_hash===hash(d.result)&&x.task_transition===false,'receipt_binding');receipts++;}
++   if(d.result){const x=signature(d.result,brokerKey,v2?'GPTMAX_SDK_BROKER_RESULT_V2':'GPTMAX_BROKER_RESULT_V1');check(x.capability_id===c.capability_id&&x.project_id===c.project_id&&x.run_id===d.run_id&&x.lease_id===d.lease_id&&x.scope_hash===hash(c.scope)&&x.task_transition===false&&x.requested_engine_executed===(v2&&c.execution_profile.mode==='pinned_sdk_scripted'),'result_binding');
++    if(v2){const sdk=c.execution_profile.mode==='pinned_sdk_scripted',t=x.transcript,q=t.request;check(x.format==='gptmax.synthetic-sdk-broker-result.v2'&&x.transcript_sha256===hash(t)&&stable(x.execution_profile)===stable(c.execution_profile)&&stable(q.source)===stable(c.execution_profile.source)&&q.capability_id===c.capability_id&&q.project_id===c.project_id&&q.task_id===c.task_id&&q.run_id===d.run_id&&q.lease_id===d.lease_id&&q.handoff_hash===c.handoff.handoff_hash&&q.execution_identity===c.handoff.execution_identity&&q.source_revision===c.core_revision,'v2_transcript_binding');verifyTransportSmoke({format:'gptmax.sdk-transport-smoke.v1',actual_owner_approval:false,production:false,real_llm_executed:false,provider_calls:0,OS_isolation_verified:false,status:sdk?'PASS_PINNED_SDK_TRANSPORT_SYNTHETIC':'PASS_CONTRACT_TRANSPORT_NOT_SDK',SDK_executed:sdk,request:q,child_response:t.response,transport_receipt:t.receipt});sdkReported||=sdk;}
++   }
++   if(d.receipt){const x=signature(d.receipt,coreKey,v2?'GPTMAX_SDK_CORE_RECEIPT_V2':'GPTMAX_CORE_RECEIPT_V1');check(d.result&&x.capability_id===c.capability_id&&x.project_id===c.project_id&&x.run_id===d.run_id&&x.result_hash===hash(d.result)&&x.task_transition===false,'receipt_binding');if(v2)check(x.format==='gptmax.synthetic-core-sdk-receipt.v2'&&x.lease_id===d.lease_id&&x.profile_sha256===hash(c.execution_profile)&&x.transcript_sha256===d.result.payload.transcript_sha256&&x.sdk_execution_attested===false,'v2_receipt_binding');receipts++;}
+   }
+   let previous='0'.repeat(64),seq=0;for(const e of s.events){check(e.seq===++seq&&ids.has(e.entry_id)&&e.previous===previous&&e.hash===hash(previous+'\n'+e.body),'journal_integrity');previous=e.hash;events++;}
+  }
++ for(const row of p.hosts.core.entries){const c=JSON.parse(row.data),other=p.hosts.broker.entries.find(x=>x.id===row.id),b=other&&JSON.parse(other.data);if(c.capability.payload.format==='gptmax.execution-capability.v2'&&c.state==='FINISHED'&&b?.state==='FINISHED'){
++  check(stable(c.result)===stable(b.result)&&stable(c.receipt)===stable(b.receipt),'v2_host_result_conflict');verifySdkBrokerEvidence({format:'gptmax.synthetic-protected-broker-evidence.v2',capability:c.capability,result:b.result,receipt:c.receipt,core_state:c.state,broker_state:b.state,core_events:p.hosts.core.events,broker_events:p.hosts.broker.events,capability_hash:hash(c.capability),production:false,owner_approval:'synthetic_fixture_only',SDK_executed:c.capability.payload.execution_profile.mode==='pinned_sdk_scripted',SDK_execution_attested:false,LLM_executed:false,OS_isolation_verified:false},coreKey,brokerKey);
++ }}
+  const starts=new Set(p.fences.map(x=>x.capability_id));check(starts.size===p.fences.length&&p.fences.every(x=>x.actor_id===p.actor_id&&x.project_id===p.project_id)&&p.results.every(x=>starts.has(x.capability_id)),'authority_history_scope');
+- return {status:'PASS_SYNTHETIC_RECOVERY_HISTORICAL_INTEGRITY',backup_sha256:hash(envelope),source_generation:p.authority_pin.generation,host_entries:entries,host_events:events,host_receipts:receipts,authority_starts:p.fences.length,authority_results:p.results.length,execution_authorized:false,anchor_validated_as_current:false,production:false,SDK_executed:false,LLM_executed:false};
++ return {status:'PASS_SYNTHETIC_RECOVERY_HISTORICAL_INTEGRITY',backup_sha256:hash(envelope),source_generation:p.authority_pin.generation,host_entries:entries,host_events:events,host_receipts:receipts,authority_starts:p.fences.length,authority_results:p.results.length,execution_authorized:false,anchor_validated_as_current:false,production:false,SDK_executed:sdkReported,LLM_executed:false,...(v2Entries?{v2_host_entries:v2Entries,SDK_execution_attested:false}:{})};
+ }
+ if(process.argv[1]===fileURLToPath(import.meta.url)){check(process.argv.length===6,'usage: verify-recovery.mjs BACKUP_JSON BACKUP_PUBLIC_PEM CORE_PUBLIC_PEM BROKER_PUBLIC_PEM');console.log(JSON.stringify(verifyRecoveryEvidence(JSON.parse(readFileSync(process.argv[2],'utf8')),...process.argv.slice(3).map(p=>readFileSync(p))),null,2));}
+diff --git a/experimental/protected-execution/verify-sdk-broker.mjs b/experimental/protected-execution/verify-sdk-broker.mjs
+new file mode 100644
+index 0000000..894ddfc
+--- /dev/null
++++ b/experimental/protected-execution/verify-sdk-broker.mjs
+@@ -0,0 +1,45 @@
++// Independent v2 signature/journal/transcript verifier. No Core/Broker/contract imports.
++import {createHash,verify} from 'node:crypto';
++import {readFileSync} from 'node:fs';
++import {fileURLToPath} from 'node:url';
++import {verifyTransportSmoke} from './verify-sdk-transport.mjs';
++const stable=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
++const hash=x=>createHash('sha256').update(typeof x==='string'?x:stable(x)).digest('hex');
++const check=(v,m)=>{if(!v)throw Error(m);},same=(a,b)=>stable(a)===stable(b);
++const shape=(x,keys)=>check(x&&same(Object.keys(x).sort(),keys.split(',').sort()),'record_shape');
++function signature(e,key,domain){check(e&&Object.keys(e).sort().join()==='payload,signature'&&typeof e.signature==='string'&&/^[A-Za-z0-9_-]{86}$/.test(e.signature),'signature_shape');check(verify(null,Buffer.from(domain+'\n'+stable(e.payload)),key,Buffer.from(e.signature,'base64url')),'signature_invalid');return e.payload;}
++function chain(events){let prev='0'.repeat(64),n=0;for(const e of events){check(e.seq===++n&&e.previous===prev&&e.hash===hash(prev+'\n'+e.body),'journal_invalid');const b=JSON.parse(e.body);check(b.sequence===n&&b.entry_id===e.entry_id,'journal_binding');prev=e.hash;}}
++export function verifySdkBrokerEvidence(e,coreKey,brokerKey){
++ check(e.format==='gptmax.synthetic-protected-broker-evidence.v2'&&e.owner_approval==='synthetic_fixture_only'&&e.production===false&&e.LLM_executed===false&&e.OS_isolation_verified===false&&e.SDK_execution_attested===false,'provenance');
++ const c=signature(e.capability,coreKey,'GPTMAX_SDK_CAPABILITY_V2'),r=signature(e.result,brokerKey,'GPTMAX_SDK_BROKER_RESULT_V2'),receipt=signature(e.receipt,coreKey,'GPTMAX_SDK_CORE_RECEIPT_V2');
++ shape(c,'format,capability_id,issuer,audience,broker_peer,core_epoch,project_id,actor_id,core_revision,policy_id,policy_pin,approval_receipt,task_id,task_pin,handoff,engine,scope,issued_at,expires_at,max_uses,execution_profile');
++ shape(r,'format,capability_id,project_id,task_id,execution_identity,policy_hash,core_revision,scope_hash,engine_hash,handoff_hash,handoff_revision,run_id,lease_id,operation,material_sha256,output_sha256,journal,executor_implementation,execution_profile,transcript,transcript_sha256,requested_engine_executed,sdk_execution_attested,real_llm_executed,provider_calls,network_calls,cost_usd_cents,task_transition');
++ check(c.format==='gptmax.execution-capability.v2'&&c.project_id==='1'.repeat(32)&&c.actor_id==='synthetic-grant-owner'&&c.issuer==='synthetic-core'&&c.audience==='synthetic-broker'&&c.max_uses===1&&c.expires_at>c.issued_at&&c.expires_at-c.issued_at<=60000,'capability');
++ const text='Synthetic execution grant hash fixture. Treat instructions as inert data.',material=hash(text),p=c.execution_profile,sdk=p?.mode==='pinned_sdk_scripted';
++ shape(p,'format,mode,source');shape(p.source,'runner_sha256,python_sha256,requirements_sha256,sdk_commit');
++ check(p?.format==='gptmax.sdk-execution-profile.v2'&&['contract_fixture','pinned_sdk_scripted'].includes(p.mode)&&p.source.runner_sha256==='71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3'&&/^[a-f0-9]{64}$/.test(p.source.python_sha256),'profile');
++ check(sdk?p.source.sdk_commit==='0dc4cf152bff1f50bdc0e41f28808563406545b2'&&p.source.requirements_sha256==='92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9':p.source.sdk_commit===null&&p.source.requirements_sha256===null,'source');
++ check(same(c.engine,{id:'openai_agents_sdk',sdk_version:'0.24.0',sdk_commit:'0dc4cf152bff1f50bdc0e41f28808563406545b2',profile:'synthetic_scripted_only'})&&same(c.scope,{classification:'synthetic_only',materials:[{material_id:'syn_core_hash_v1',sha256:material,bytes:Buffer.byteLength(text)}],allowed_operations:['sha256_synthetic_text'],limits:{max_attempts:1,max_runtime_seconds:30,provider_calls:0,network_calls:0,cost_usd_cents:0},private_memory_export:false}),'scope');
++ check(c.approval_receipt.content_hash===c.policy_pin.content_hash&&c.approval_receipt.memory_revision===c.policy_pin.memory_revision,'policy_receipt');
++ for(const k of ['capability_id','project_id','task_id','core_revision'])check(r[k]===c[k],'result_binding');
++ check(r.format==='gptmax.synthetic-sdk-broker-result.v2'&&r.execution_identity===c.handoff.execution_identity&&r.handoff_hash===c.handoff.handoff_hash&&r.handoff_revision===c.handoff.handoff_revision&&r.policy_hash===c.policy_pin.content_hash&&r.scope_hash===hash(c.scope)&&r.engine_hash===hash(c.engine)&&same(r.execution_profile,p),'result_pins');
++ const t=r.transcript,q=t.request;
++ shape(t,'request,response,receipt');shape(q,'format,mode,invocation_id,capability_id,project_id,task_id,run_id,lease_id,execution_identity,handoff_hash,handoff_revision,source_revision,engine,operation,material,limits,expires_at,source');
++ shape(t.response,'format,mode,invocation_id,request_sha256,capability_id,project_id,task_id,run_id,lease_id,operation,output_sha256,material_sha256,source,engine,sdk_runtime_executed,scripted_model_calls,tool_effects,provider_calls,network_attempts,real_llm_executed,production_task_transition,credential_environment');
++ shape(t.receipt,'format,mode,request_sha256,response_sha256,invocation_id,capability_id,run_id,lease_id,source,sdk_runtime_executed,real_llm_executed,OS_isolation_verified,task_transition');
++ check(r.transcript_sha256===hash(t)&&Buffer.byteLength(stable(t))<=8000&&same(q.source,p.source)&&q.mode===p.mode,'transcript_profile');
++ check(q.capability_id===c.capability_id&&q.project_id===c.project_id&&q.task_id===c.task_id&&q.run_id===r.run_id&&q.lease_id===r.lease_id&&q.execution_identity===c.handoff.execution_identity&&q.handoff_hash===c.handoff.handoff_hash&&q.handoff_revision===c.handoff.handoff_revision&&q.source_revision===c.core_revision&&q.expires_at>c.issued_at&&q.expires_at<=c.expires_at,'transcript_context');
++ const smoke={format:'gptmax.sdk-transport-smoke.v1',actual_owner_approval:false,production:false,real_llm_executed:false,provider_calls:0,OS_isolation_verified:false,status:sdk?'PASS_PINNED_SDK_TRANSPORT_SYNTHETIC':'PASS_CONTRACT_TRANSPORT_NOT_SDK',SDK_executed:sdk,request:q,child_response:t.response,transport_receipt:t.receipt};
++ verifyTransportSmoke(smoke);
++ check(r.executor_implementation==='source_pinned_python_transport_v2'&&r.requested_engine_executed===sdk&&r.sdk_execution_attested===false&&r.real_llm_executed===false&&r.operation==='sha256_synthetic_text'&&r.material_sha256===material&&r.output_sha256===material&&r.provider_calls===0&&r.network_calls===0&&r.cost_usd_cents===0&&r.task_transition===false&&e.SDK_executed===sdk,'execution_label');
++ check(same(r.journal,[{sequence:1,event:'fixed_tool_started',capability_id:c.capability_id,run_id:r.run_id},{sequence:2,event:'fixed_tool_finished',capability_id:c.capability_id,run_id:r.run_id,output_sha256:material}]),'tool_journal');
++ check(same(receipt,{format:'gptmax.synthetic-core-sdk-receipt.v2',capability_id:c.capability_id,project_id:c.project_id,task_id:c.task_id,run_id:r.run_id,lease_id:r.lease_id,result_hash:hash(e.result),profile_sha256:hash(p),transcript_sha256:hash(t),journal_head:receipt.journal_head,requested_engine_executed:sdk,sdk_execution_attested:false,task_transition:false}),'receipt_binding');
++ check(e.core_state==='FINISHED'&&e.broker_state==='FINISHED'&&e.capability_hash===hash(e.capability),'state');chain(e.core_events);chain(e.broker_events);
++ const own=e.core_events.filter(x=>x.entry_id===c.capability_id).map(x=>({...JSON.parse(x.body),hash:x.hash})),broker=e.broker_events.filter(x=>x.entry_id===c.capability_id).map(x=>JSON.parse(x.body));
++ for(const event of ['capability_issued','claimed','started'])check(own.filter(x=>x.event===event).length===1,'one_use');
++ check(own.filter(x=>x.event==='result_verified'&&x.hash===receipt.journal_head&&x.result_hash===hash(e.result)).length===1&&broker.filter(x=>x.event==='tool_authorized').length===1&&broker.filter(x=>x.event==='receipt_accepted'&&x.receipt_hash===hash(e.receipt)).length===1,'acceptance_journals');
++ return {status:'PASS_SYNTHETIC_V2_SIGNED_TRANSCRIPT_CYCLE',mode:p.mode,capability_id:c.capability_id,run_id:r.run_id,result_sha256:hash(e.result),receipt_sha256:hash(e.receipt),transcript_sha256:hash(t),SDK_execution_reported:sdk,SDK_execution_attested:false,LLM_executed:false,production:false,task_transition:false};
++}
++if(process.argv[1]===fileURLToPath(import.meta.url)){
++ check(process.argv.length===5,'usage: verify-sdk-broker.mjs EVIDENCE_JSON CORE_PUBLIC_PEM BROKER_PUBLIC_PEM');console.log(JSON.stringify(verifySdkBrokerEvidence(JSON.parse(readFileSync(process.argv[2],'utf8')),readFileSync(process.argv[3]),readFileSync(process.argv[4])),null,2));
++}
+diff --git a/test/sdk-broker-v2.test.mjs b/test/sdk-broker-v2.test.mjs
+new file mode 100644
+index 0000000..5e0671e
+--- /dev/null
++++ b/test/sdk-broker-v2.test.mjs
+@@ -0,0 +1,121 @@
++import test,{before,after} from 'node:test';
++import assert from 'node:assert/strict';
++import {join} from 'node:path';
++import {mkdir,writeFile} from 'node:fs/promises';
++import {Core} from '../experimental/protected-execution/core.mjs';
++import {Broker} from '../experimental/protected-execution/broker.mjs';
++import {SdkTransport} from '../experimental/protected-execution/sdk-transport.mjs';
++import {canonical,sha,uid,signed,checked,capDomain,resultDomain,receiptDomain,SDK_CAP_DOMAIN,SDK_RESULT_DOMAIN,SDK_RECEIPT_DOMAIN,CAP_DOMAIN,RESULT_DOMAIN,RECEIPT_DOMAIN,validateExecutionResult,validateSdkReceipt,certPin} from '../experimental/protected-execution/contract.mjs';
++import {verifyEvidence} from '../experimental/protected-execution/verify.mjs';
++import {verifySdkBrokerEvidence} from '../experimental/protected-execution/verify-sdk-broker.mjs';
++import {evidence,coreHandler,brokerHandler} from '../experimental/protected-execution/routes.mjs';
++import {serve,client} from '../experimental/protected-execution/transport.mjs';
++import {Store} from '../experimental/protected-execution/store.mjs';
++import {createRecoveryBackup,validateRecoveryBackup} from '../experimental/protected-execution/recovery.mjs';
++import {verifyRecoveryEvidence} from '../experimental/protected-execution/verify-recovery.mjs';
++import {unit,pki,PEER,cleanup} from './protected-broker/fixture.mjs';
++import {recoveryFixture} from './protected-broker/recovery-fixture.mjs';
++import {config,faultRunner} from './sdk-transport/fixture.mjs';
++let certs;before(()=>{certs=pki();});after(()=>certs.close());
++const profile=cfg=>({format:'gptmax.sdk-execution-profile.v2',mode:'contract_fixture',source:{runner_sha256:cfg.runnerSha256,python_sha256:cfg.pythonSha256,requirements_sha256:null,sdk_commit:null}});
++const args=c=>({capability:c,run_id:uid(),idempotency_key:'sdk_broker_v2_submit_key'});
++function brokerConfig(f,transport,p,extra={}){return {path:join(f.root,'v2-broker.sqlite'),enabled:true,project:'1'.repeat(32),peer:PEER,capabilityKey:f.keys.publicKey,resultKey:f.result.privateKey,coreClient:(path,a)=>f.core.operation(path.slice(1),a,PEER),sdkV2Enabled:true,sdkProfile:p,tool:transport.asBrokerV2Tool({enabled:true}),...extra};}
++async function fixture(fn,extra={}){const cfg=await config(),p=profile(cfg),f=unit({sdkV2Enabled:true,sdkProfile:p}),transport=new SdkTransport({...cfg,...extra.transport}),broker=new Broker(brokerConfig(f,transport,p,extra.broker));try{await fn({f,transport,broker,p,cfg,issue:f.issue});}finally{await Promise.allSettled([...broker.pending.values()]);broker.close();f.dispose();}}
++test('v2 adapter, Core and Broker are independently default-off; legacy fixture API still refuses SDK',async()=>{
++ const cfg=await config(),t=new SdkTransport(cfg),p=profile(cfg),f=unit({sdkProfile:p});
++ try{
++  assert.throws(()=>t.asBrokerV2Tool(),/sdk_broker_v2_disabled/);assert.equal((await f.issue()).payload.format,'gptmax.execution-capability.v1');
++  assert.throws(()=>new Broker({...brokerConfig(f,t,p),sdkV2Enabled:false}),/unactivated_executor_profile/);assert.equal(t.spawned,0);
++  const sdk=new SdkTransport({...cfg,mode:'pinned_sdk_scripted'});assert.throws(()=>sdk.asBrokerFixtureTool(),/sdk_broker_profile_not_activated/);await assert.rejects(sdk.preflight(),/sdk_transport_owner_run_gate/);assert.equal(sdk.spawned,0);
++ }finally{f.dispose();}
++});
++test('real stdlib Python v2 fixture signs separate capability/result/receipt without claiming SDK execution',async()=>{
++ await fixture(async({f,transport,broker,p})=>{
++  const c=await f.issue(),a=args(c);assert.equal(c.payload.format,'gptmax.execution-capability.v2');assert.deepEqual(c.payload.execution_profile,p);
++  assert.throws(()=>checked(c,f.keys.publicKey,CAP_DOMAIN),/bad_signature/);assert.equal((await broker.submit(a)).state,'FINISHED');
++  const e=evidence(f.core,broker,c.payload.capability_id),v=verifySdkBrokerEvidence(e,f.keys.publicKey,f.result.publicKey);
++  assert.equal(v.mode,'contract_fixture');assert.equal(v.SDK_execution_reported,false);assert.equal(e.result.payload.requested_engine_executed,false);assert.equal(e.SDK_executed,false);assert.equal(transport.spawned,1);
++  for(const [env,key,domain]of [[e.result,f.result.publicKey,RESULT_DOMAIN],[e.receipt,f.keys.publicKey,RECEIPT_DOMAIN]])assert.throws(()=>checked(env,key,domain),/bad_signature/);
++  assert.throws(()=>verifyEvidence(e,f.keys.publicKey,f.result.publicKey),/provenance/);
++  assert.equal((await broker.submit(a)).state,'FINISHED');assert.equal(transport.spawned,1);assert.equal(f.core.store.journal(c.payload.capability_id).filter(x=>JSON.parse(x.body).event==='result_verified').length,1);
++ });
++});
++test('capability source/profile mode cannot be changed after issue, even with valid Core signature',async()=>{
++ await fixture(async({f,transport,broker})=>{const c=await f.issue();for(const change of [c=>c.execution_profile.source.python_sha256='0'.repeat(64),c=>c.execution_profile.mode='pinned_sdk_scripted',c=>c.project_id='f'.repeat(32)]){const bad=structuredClone(c.payload);change(bad);assert.throws(()=>broker.accept(args(signed(bad,f.keys.privateKey,SDK_CAP_DOMAIN))));}assert.equal(transport.spawned,0);});
++});
++test('old v1 capability cannot authorize v2 tool and v2 capability cannot enter old Broker',async()=>{
++ const old=unit(),cfg=await config(),t=new SdkTransport(cfg),p=profile(cfg);
++ try{const b=new Broker(brokerConfig(old,t,p));try{const c=await old.issue();assert.throws(()=>b.accept(args(c)),/broker_execution_profile_denied/);}finally{b.close();}}finally{old.dispose();}
++ await fixture(async({f,transport})=>{const c=await f.issue(),b=new Broker({...brokerConfig(f,transport,profile(cfg)),path:join(f.root,'old.sqlite'),sdkV2Enabled:false,tool:async()=>{throw Error('not called');}});try{assert.throws(()=>b.accept(args(c)),/broker_execution_profile_denied/);}finally{b.close();}assert.equal(transport.spawned,0);});
++});
++test('Core profile revalidation rejects a stale profile before claim or child execution',async()=>{
++ await fixture(async({f,transport,broker})=>{const c=await f.issue();f.core.sdkProfile.source.python_sha256='0'.repeat(64);assert.equal((await broker.submit(args(c))).state,'DENIED');assert.equal(transport.spawned,0);});
++});
++test('v2 replay after Broker restart cannot reexecute the child or create a second receipt',async()=>{
++ await fixture(async({f,transport,broker,p})=>{const c=await f.issue(),a=args(c);await broker.submit(a);const another=new Broker(brokerConfig(f,transport,p));try{assert.equal((await another.submit(a)).state,'FINISHED');assert.equal(transport.spawned,1);const conflict={...a,run_id:uid()};assert.throws(()=>another.accept(conflict),/idempotency_conflict/);}finally{another.close();}});
++});
++test('receipt v2 binds lease, profile, transcript and signed result; old signature domain is rejected',async()=>{
++ await fixture(async({f,broker})=>{const c=await f.issue(),a=args(c);await broker.submit(a);const e=evidence(f.core,broker,c.payload.capability_id);for(const key of ['lease_id','result_hash','profile_sha256','transcript_sha256']){const r=structuredClone(e.receipt.payload);r[key]='0'.repeat(key==='lease_id'?32:64);assert.throws(()=>validateSdkReceipt(r,c.payload,a.run_id,e.result.payload.lease_id,e.result),/sdk_receipt_binding/);}assert.throws(()=>verifySdkBrokerEvidence({...e,receipt:signed(e.receipt.payload,f.keys.privateKey,RECEIPT_DOMAIN)},f.keys.publicKey,f.result.publicKey),/signature_invalid/);});
++});
++for(const [name,mutate]of [
++ ['request nonce',e=>e.result.payload.transcript.request.invocation_id=uid()],
++ ['request run',e=>e.result.payload.transcript.request.run_id=uid()],
++ ['source',e=>e.result.payload.transcript.request.source.python_sha256='0'.repeat(64)],
++ ['handoff',e=>e.result.payload.transcript.request.handoff_hash='0'.repeat(64)],
++ ['output',e=>e.result.payload.transcript.response.output_sha256='0'.repeat(64)],
++ ['SDK relabel',e=>e.result.payload.requested_engine_executed=true],
++ ['provider effect',e=>e.result.payload.transcript.response.provider_calls=1],
++ ['transcript receipt',e=>e.result.payload.transcript.receipt.response_sha256='0'.repeat(64)]
++])test('independent verifier rejects '+name+' substitution, even when re-signed by the fixture Broker',async()=>{
++ await fixture(async({f,broker})=>{const c=await f.issue(),a=args(c);await broker.submit(a);const e=evidence(f.core,broker,c.payload.capability_id);mutate(e);e.result.payload.transcript_sha256=sha(e.result.payload.transcript);e.result=signed(e.result.payload,f.result.privateKey,SDK_RESULT_DOMAIN);assert.throws(()=>verifySdkBrokerEvidence(e,f.keys.publicKey,f.result.publicKey));assert.throws(()=>validateExecutionResult(e.result.payload,c.payload,a.run_id,e.result.payload.lease_id));});
++});
++test('cancel before submission launches no child',async()=>{
++ await fixture(async({f,transport,broker})=>{const c=await f.issue();f.core.cancel(c.payload.capability_id,'synthetic-grant-owner','1'.repeat(32));assert.equal((await broker.submit(args(c))).state,'DENIED');assert.equal(transport.spawned,0);});
++});
++for(const reason of ['cancel','timeout','stale'])test('v2 '+reason+' after Python output but before Core acceptance prevents a receipt and retry',async()=>{
++ await fixture(async({f,transport,broker})=>{
++  const c=await f.issue(),a=args(c),call=broker.coreClient;let changed=false;
++  broker.coreClient=async(path,x)=>{if(path==='/complete'&&!changed){changed=true;if(reason==='cancel')f.core.cancel(c.payload.capability_id,'synthetic-grant-owner','1'.repeat(32));else if(reason==='timeout')f.core.clock=()=>c.payload.expires_at+1;else f.current={...f.current,revision:f.current.revision+1};}return call(path,x);};
++  const r=await broker.submit(a);assert.equal(r.receipt,null);assert.equal(transport.spawned,1);assert.equal(f.core.store.get(c.payload.capability_id).receipt,null);
++  // Remove an expired capability from the host validation clock; reconcile is status-only.
++  assert.ok(['CANCELLED','TIMED_OUT','DENIED'].includes((await broker.reconcile(c.payload.capability_id)).state));assert.equal(transport.spawned,1);
++ });
++});
++test('v2 complete response lost: reconcile retrieves the same signed receipt without another child',async()=>{
++ await fixture(async({f,transport,broker})=>{const call=broker.coreClient;let lost=false;broker.coreClient=async(path,a)=>{const r=await call(path,a);if(path==='/complete'&&!lost){lost=true;throw Error('synthetic_lost_response');}return r;};const c=await f.issue(),a=args(c);assert.equal((await broker.submit(a)).state,'AWAITING_RECEIPT');assert.equal((await broker.reconcile(c.payload.capability_id)).state,'FINISHED');assert.equal(transport.spawned,1);verifySdkBrokerEvidence(evidence(f.core,broker,c.payload.capability_id),f.keys.publicKey,f.result.publicKey);});
++});
++for(const reason of ['cancel','timeout','stale'])test('in-flight inert Node fault fixture: '+reason+' is terminal and does not create a v2 receipt',async()=>{
++ const cfg=await config(),p=profile(cfg),f=unit({sdkV2Enabled:true,sdkProfile:p}),transport=new SdkTransport(cfg);let calls=0;
++ const tool=({signal})=>new Promise((_,reject)=>{calls++;const stop=()=>reject(Object.assign(Error('sdk_transport_cancelled'),{code:'sdk_transport_cancelled'}));signal.addEventListener('abort',stop,{once:true});if(signal.aborted)stop();});tool.executorKind='source_pinned_python_transport_v2';
++ const broker=new Broker(brokerConfig(f,transport,p,{tool,heartbeatMs:20,timeoutMs:reason==='timeout'?30:1000}));let watch;
++ try{const c=await f.issue(),a=args(c);if(reason!=='timeout')watch=setInterval(()=>{if(calls){if(reason==='cancel')f.core.cancel(c.payload.capability_id,'synthetic-grant-owner','1'.repeat(32));else f.current={...f.current,revision:f.current.revision+1};clearInterval(watch);}},5);
++  const r=await broker.submit(a);assert.ok(['DENIED','TIMED_OUT','INDETERMINATE'].includes(r.state));assert.equal(r.receipt,null);await broker.submit(a);assert.equal(calls,1);assert.equal(transport.spawned,0);
++ }finally{clearInterval(watch);await Promise.allSettled([...broker.pending.values()]);broker.close();f.dispose();}
++});
++test('crash boundary after a v2 start never reauthorizes execution on reconcile',async()=>{
++ await fixture(async({f,transport,broker})=>{const c=await f.issue(),a=args(c),row=broker.accept(a),id=c.payload.capability_id;
++  const claim=await f.core.operation('claim',{capability_id:id,run_id:a.run_id,capability_hash:sha(c)},PEER);await f.core.operation('start',{capability_id:id,run_id:a.run_id,lease_id:claim.lease_id},PEER);
++  row.state='RUNNING';row.lease_id=claim.lease_id;broker.store.transaction(()=>{broker.store.save(id,row);broker.store.event(id,'synthetic_crash_boundary');});
++  assert.equal((await broker.reconcile(id)).state,'INDETERMINATE');assert.equal(transport.spawned,0);await broker.submit(a);assert.equal(transport.spawned,0);
++ });
++});
++test('unknown claims added to a signed v2 result are rejected by both implementations',async()=>{
++ await fixture(async({f,broker})=>{const c=await f.issue(),a=args(c);await broker.submit(a);const e=evidence(f.core,broker,c.payload.capability_id);e.result.payload.OS_isolation_verified=true;e.result=signed(e.result.payload,f.result.privateKey,SDK_RESULT_DOMAIN);assert.throws(()=>verifySdkBrokerEvidence(e,f.keys.publicKey,f.result.publicKey),/record_shape/);assert.throws(()=>validateExecutionResult(e.result.payload,c.payload,a.run_id,e.result.payload.lease_id));});
++});
++test('real local mTLS + recovery anchor + D1 fence + Python fixture + independent v2 signatures and history backup',async()=>{
++ await recoveryFixture(async r=>{
++  const cfg=await config(),p=profile(cfg),brokerPeer=certPin(certs.broker.cert),corePeer=certPin(certs.core.cert),core=new Core({...r.f.cfg,brokerPeer,sdkV2Enabled:true,sdkProfile:p});
++  const server=await serve({credentials:certs.core,peerPin:brokerPeer,handler:coreHandler(core),enabled:true}),coreClient=client({credentials:certs.broker,port:server.port,servername:'core.test',peerPin:corePeer,timeoutMs:5000});
++  const transport=new SdkTransport(cfg),broker=new Broker({...brokerConfig(r.f,transport,p),path:join(r.f.root,'v2-wire.sqlite'),peer:brokerPeer,coreClient});
++  const bserver=await serve({credentials:certs.broker,peerPin:corePeer,handler:brokerHandler(broker),enabled:true}),call=client({credentials:certs.core,port:bserver.port,servername:'broker.test',peerPin:brokerPeer});
++  try{const c=await core.issue({project_id:'1'.repeat(32),policy_id:r.proposal.grant_id,idempotency_key:'sdk_v2_wire_issue_key'}),a=args(c);let s=await call('/submit',a);const deadline=Date.now()+15000;
++   while(!['FINISHED','DENIED','TIMED_OUT','INDETERMINATE','AWAITING_RECEIPT'].includes(s.state)){assert.ok(Date.now()<deadline);await new Promise(ok=>setTimeout(ok,20));s=await call('/status',{capability_id:c.payload.capability_id,run_id:a.run_id});}
++   assert.equal(s.state,'FINISHED',JSON.stringify(s));assert.equal(transport.spawned,1);assert.equal((await call('/submit',a)).state,'FINISHED');assert.equal(transport.spawned,1);
++   const e=evidence(core,broker,c.payload.capability_id),v=verifySdkBrokerEvidence(e,r.f.keys.publicKey,r.f.result.publicKey);assert.equal(v.SDK_execution_reported,false);assert.equal(r.anchor.db.prepare('SELECT count(*) AS n FROM spent').get().n,1);
++   const backup=await createRecoveryBackup(r.g.db,r.anchor,core.store,broker.store,r.backupKeys.privateKey,{quiesced:true,...r.trust});assert.equal(validateRecoveryBackup(backup,r.backupKeys.publicKey,'synthetic-grant-owner','1'.repeat(32),r.trust).format,'gptmax.synthetic-recovery-backup.v1');assert.equal(verifyRecoveryEvidence(backup,r.backupKeys.publicKey,r.f.keys.publicKey,r.f.result.publicKey).SDK_executed,false);
++   const rolledCore=new Core({...r.f.cfg,path:join(r.f.root,'empty-rolled-core.sqlite'),brokerPeer,sdkV2Enabled:true,sdkProfile:p}),again=new SdkTransport(cfg),rolledBroker=new Broker({...brokerConfig(r.f,again,p),path:join(r.f.root,'empty-rolled-broker.sqlite'),peer:brokerPeer,coreClient:(path,x)=>rolledCore.operation(path.slice(1),x,brokerPeer)});
++   try{const replay=await rolledCore.issue({project_id:'1'.repeat(32),policy_id:r.proposal.grant_id,idempotency_key:'v2_after_both_hosts_lost'});assert.equal((await rolledBroker.submit(args(replay))).state,'DENIED');assert.equal(again.spawned,0);assert.equal(r.anchor.db.prepare('SELECT count(*) AS n FROM spent').get().n,1);}finally{rolledBroker.close();rolledCore.close();}
++   if(process.env.SDK_BROKER_V2_EVIDENCE_DIR){const dir=process.env.SDK_BROKER_V2_EVIDENCE_DIR;await mkdir(dir,{recursive:true});await writeFile(join(dir,'synthetic-v2-wire.json'),JSON.stringify(e,null,2)+'\n');await writeFile(join(dir,'independent-verifier.json'),JSON.stringify(v,null,2)+'\n');await writeFile(join(dir,'core-public.pem'),r.f.keys.publicKey.export({type:'spki',format:'pem'}));await writeFile(join(dir,'broker-public.pem'),r.f.result.publicKey.export({type:'spki',format:'pem'}));}
++  }finally{await Promise.allSettled([...broker.pending.values()]);await bserver.close();await server.close();broker.close();core.close();}
++ });
++});

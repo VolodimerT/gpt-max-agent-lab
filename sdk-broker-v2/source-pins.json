@@ -1,0 +1,17 @@
+{
+  "base_commit": "96f89d992dcb0f65f69758a08d7e94030b06030f",
+  "candidate_commit": "2df6394bebd4e514df80e531f772be5929f2a891",
+  "files": {
+    "docs/SDK-BROKER-V2-CANDIDATE.md": "6d9dd2303b59d1481d01a920e540144afb6768c5066d092d2a15f008825637be",
+    "experimental/protected-execution/broker.mjs": "1d37177797d7403f095f090765af847ea132706c9a73d26b5fd475c6651d33ed",
+    "experimental/protected-execution/contract.mjs": "27fd2b4c6418d64024926ac6c13ee1840255c9b09a08e467fc78d9610a99b436",
+    "experimental/protected-execution/core.mjs": "f2a6f44f094999dc410ae9ba009a24ad85e3ff57fd4a1ceddb3672e29fca7ba6",
+    "experimental/protected-execution/recovery.mjs": "31ebbd354570598a293a758a1cd9f494bf865edbfc550f4a6a7de4b5092512d0",
+    "experimental/protected-execution/routes.mjs": "6cab90b60d2ef70af5ea3f11ad9462e45d0a63721a0da87b8bb254fea301bade",
+    "experimental/protected-execution/sdk-transport.mjs": "d23d2000bb7ef2555751ef2beb300a27f439dfa6c59026dc5c395b3c66c3892d",
+    "experimental/protected-execution/verify-recovery.mjs": "d9adb5c4b691d31527fafdb03d954e36248f42106e4d806983d08610b56df3a6",
+    "experimental/protected-execution/verify-sdk-broker.mjs": "2d1e6aaf6547c365dba462ede512947da0b0489d7b319f1cf9bbdabb858a0a8d",
+    "test/sdk-broker-v2.test.mjs": "13699cfd3ed7d83e1fc4e9ff8dafbd972adc2fac0dc0972d1adb934b1bb060f0"
+  },
+  "patch_sha256": "429b7f3a09c3ce2ba08ba8c6a9852c1e7db79ccf90d3568dc3a85785533cd2a5"
+}

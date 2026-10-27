@@ -1,0 +1,14 @@
+{
+  "status": "PASS_SYNTHETIC_V2_SIGNED_TRANSCRIPT_CYCLE",
+  "mode": "contract_fixture",
+  "capability_id": "70ee109273474643a4ba8fa1d9eead20",
+  "run_id": "78fa294ae1274d1a870f982c092b6a51",
+  "result_sha256": "19c9a693d573db52ac6c724e2a25fd7193a78cdbd82290705da15086043da1f0",
+  "receipt_sha256": "1929bb76c7414da15431a986ecb562799f0ef81acb0ddaad2a818f16e4bc21e6",
+  "transcript_sha256": "9a0d91139002dcf6941c26e57ba1abf3ab8d506d222a8352005d8fe77e2a29a1",
+  "SDK_execution_reported": false,
+  "SDK_execution_attested": false,
+  "LLM_executed": false,
+  "production": false,
+  "task_transition": false
+}
