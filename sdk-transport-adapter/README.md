@@ -1,3 +1,11 @@
+# Source integrity follow-up — core 432451cf53b2921c69d983e8da60226fc62014dc
+
+26/26 targeted and439/439 full local PASS;two identical builds. Fixes clean-status hidden source substitution and stale Python bytecode reads. See verification.json security_fix and docs inside cumulative patch. Actual SDK NOT_RUN. Inert Git fixtures are never imported as SDK. Historical signed wire evidence below belongs to prior core52435944 and is not rebound to this commit; the updated runtime is separately contract-smoke tested.
+
+Apply ONLY the cumulative805→432451cf53b2921c69d983e8da60226fc62014dc delta with current SHA, not the prior delta on top. Lab main/PR5/PR6/production unchanged; no merge/job registration/dispatch. Owner gate remains a separate exact decision for Lab-only merge/registration and ONE fourth free-only job after fresh quota/blocked-overage verification. No real model/provider/grant/private export.
+
+---
+
 # SDK transport adapter — contract path tested, actual SDK path NOT_RUN
 
 Exact Core base805725b89e2ccee7a3553210f86776cfa1b93412 from PR6. Apply ONLY sdk-transport.delta.patch after base/hash/apply-check. This Lab repository carries a source package; PR6/PR5/main and production are not changed by this candidate.

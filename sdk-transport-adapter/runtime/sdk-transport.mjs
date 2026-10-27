@@ -8,13 +8,32 @@ import {fileURLToPath} from 'node:url';
 import {canonical,sha,uid,must,exact,validateCapability,ENGINE,TEXT} from './contract.mjs';
 const CHILD=fileURLToPath(new URL('./sdk-child.py',import.meta.url)),LIMIT=16384;
 export const LOCK_SHA='92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9';
-const cleanEnv=python=>({PATH:dirname(python),LANG:'C.UTF-8',LC_ALL:'C.UTF-8',PYTHONDONTWRITEBYTECODE:'1',OPENAI_AGENTS_DISABLE_TRACING:'1',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null'});
+const cleanEnv=python=>({PATH:dirname(python),LANG:'C.UTF-8',LC_ALL:'C.UTF-8',PYTHONDONTWRITEBYTECODE:'1',OPENAI_AGENTS_DISABLE_TRACING:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null'});
 const run=(path,args,env)=>new Promise((ok,no)=>execFile(path,args,{env,timeout:5000,maxBuffer:65536},(err,out)=>err?no(Object.assign(Error('preflight_command_failed'),{code:'preflight_command_failed'})):ok(out.trim())));
 async function sourceFiles(root,path='src'){
  const files=[];for(const e of await readdir(join(root,path),{withFileTypes:true})){
-  must(!e.isSymbolicLink(),'sdk_transport_source_symlink');if(e.name==='__pycache__')continue;
+  must(!e.isSymbolicLink(),'sdk_transport_source_symlink');must(e.name!=='__pycache__'&&!/\.py[co]$/.test(e.name),'sdk_transport_source_bytecode');
   if(e.isDirectory())files.push(...await sourceFiles(root,path+'/'+e.name));else files.push(path+'/'+e.name);
  }return files;
+}
+// Compare bytes against the pinned commit tree, never index/worktree status hints.
+// Synthetic unit repositories exercise this checker; production preflight supplies only ENGINE.sdk_commit.
+export async function verifySdkSourceTree(root,{git='/usr/bin/git',env={},commit}={}){
+ must(/^[a-f0-9]{40}$/.test(commit),'sdk_transport_sdk_commit');
+ const args=['--no-replace-objects','-c','core.fsmonitor=false','-c','core.hooksPath=/dev/null','-C',root];
+ const pinnedEnv={...env,GIT_NO_REPLACE_OBJECTS:'1',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null'};
+ const head=await run(git,[...args,'rev-parse','HEAD'],pinnedEnv);must(head===commit,'sdk_transport_sdk_commit');
+ const records=(await run(git,[...args,'ls-tree','-rz',commit,'--','src'],pinnedEnv)).split('\0').filter(Boolean),expected=new Map();
+ for(const record of records){
+  const m=/^(100644|100755) blob ([a-f0-9]{40})\t(src\/[^\t\r\n]+)$/.exec(record);must(m,'sdk_transport_source_tree_entry');expected.set(m[3],m[2]);
+ }
+ must(expected.size>0,'sdk_transport_source_tree_empty');
+ const files=(await sourceFiles(root)).sort();must(canonical(files)===canonical([...expected.keys()].sort()),'sdk_transport_untracked_import_source');
+ for(const file of files){
+  const bytes=await readFile(join(root,file)),oid=createHash('sha1').update(Buffer.from('blob '+bytes.length+'\0')).update(bytes).digest('hex');
+  must(oid===expected.get(file),'sdk_transport_source_content');
+ }
+ return {commit,files:files.length,bytecode_cache_allowed:false};
 }
 export function buildSdkRequest(context,{mode,source},clock=Date.now){
  const c=context?.capability;validateCapability(c);
@@ -47,10 +66,7 @@ export class SdkTransport {
   let lock=null,root=null;
   if(this.mode==='pinned_sdk_scripted'){
    must(this.sdkRoot&&this.requirementsLock,'sdk_transport_sdk_source_unavailable');try{root=await realpath(this.sdkRoot);}catch{must(false,'sdk_transport_sdk_source_unavailable');}lock=sha(await readFile(this.requirementsLock));must(lock===LOCK_SHA&&lock===this.requirementsSha256,'sdk_transport_lock_pin');
-   const head=await run(this.git,['-c','core.fsmonitor=false','-c','core.hooksPath=/dev/null','-C',root,'rev-parse','HEAD'],env);must(head===ENGINE.sdk_commit,'sdk_transport_sdk_commit');
-   const dirty=await run(this.git,['-c','core.fsmonitor=false','-c','core.hooksPath=/dev/null','-C',root,'status','--porcelain','--untracked-files=all'],env);must(!dirty,'sdk_transport_sdk_dirty');
-   const tracked=(await run(this.git,['-c','core.fsmonitor=false','-C',root,'ls-files','-z','src'],env)).split('\0').filter(Boolean).sort();
-   must(canonical((await sourceFiles(root)).sort())===canonical(tracked),'sdk_transport_untracked_import_source');
+   await verifySdkSourceTree(root,{git:this.git,env,commit:ENGINE.sdk_commit});
    const versionSource=await readFile(join(root,'src/agents/version.py'),'utf8');must(/__version__\s*=\s*["']0\.24\.0["']/.test(versionSource),'sdk_transport_sdk_version');
   }
   return {python,runner,root,env,source:{runner_sha256:this.runnerSha256,python_sha256:this.pythonSha256,requirements_sha256:lock,sdk_commit:this.mode==='pinned_sdk_scripted'?ENGINE.sdk_commit:null},status:this.mode==='contract_fixture'?'READY_CONTRACT_FIXTURE_NOT_SDK':'READY_CHECKED_SOURCE_DEPENDENCIES_NOT_EXECUTED'};
@@ -66,7 +82,7 @@ export class SdkTransport {
  }
  child(packet,p,cwd,signal){return new Promise((ok,no)=>{
   let stdout='',stderrBytes=0,done=false,failed=null,hardKill;
-  const child=spawn(p.python,['-I','-B',p.runner,...(p.root?['--sdk-root',p.root]:[])],{env:p.env,cwd,stdio:['pipe','pipe','pipe'],detached:process.platform!=='win32',shell:false});this.spawned++;
+  const child=spawn(p.python,['-I','-B','-X','pycache_prefix='+join(cwd,'bytecode'),p.runner,...(p.root?['--sdk-root',p.root]:[])],{env:p.env,cwd,stdio:['pipe','pipe','pipe'],detached:process.platform!=='win32',shell:false});this.spawned++;
   const kill=()=>{try{if(process.platform==='win32')child.kill('SIGTERM');else process.kill(-child.pid,'SIGTERM');}catch{}hardKill=setTimeout(()=>{try{if(process.platform==='win32')child.kill('SIGKILL');else process.kill(-child.pid,'SIGKILL');}catch{}},100);};
   const fail=code=>{if(!failed){failed=code;kill();}};
   const abort=()=>fail('sdk_transport_cancelled');signal?.addEventListener('abort',abort,{once:true});

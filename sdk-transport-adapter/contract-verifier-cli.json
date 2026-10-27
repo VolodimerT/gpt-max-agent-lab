@@ -1,8 +1,8 @@
 {
   "status": "PASS_TRANSPORT_FORMAT_AND_BINDINGS",
   "mode": "contract_fixture",
-  "request_sha256": "4837db33c0bcc2833c30713cdcf0c612dc5bd4bf978fd2967b6099b95e48ecfc",
-  "response_sha256": "6e28e32c05f580f9e9a642d56e4a007a4aebde5928647615a85a894b33a4e48e",
+  "request_sha256": "2917ed1d67bc0dcd393b2b1c501c160ca08f1b265eba98640dd10bb7a69833e3",
+  "response_sha256": "1c9602bdc188486755e4b1d43411ae067a10d105e5a254ed3c932221e55daa63",
   "SDK_execution_reported": false,
   "SDK_execution_attested": false,
   "execution_authorized": false,
