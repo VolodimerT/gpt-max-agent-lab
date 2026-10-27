@@ -1,3 +1,11 @@
+# CURRENT BRANCH — synthetic SDK bridge prepared, not executed
+
+Real lifecycle PASS: run40457743047/job122034918027 at Lab main b6321b281a602ec8eac881dce4dca2580ee55ae9. The six SDK cases and one contract case passed, provider calls zero. This branch adds a synthetic grant-bound bridge candidate only; third job authorization is not granted. See [BRIDGE-CANDIDATE.md](BRIDGE-CANDIDATE.md). No production GPT MAX files or memory are changed. The old sdk-offline workflow stays run2-only; the new bridge workflow is main/exact commit/default-false/manual-only and must not run before separate owner permission.
+
+---
+
+Historical preparation notes below:
+
 # GPT MAX SDK lifecycle candidate — NOT EXECUTED
 
 This branch prepares stage2 after the actual SDK smoke passed. Read [LIFECYCLE-CANDIDATE.md](LIFECYCLE-CANDIDATE.md) for exact scope and activation conditions.
