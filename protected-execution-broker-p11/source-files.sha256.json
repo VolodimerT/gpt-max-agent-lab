@@ -1,20 +1,21 @@
 {
-  "candidate_commit": "4074281e58de9904798f983f335c3978f1cb7e28",
+  "candidate_commit": "5b3d182d41a46396d7c75ddfa966a2884a6769ef",
   "base_commit": "fa66fa47b0fb01d7266e371d9425e92e39c0e9ae",
   "files": {
-    "docs/PROTECTED-EXECUTION-BROKER-P1.1.md": "9633a6af2364e877eba168f29e21ca57dce32212d7e0555478086b2bc3b760e0",
+    "docs/PROTECTED-EXECUTION-BROKER-P1.1.md": "c9bd0d33868b431c01eef335d7645d185ffaee8b2cb37504d5328ca2633d3bac",
+    "experimental/protected-execution/authority-fence.mjs": "168c656c67e98a68f3b26f5df8cea2a0fa5ec6334a96a970b350329b1bef11b6",
     "experimental/protected-execution/broker.mjs": "27d57087919d2bed4e1291a3381108fa0d3bd06817d4b40d49eb94056ccbee95",
     "experimental/protected-execution/contract.mjs": "d97d8c9f9714b3f8bf4efba46faf76e0c8c744414fd79d527f527b51af62a553",
-    "experimental/protected-execution/core-policy.mjs": "6f4ba96d54b59e440b3ed0c72e8aff2c123478dab669eef507077bacab96355c",
-    "experimental/protected-execution/core.mjs": "a3e3796bcf61b7edf71537da8d044d4d8891669baee208e601333eb017eca047",
+    "experimental/protected-execution/core-policy.mjs": "8c6bd6509c0719e0d4271bd189630fd0f46eb5bd5ef664033cf85053f2329565",
+    "experimental/protected-execution/core.mjs": "03d26dd20baa5e41d709021c321f063ec103cb952a1b8d0f22ce4e1b61b14cb3",
     "experimental/protected-execution/fixed-tool.mjs": "23bc9f3534fe99553ed897926761bafb99198eda1b780c7ee437758da44011c4",
     "experimental/protected-execution/routes.mjs": "3e009c09c85bc2f10f8660d2e6b006459506b2460b4627ff4a7906c4ecf54e37",
     "experimental/protected-execution/store.mjs": "4eceb8bafd4d299e09355077052a10aee417a99853054ebcec5fe125eeb4d388",
     "experimental/protected-execution/transport.mjs": "080eeb65359b1b532cdffe904a8632ca4b293246f41da18652214beba6d15364",
     "experimental/protected-execution/verify.mjs": "00d5d1617abaaeb68bcb82017f1f652c3b9b91abbd6474e98b303aff30a2d1a7",
-    "test/protected-broker.test.mjs": "225b4d622ee5fd8ffbef70271b97a784c3b3336c8e13ad48e11dd6b06f69b56a",
+    "test/protected-broker.test.mjs": "85aa46aa7b52e9d5cb47c84a7540f92f21a4228cdfc707d92d6810224555dfd9",
     "test/protected-broker/contender.mjs": "54a2dde851c23c1ab9c99373ef8c845898bebc2278d16a99542b5cc5cfd9fb04",
     "test/protected-broker/crash-child.mjs": "4dacd72089d496c924122fac53ce69936af2eb82b34e2783ec5bc60874c01a30",
-    "test/protected-broker/fixture.mjs": "07e0f15138a86023058999e6640d0a676901a80fdda5090289f7b0c472d48de5"
+    "test/protected-broker/fixture.mjs": "f07b213119b1d1df8694170c02f5b36e0b25ad6168e019e0300f0bb2a6616a4d"
   }
 }

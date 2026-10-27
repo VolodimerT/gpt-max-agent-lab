@@ -1,6 +1,6 @@
 diff --git a/docs/PROTECTED-EXECUTION-BROKER-P1.1.md b/docs/PROTECTED-EXECUTION-BROKER-P1.1.md
 new file mode 100644
-index 0000000..caee59f
+index 0000000..d75d6ed
 --- /dev/null
 +++ b/docs/PROTECTED-EXECUTION-BROKER-P1.1.md
 @@ -0,0 +1,49 @@
@@ -10,7 +10,7 @@ index 0000000..caee59f
 +
 +## Authority and contract
 +
-+The existing PR4 policy is NOT a token. `core-policy.mjs` reads PR4's real policy/receipt validator and current epoch/revision/task pins, then returns an internal authority snapshot. It never writes D1. Tests use synthetic local SQL/UI/identity fixtures; no actual owner approval, production memory or real Agent task is involved. Unit-only authority snapshots are explicitly synthetic fixtures, not receipts from the owner.
++The existing PR4 policy is NOT a token. `core-policy.mjs` reads PR4's real policy/receipt validator and current epoch/revision/task pins, then returns an internal authority snapshot. Its read path never changes memory, sources or tasks. The separately installed synthetic authority fence writes only its local operational tables. Tests use synthetic local SQL/UI/identity fixtures; no actual owner approval, production memory or real Agent task is involved. Unit-only authority snapshots are explicitly synthetic fixtures, not receipts from the owner.
 +
 +Core and Broker have separate ephemeral test certificates and distinct signing keys. Loopback HTTPS requires TLS1.3, trusted test CA, certificate hostname verification and exact SHA256 peer-certificate pins on BOTH endpoints. An authenticated same-CA stranger is rejected. Peer certificate pins and signing public keys are preconfigured trust anchors, not taken from requests. No TLS verification bypass is available. Credential objects cannot override host or TLS settings. There is no remote deployment or production PKI.
 +
@@ -22,7 +22,7 @@ index 0000000..caee59f
 +
 +Core SQLite uses WAL/FULL durability, `BEGIN IMMEDIATE`, unique epoch/execution identity and idempotency request key. Capability issuance, CAS transitions and hash-linked events commit together. States: ISSUED→CLAIMED→RUNNING→FINISHED; cancellation, timeout or policy denial are terminal. Claim retry for the same run is idempotent; a foreign run cannot consume it. Every `start` after the first returns execute=false. Lease IDs are random, run-bound and short-lived; heartbeat revalidates authority before renewing, never past capability expiry/30s runtime.
 +
-+Core checks policy immediately before start and again before accepting a result. Broker checks returned lease before invoking a tool and runs a local lease-expiry timer as well as authenticated heartbeats. Cancellation/revocation during work aborts the cooperative tool and rejects a late result. Timeout/outage never automatically requeues the task. Results remain candidates; there is no Agent task complete/verify operation.
++Core checks policy immediately before start and again before accepting a result. The follow-up authority fence consumes the execution identity inside the SAME synthetic D1 authority as policy/task heads: one INSERT SELECT atomically checks revision/epoch/policy+task hashes and creates an immutable unique start record. This happens BEFORE host SQLite start CAS; a lost authority response or failed host CAS spends the right without enabling a replay. Result acceptance has a separate immutable D1 fence under the same current-head predicates. Missing/denied fence fails closed. Unit tests use explicit trusted fixture callbacks; compatibility tests use the real D1 implementation. The installer requires an explicit syntheticFixture flag and fixed synthetic project/actor; no production schema migration exists. Broker checks returned lease before invoking a tool and runs a local lease-expiry timer as well as authenticated heartbeats. Cancellation/revocation during work aborts the cooperative tool and rejects a late result. Timeout/outage never automatically requeues the task. Results remain candidates; there is no Agent task complete/verify operation.
 +
 +Broker has its own SQLite durable queue, exact-request idempotency and CAS execution fence. `/submit` acknowledges the durable queue and starts processing; `/status` returns state/receipt. Losing the HTTP response does not resubmit a new run. QUEUED checkpoints can resume after reopen. A broker process that dies after Core start is **INDETERMINATE**, never re-executed. A persisted candidate after a lost complete response can recover the existing signed Core receipt without another tool call. Operator recovery requires fencing the old host; a client cannot manufacture a new attempt or reset state.
 +
@@ -41,18 +41,71 @@ index 0000000..caee59f
 +
 +Set `PROTECTED_BROKER_EVIDENCE_DIR` to a temporary output directory to retain the synthetic happy-path envelopes, public signing keys and separate offline verifier output. Ephemeral CA/client/server private keys stay only in a private temporary fixture directory and are removed at teardown. Never commit them. `verify.mjs` independently checks signatures, scope, recomputed SHA, pins, result/receipt links and both journal chains without invoking Core/Broker transition validators. It is a separate machine verifier, not an independent human/model audit.
 +
-+Tests cover real local mTLS, missing/wrong cert/CA/hostname/pins, actual socket timeout, strict transport schemas/bounds, default-off, capability tampering, signed scope escalation, issuer idempotency, twelve independent SQLite worker connections racing a claim, one-shot start, stale/revoked/missing policy, flag-off, task/epoch/revision/handoff/engine/scope changes, expiry/lease, cancellation/revocation while running, wrong results, queue resume, lost start/complete responses, and an actual abrupt BROKER child-process exit after durable start with WAL reopen.
++Tests cover real local mTLS, missing/wrong cert/CA/hostname/pins, actual socket timeout, strict transport schemas/bounds, default-off, capability tampering, signed scope escalation, issuer idempotency, twelve independent SQLite worker connections racing a claim, one-shot start, stale/revoked/missing policy, flag-off, task/epoch/revision/handoff/engine/scope changes, expiry/lease, cancellation/revocation while running, wrong results, queue resume, lost start/complete responses, and an actual abrupt BROKER child-process exit after durable start with WAL reopen, eight concurrent authority-D1 consumers, revision/task-head change at the authority SQL linearization point, lost consume response, missing/denied fence and result-without-start denial.
 +
 +## Explicit limits / deployment gates
 +
 +- **NOT_VERIFIED on external hosts:** mTLS provisioning/rotation/revocation, secure signing-key storage, certificate pin distribution, DNS/TLS/network policy and operational monitoring. Test PKI/signing keys are synthetic, not production secrets.
-+- Core policy is D1; candidate capability ledger is host SQLite. The adapter brackets reads with current revision/epoch checks, but this is NOT a transaction spanning both databases. A change between the final authority read and SQLite CAS is a residual distributed race. Production activation needs an authority-side atomic epoch/revision fence, or the capability ledger colocated with policy and revocation in one transactional authority. No stronger cross-host revocation guarantee is claimed.
++- The local authority-side D1 start/result fences close the observed revision/pin read-to-consume gap. Eight concurrent D1 consumers yield one winner; an actual revision change injected AFTER the final policy read denies start. D1 and host SQLite are still NOT a distributed transaction: authority is spent first, and partial failure burns permission. Revocation after the D1 authorization point is cancellation of already authorized work, not retroactive withdrawal. External-host implementation, flag/config epoch propagation and cross-host guarantees remain NOT_VERIFIED.
 +- Distributed cancellation cannot undo an already authorized side effect. This prototype has only an inert hash, refuses late results and never retries after ambiguous start. Future effects require a fenced/idempotent destination; exactly-once external effects are NOT established.
 +- WAL crash durability is tested. Rolling BOTH ledgers back to old backups with unchanged keys/authority epoch can resurrect authority; anti-rollback storage/key/epoch rotation and cross-host disaster recovery are NOT_VERIFIED. Missing ledger entries deny consumption. Do not restore an old authority ledger under unchanged trust keys.
 +- Worker threads and Python audit hooks are NOT an OS sandbox. The fixed tool accepts no user code. No arbitrary SDK/tools/process/network isolation is proved, and no actual SDK/LLM is run here.
 +- This Node24 server prototype cannot be placed directly in the current Site/Worker runtime. Production transport endpoints, secrets, durable broker host, SDK adapter wiring and owner control UI remain absent. Android remains the control point, not execution host.
 +
-+Next isolated work: authority-side transactional fence and restore-generation handling, then review the SDK transport adapter without launching a fourth job. A real host/PKI, production flag/deploy/grants/material export, merge, another Actions run or model/provider call each needs the owner's separate specific authorization. Rollback for this experiment is simply leaving the draft branch unmerged; production is unchanged. No stable release version increment is needed.
++Next isolated work: restore-generation/authority-ledger backup compatibility and SDK transport adapter review without launching a fourth job. The local D1 authority-fence implementation is completed; do not redo it. A real host/PKI, production flag/deploy/grants/material export, merge, another Actions run or model/provider call each needs the owner's separate specific authorization. Rollback for this experiment is simply leaving the draft branch unmerged; production is unchanged. No stable release version increment is needed.
+diff --git a/experimental/protected-execution/authority-fence.mjs b/experimental/protected-execution/authority-fence.mjs
+new file mode 100644
+index 0000000..d5e8c02
+--- /dev/null
++++ b/experimental/protected-execution/authority-fence.mjs
+@@ -0,0 +1,47 @@
++// Local SYNTHETIC authority-side ledger. Never installed by a Worker route or in production.
++import {sha,canonical,must,validateCapability} from './contract.mjs';
++export async function installSyntheticAuthorityFence(db,actor,project,{syntheticFixture=false}={}){
++ must(syntheticFixture===true&&project==='1'.repeat(32)&&actor==='synthetic-grant-owner','synthetic_fence_only');
++ await db.batch([
++  db.prepare(`CREATE TABLE IF NOT EXISTS gpt_synthetic_execution_fences (
++   capability_id TEXT PRIMARY KEY, execution_key TEXT UNIQUE NOT NULL, project_id TEXT NOT NULL, actor_id TEXT NOT NULL,
++   run_id TEXT NOT NULL, lease_id TEXT NOT NULL, capability_hash TEXT NOT NULL, policy_hash TEXT NOT NULL,
++   authority_revision INTEGER NOT NULL, epoch TEXT NOT NULL, started_at INTEGER NOT NULL)`),
++  db.prepare(`CREATE TABLE IF NOT EXISTS gpt_synthetic_execution_results (
++   capability_id TEXT PRIMARY KEY, run_id TEXT NOT NULL, lease_id TEXT NOT NULL, result_hash TEXT NOT NULL,
++   authority_revision INTEGER NOT NULL, received_at INTEGER NOT NULL)`),
++  ...['gpt_synthetic_execution_fences','gpt_synthetic_execution_results'].flatMap(table=>['UPDATE','DELETE'].map(op=>db.prepare(`CREATE TRIGGER IF NOT EXISTS ${table}_${op.toLowerCase()} BEFORE ${op} ON ${table} BEGIN SELECT RAISE(ABORT,'immutable_authority_fence'); END;`)))
++ ]);
++}
++// The INSERT SELECT has one authority-DB linearization point: policy/task heads, epoch/revision AND one-use.
++const predicates=`FROM gpt_p31_state s
++ JOIN gpt_p31_epochs e ON e.project_id=s.project_id
++ JOIN gpt_p31_memory_heads ph ON ph.project_id=s.project_id AND ph.memory_id=? AND ph.revision=?
++ JOIN gpt_p31_memory_revisions pr ON pr.project_id=ph.project_id AND pr.memory_id=ph.memory_id AND pr.revision=ph.revision AND pr.content_hash=?
++ JOIN gpt_p31_memory_heads th ON th.project_id=s.project_id AND th.memory_id=? AND th.revision=?
++ JOIN gpt_p31_memory_revisions tr ON tr.project_id=th.project_id AND tr.memory_id=th.memory_id AND tr.revision=th.revision AND tr.content_hash=?
++ WHERE s.project_id=? AND s.owner_id=? AND s.revision=? AND e.epoch=?`;
++function args(c){return [c.policy_pin.memory_id,c.policy_pin.memory_revision,c.policy_pin.content_hash,c.task_pin.memory_id,c.task_pin.memory_revision,c.task_pin.content_hash,c.project_id,c.actor_id,c.core_revision,c.core_epoch];}
++function valid(c,actor,project){validateCapability(c);must(c.project_id===project&&c.actor_id===actor&&Date.now()>=c.issued_at&&Date.now()<c.expires_at,'authority_scope_or_expiry');}
++export function authorityFence(db,actor,project){
++ return {
++  async start(c,run,lease){
++   valid(c,actor,project);const capability_hash=sha(c),execution_key=sha([project,c.core_epoch,c.handoff.execution_identity]);
++   try{
++    const r=await db.prepare(`INSERT INTO gpt_synthetic_execution_fences SELECT ?,?,?,?,?,?,?,?,?,?,? ${predicates}`)
++     .bind(c.capability_id,execution_key,project,actor,run,lease,capability_hash,c.policy_pin.content_hash,c.core_revision,c.core_epoch,Date.now(),...args(c)).run();
++    must(r.meta.changes===1,'authority_fence_stale');return {accepted:true,receipt_hash:sha([c.capability_id,run,lease,capability_hash,c.core_revision,c.core_epoch])};
++   }catch(e){if(String(e.message).includes('UNIQUE'))must(false,'authority_fence_consumed');throw e;}
++  },
++  async result(c,run,lease,result){
++   valid(c,actor,project);const result_hash=sha(result);
++   // An existing exact receipt is a recovery result, not a second acceptance. Revalidation is still performed by Core.
++   const prior=await db.prepare('SELECT * FROM gpt_synthetic_execution_results WHERE capability_id=?').bind(c.capability_id).first();
++   if(prior){must(prior.run_id===run&&prior.lease_id===lease&&prior.result_hash===result_hash,'authority_result_conflict');return {accepted:true,result_hash,recovered:true};}
++   const r=await db.prepare(`INSERT INTO gpt_synthetic_execution_results SELECT ?,?,?,?,?,? ${predicates}
++    AND EXISTS(SELECT 1 FROM gpt_synthetic_execution_fences f WHERE f.capability_id=? AND f.run_id=? AND f.lease_id=? AND f.capability_hash=?)`)
++    .bind(c.capability_id,run,lease,result_hash,c.core_revision,Date.now(),...args(c),c.capability_id,run,lease,sha(c)).run();
++   must(r.meta.changes===1,'authority_result_stale');return {accepted:true,result_hash,recovered:false};
++  }
++ };
++}
 diff --git a/experimental/protected-execution/broker.mjs b/experimental/protected-execution/broker.mjs
 new file mode 100644
 index 0000000..71b6b38
@@ -193,17 +246,18 @@ index 0000000..4f9b1b5
 +}
 diff --git a/experimental/protected-execution/core-policy.mjs b/experimental/protected-execution/core-policy.mjs
 new file mode 100644
-index 0000000..cc38eb4
+index 0000000..c0bab70
 --- /dev/null
 +++ b/experimental/protected-execution/core-policy.mjs
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,22 @@
 +// Read-only compatibility bridge to PR4. No production route/config/schema change.
 +import {executionGrantPolicies} from '../../worker/execution-grants.mjs';
 +import {frozen} from '../../worker/p31.mjs';
 +import {GRANT_PREFIX} from '../../worker/execution-grant-guard.mjs';
 +import {canonical,sha,must,scope,ENGINE} from './contract.mjs';
++import {authorityFence} from './authority-fence.mjs';
 +export function policyAuthority(db,actor,project,environment){
-+ return async policyId=>{
++ const read=async policyId=>{
 +  const env=typeof environment==='function'?environment():environment;
 +  must(env.GPT_MAX_EXTERNAL_EXECUTOR_ENABLED==='true','execution_disabled');
 +  const report=await executionGrantPolicies(db,actor,project,env),g=report.grants.find(g=>g.grant_id===policyId);
@@ -216,13 +270,14 @@ index 0000000..cc38eb4
 +  must(live?.revision===report.revision&&live.epoch===d.epoch,'policy_changed_during_read');
 +  return {actor_id:actor,project_id:project,revision:report.revision,policy:d,policy_pin:{memory_id:m.id,memory_revision:m.revision,content_hash:m.content_hash},receipt:g.receipt,snapshot_hash:sha({revision:report.revision,policy:d,receipt:g.receipt})};
 + };
++ const fence=authorityFence(db,actor,project);read.startFence=fence.start;read.resultFence=fence.result;return read;
 +}
 diff --git a/experimental/protected-execution/core.mjs b/experimental/protected-execution/core.mjs
 new file mode 100644
-index 0000000..8bef299
+index 0000000..09c5d89
 --- /dev/null
 +++ b/experimental/protected-execution/core.mjs
-@@ -0,0 +1,81 @@
+@@ -0,0 +1,93 @@
 +import {Store} from './store.mjs';
 +import {canonical,sha,uid,must,deny,signed,checked,validateCapability,validateResult,CAP_DOMAIN,RESULT_DOMAIN,RECEIPT_DOMAIN} from './contract.mjs';
 +const terminal=new Set(['FINISHED','CANCELLED','TIMED_OUT','INDETERMINATE','DENIED']);
@@ -280,6 +335,18 @@ index 0000000..8bef299
 +  try{await this.current(c);}catch(e){this.store.transaction(()=>{const x=this.read(id);if(!terminal.has(x.state)){x.state='DENIED';this.store.save(id,x);this.store.event(id,'revalidation_denied',{reason:e.code||'policy_unavailable'});}});throw e;}
 +  let result;
 +  if(kind==='complete'){result=checked(args.result,this.brokerResultKey,RESULT_DOMAIN);validateResult(result,c,args.run_id,args.lease_id);}
++  // Consume at the POLICY authority's linearization point before a host start CAS.
++  // Losing either response/CAS spends the right without reauthorizing the tool.
++  if(kind==='start'&&r.state==='CLAIMED'){
++   must(r.run_id===args.run_id&&r.lease_id===args.lease_id,'lease_binding');
++   must(typeof this.authority.startFence==='function','authority_fence_required');
++   must((await this.authority.startFence(c,args.run_id,args.lease_id))?.accepted===true,'authority_fence_denied');
++  }
++  if(kind==='complete'){
++   must(r.run_id===args.run_id&&r.lease_id===args.lease_id,'lease_binding');
++   must(typeof this.authority.resultFence==='function','authority_fence_required');
++   must((await this.authority.resultFence(c,args.run_id,args.lease_id,args.result))?.accepted===true,'authority_fence_denied');
++  }
 +  return this.store.transaction(()=>{
 +   const x=this.expire(this.read(id),id);must(!terminal.has(x.state),'execution_terminal');
 +   must(sha(x.capability)===sha(r.capability),'capability_changed');
@@ -459,10 +526,10 @@ index 0000000..e079833
 +}
 diff --git a/test/protected-broker.test.mjs b/test/protected-broker.test.mjs
 new file mode 100644
-index 0000000..3cbbdbb
+index 0000000..93be99f
 --- /dev/null
 +++ b/test/protected-broker.test.mjs
-@@ -0,0 +1,172 @@
+@@ -0,0 +1,196 @@
 +import test,{before,after} from 'node:test';
 +import assert from 'node:assert/strict';
 +import {join} from 'node:path';
@@ -475,6 +542,7 @@ index 0000000..3cbbdbb
 +import {coreHandler,evidence} from '../experimental/protected-execution/routes.mjs';
 +import {verifyEvidence} from '../experimental/protected-execution/verify.mjs';
 +import {policyAuthority} from '../experimental/protected-execution/core-policy.mjs';
++import {installSyntheticAuthorityFence,authorityFence} from '../experimental/protected-execution/authority-fence.mjs';
 +import {scope,sha,uid,signed,certPin,CAP_DOMAIN,RESULT_DOMAIN,RECEIPT_DOMAIN,checked,canonical,resultPayload} from '../experimental/protected-execution/contract.mjs';
 +import {grantFixture,pid,actor} from './fixtures/execution-grant-fixture.mjs';
 +import {unit,pki,network,PROJECT,ACTOR,PEER,cleanup} from './protected-broker/fixture.mjs';
@@ -491,6 +559,7 @@ index 0000000..3cbbdbb
 +test('real local mTLS + PR4 synthetic personal-confirmation protocol + separate offline verifier',async()=>{
 + await grantFixture(async g=>{
 +  const f=unit(),prepared=await g.prepare(g.issue()),authority=policyAuthority(g.db,actor,pid,()=>g.env);
++  await installSyntheticAuthorityFence(g.db,actor,pid,{syntheticFixture:true});
 +  await reject(authority(prepared.grant_id)); // proposal is NOT approval
 +  await g.approve(prepared);f.cfg.authority=authority;
 +  const n=await network(f,certs);
@@ -507,6 +576,28 @@ index 0000000..3cbbdbb
 +   if(process.env.PROTECTED_BROKER_EVIDENCE_DIR){const dir=process.env.PROTECTED_BROKER_EVIDENCE_DIR;mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'synthetic-cycle.json'),JSON.stringify(proof,null,2)+'\n');writeFileSync(join(dir,'offline-verifier.json'),JSON.stringify(verified,null,2)+'\n');writeFileSync(join(dir,'core-public.pem'),f.keys.publicKey.export({type:'spki',format:'pem'}));writeFileSync(join(dir,'broker-public.pem'),f.result.publicKey.export({type:'spki',format:'pem'}));}
 +  }finally{await n.close();cleanup(f.root);}
 + });
++});
++test('atomic D1 authority fence: eight concurrent consumers yield exactly one durable start',async()=>{
++ await grantFixture(async g=>{await installSyntheticAuthorityFence(g.db,actor,pid,{syntheticFixture:true});const p=await g.prepare(g.issue());await g.approve(p);const a=policyAuthority(g.db,actor,pid,g.env),f=unit({authority:a});
++  try{const c=(await f.core.issue({project_id:pid,policy_id:p.grant_id,idempotency_key:'atomic_d1_issue_fixture'})).payload;const out=await Promise.allSettled(Array.from({length:8},()=>a.startFence(c,uid(),uid())));assert.equal(out.filter(r=>r.status==='fulfilled').length,1);const count=await g.db.prepare('SELECT count(*) AS n FROM gpt_synthetic_execution_fences').first();assert.equal(count.n,1);await assert.rejects(g.db.prepare('DELETE FROM gpt_synthetic_execution_fences').run(),/immutable_authority_fence/);}finally{f.dispose();}
++ });
++});
++test('authority fence closes revision-change gap AFTER final policy read and BEFORE host CAS',async()=>{
++ await grantFixture(async g=>{await installSyntheticAuthorityFence(g.db,actor,pid,{syntheticFixture:true});const p=await g.prepare(g.issue());await g.approve(p);const authority=policyAuthority(g.db,actor,pid,g.env);authority.startFence=async(...args)=>{await g.db.prepare('UPDATE gpt_p31_state SET revision=14 WHERE project_id=?').bind(pid).run();return authorityFence(g.db,actor,pid).start(...args);};const f=unit({authority});
++  try{const c=await f.core.issue({project_id:pid,policy_id:p.grant_id,idempotency_key:'authority_gap_fixture_key'}),q=claim(c),lease=await f.core.operation('claim',q,PEER);await assert.rejects(f.core.operation('start',{capability_id:q.capability_id,run_id:q.run_id,lease_id:lease.lease_id},PEER),/authority_fence_stale/);assert.equal(f.core.status(q.capability_id).state,'CLAIMED');const n=await g.db.prepare('SELECT count(*) AS n FROM gpt_synthetic_execution_fences').first();assert.equal(n.n,0);}finally{f.dispose();}
++ });
++});
++test('authority head changes without a revision bump also deny atomic fence',async()=>{
++ await grantFixture(async g=>{await installSyntheticAuthorityFence(g.db,actor,pid,{syntheticFixture:true});const p=await g.prepare(g.issue());await g.approve(p);const a=policyAuthority(g.db,actor,pid,g.env),f=unit({authority:a});try{const c=(await f.core.issue({project_id:pid,policy_id:p.grant_id,idempotency_key:'authority_task_head_fixture'})).payload;await g.changeTask({title:'changed task'},5,13);await assert.rejects(a.startFence(c,uid(),uid()),/authority_fence_stale/);}finally{f.dispose();}});
++});
++test('lost authority consume response spends right; missing fence denies, no second start',async()=>{
++ await grantFixture(async g=>{await installSyntheticAuthorityFence(g.db,actor,pid,{syntheticFixture:true});const p=await g.prepare(g.issue());await g.approve(p);const a=policyAuthority(g.db,actor,pid,g.env),fence=a.startFence;a.startFence=async(...x)=>{await fence(...x);throw Error('lost_authority_response');};const f=unit({authority:a});
++  try{const c=await f.core.issue({project_id:pid,policy_id:p.grant_id,idempotency_key:'authority_lost_response_fixture'}),q=claim(c),l=await f.core.operation('claim',q,PEER),start={capability_id:q.capability_id,run_id:q.run_id,lease_id:l.lease_id};await assert.rejects(f.core.operation('start',start,PEER),/lost_authority_response/);a.startFence=fence;await assert.rejects(f.core.operation('start',start,PEER),/authority_fence_consumed/);assert.equal(f.core.status(q.capability_id).state,'CLAIMED');}finally{f.dispose();}
++ });
++ const f=unit();try{const c=await f.issue(),q=claim(c),l=await f.core.operation('claim',q,PEER),start={capability_id:q.capability_id,run_id:q.run_id,lease_id:l.lease_id};delete f.cfg.authority.startFence;await assert.rejects(f.core.operation('start',start,PEER),/authority_fence_required/);f.cfg.authority.startFence=async()=>({accepted:false});await assert.rejects(f.core.operation('start',start,PEER),/authority_fence_denied/);}finally{f.dispose();}
++});
++test('synthetic authority schema installation denies real project/actor and result without a start',async()=>{
++ await grantFixture(async g=>{await reject(installSyntheticAuthorityFence(g.db,actor,'f'.repeat(32),{syntheticFixture:true}));await reject(installSyntheticAuthorityFence(g.db,actor,pid,{}));await installSyntheticAuthorityFence(g.db,actor,pid,{syntheticFixture:true});const p=await g.prepare(g.issue());await g.approve(p);const a=policyAuthority(g.db,actor,pid,g.env),f=unit({authority:a});try{const c=(await f.core.issue({project_id:pid,policy_id:p.grant_id,idempotency_key:'authority_result_fixture_key'})).payload;await assert.rejects(a.resultFence(c,uid(),uid(),{fake:true}),/authority_result_stale/);}finally{f.dispose();}});
 +});
 +test('mTLS rejects missing cert, wrong CA, same-CA foreign peer, wrong server identity/pin; HTTP shape is strict',async()=>{
 + const f=unit(),n=await network(f,certs);
@@ -660,10 +751,10 @@ index 0000000..d644ef7
 +await b.submit(x.args);process.exit(99);
 diff --git a/test/protected-broker/fixture.mjs b/test/protected-broker/fixture.mjs
 new file mode 100644
-index 0000000..48c862c
+index 0000000..9b7d2bb
 --- /dev/null
 +++ b/test/protected-broker/fixture.mjs
-@@ -0,0 +1,46 @@
+@@ -0,0 +1,48 @@
 +import {mkdtempSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 +import {tmpdir} from 'node:os';
 +import {join} from 'node:path';
@@ -683,6 +774,8 @@ index 0000000..48c862c
 +export function unit(options={}){
 + const root=temp(),keys=generateKeyPairSync('ed25519'),result=generateKeyPairSync('ed25519');let current=snapshot();
 + const cfg={path:join(root,'core.sqlite'),authority:async()=>structuredClone(current),actor:ACTOR,project:PROJECT,enabled:true,capabilityKey:keys.privateKey,brokerResultKey:result.publicKey,brokerPeer:PEER,...options};const core=new Core(cfg);
++ // Unit-only trusted callbacks. Integration tests use the real atomic D1 implementation.
++ cfg.authority.startFence??=async()=>({accepted:true,unit_fixture_only:true});cfg.authority.resultFence??=async()=>({accepted:true,unit_fixture_only:true});
 + return {root,core,keys,result,cfg,get current(){return current;},set current(s){current=s;},issue:(args={})=>core.issue({project_id:PROJECT,policy_id:current.policy.grant_id,idempotency_key:'synthetic_issue_key_001',...args}),dispose:()=>{core.close();cleanup(root);}};
 +}
 +export function pki(){

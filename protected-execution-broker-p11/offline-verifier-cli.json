@@ -1,9 +1,9 @@
 {
   "status": "PASS_SYNTHETIC_MTLS_CAPABILITY_CYCLE",
-  "capability_id": "b9673bef0c9b4466aabf718f8afd31cb",
-  "run_id": "890030fd84f44d00b1a1a500525309f9",
-  "result_sha256": "5be0fa2d585854a4190ee6232eefcf4d10a4ceb42d0331017d323cca4c84a1fa",
-  "receipt_sha256": "e3d7ceb356a351a7c52152ad0b3f12d8c88093d62f86f8045187e48b37dd8cc3",
+  "capability_id": "ac27fae66dfe42dfb071612d05693e59",
+  "run_id": "9bb945aef44a42d4824202b644123424",
+  "result_sha256": "57b6d1899604bedeedf606d79bae873120a709690dad826705af76862bde16d5",
+  "receipt_sha256": "f67df68aecf21487ed206200df7ca507d35ef33c0709aea1f3b35ff0d8711e4c",
   "task_transition": false,
   "SDK_executed": false,
   "LLM_executed": false,
