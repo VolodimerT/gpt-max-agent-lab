@@ -1,0 +1,12 @@
+{
+  "base_commit": "5b3d182d41a46396d7c75ddfa966a2884a6769ef",
+  "candidate_commit": "805725b89e2ccee7a3553210f86776cfa1b93412",
+  "files": {
+    "docs/PROTECTED-RECOVERY-GENERATION.md": "4b618876d230c4a63f040c9e57b360c72818a62badd5ec196fb3d2b137dc02ab",
+    "experimental/protected-execution/authority-fence.mjs": "79aa7ceee4aebaa2a4346440dfd4dd5cd52adb787a2c8afa75c37ae219784bd1",
+    "experimental/protected-execution/recovery.mjs": "6b2a998592e032f5dbd3ae9cced0a1f4f0bd989bc5697ae654860b3cf68a9651",
+    "experimental/protected-execution/verify-recovery.mjs": "f4a2f6ca2a6e16914f1383ad43dc583a0df1e28e9f69830ac38aaee6c199ae46",
+    "test/protected-broker/recovery-fixture.mjs": "88562674f79ef3c9b248b496093bf0dab5346085c0064c6a7bc0df625ba5d814",
+    "test/protected-recovery.test.mjs": "c3b282ac4f24af2f605f28f290a838fdaa04d04f43de1648d7d74b8f5d5df044"
+  }
+}

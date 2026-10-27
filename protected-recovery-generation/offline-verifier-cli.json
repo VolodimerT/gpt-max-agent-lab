@@ -1,0 +1,15 @@
+{
+  "status": "PASS_SYNTHETIC_RECOVERY_HISTORICAL_INTEGRITY",
+  "backup_sha256": "59b6e9f7c4098f157f1ae03526efa1b541cbf81a5590a2304fae2671b54b89d0",
+  "source_generation": 1,
+  "host_entries": 2,
+  "host_events": 10,
+  "host_receipts": 2,
+  "authority_starts": 1,
+  "authority_results": 1,
+  "execution_authorized": false,
+  "anchor_validated_as_current": false,
+  "production": false,
+  "SDK_executed": false,
+  "LLM_executed": false
+}

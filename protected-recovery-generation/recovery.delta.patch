@@ -1,0 +1,396 @@
+diff --git a/docs/PROTECTED-RECOVERY-GENERATION.md b/docs/PROTECTED-RECOVERY-GENERATION.md
+new file mode 100644
+index 0000000..af53d7a
+--- /dev/null
++++ b/docs/PROTECTED-RECOVERY-GENERATION.md
+@@ -0,0 +1,49 @@
++# Protected recovery generation — synthetic host profile
++
++Base: core `5b3d182d41a46396d7c75ddfa966a2884a6769ef` / draft PR5. This stage adds a recovery profile to the local host prototype, not a Site release. No production code/config/schema/data/access, real approval/grant, SDK/provider call, Actions job, key provisioning, paid resource or schedule is changed. Existing locked dependencies and Node24 built-ins only.
++
++## Retained authority, not restored authority
++
++`RecoveryAnchor` is a separate SQLite WAL/FULL file deliberately excluded from every backup. It owns the active store ID, monotonic generation, epoch, pending restore request, immutable execution-identity tombstones and a hash-linked event journal. A tombstone is keyed by project + ORIGINAL execution identity across generations: restoring an old ledger or issuing a new capability cannot erase a spent attempt. The caller must keep this anchor outside the set of files being restored. The synthetic constructor/installer accepts only explicit `syntheticFixture=true` and the fixed synthetic project/actor. There is no production migration or endpoint.
++
++Use **`recoveryPolicyAuthority(...)`**, not the legacy bare PR5 reader, when constructing a recovery-protected Core. The wrapper checks D1 recovery metadata against the retained anchor before/after reading a policy, and around start/result acceptance. It reserves the one-use tombstone in the anchor before the D1 fence. The D1 `INSERT SELECT` additionally checks store ID/generation/epoch in the same statement as task/policy heads. A concurrent restore or partial failure spends permission without authorizing a tool. The existing signed capability's `core_epoch` binds the generation epoch; historical v1 capabilities and receipts are not rewritten or silently upgraded.
++
++The legacy PR5 profile remains available for historical fixtures. It does not acquire recovery protection merely by importing this module. A future deployment must explicitly select this profile and provision its retained trust anchor; current production remains default-off and unchanged.
++
++## Backup contract and validation
++
++`createRecoveryBackup` requires caller-stopped hosts (`quiesced=true`), rejects observed in-flight host states and changes to the anchor while capturing. This is a declared local quiescence requirement, **not a remote quiescence attestation or a cross-database snapshot transaction**. Stop/fence both hosts before invoking it. It includes the existing controlled-memory history, owner-scoped D1 start/result fences, Core/Broker entry+event history and public signing-key pins. It excludes the anchor, its tombstones, CSRF sessions and ALL private signing/TLS keys. Maximum canonical payload4MiB,1000host entries/authority starts,20000events per host.
++
++The envelope is Ed25519 signed under a separate backup domain/key. Validation requires caller-pinned Core and Broker public keys, never keys supplied by the backup. It verifies the backup signature, key pins, inner capability/result/receipt signatures, material/scope/result bindings, project/actor, controlled-history hashes/counts and both host hash chains. A correctly signed backup cannot bless a forged inner capability. Public historical keys may verify old evidence; this stage does not implement production key rotation.
++
++`verify-recovery.mjs` is a separate offline, read-only implementation using Node crypto. It checks historical envelope/inner signatures, project bindings, hashes, journal chains and receipt/result links without importing recovery/restore validators. Its PASS explicitly does **not** authorize execution or attest that an anchor is current. It is a machine verifier, not an independent human/model security review.
++
++## Restore state machine
++
++1. Verify complete signed bundle and caller-pinned keys before rotating authority. Reject foreign store IDs, future generations, wrong scope, corruption and nonempty live targets.
++2. Reserve a unique restore request in the retained anchor: increment generation, create a new epoch and enter RESTORING. Old hosts now fail closed. Exact request+backup retry returns the same pending generation; conflicting reuse fails.
++3. Import the original controlled history into an EMPTY isolated schema using the existing restore validator. Preserve immutable approvals, receipts, memory/source versions and historical fence bytes. Import synthetic operational fences and bind D1 recovery metadata/current epoch to the reserved generation.
++4. Re-export and compare the full controlled history and authority rows against the bundle before activation. Then set the anchor ACTIVE. Old policies still carry their historical epoch and require fresh owner approval; old capabilities cannot run. No task is resumed or completed automatically.
++5. Host histories may be restored only into empty Store instances for historical inspection. This does not restore execution authority. Every later executable Core must use the recovery wrapper and current retained anchor.
++
++Fault injection before import leaves RESTORING and blocks old authority; retry imports into the empty target. Fault injection after complete import verifies and activates on retry, without another generation or duplicated rows. A failure halfway through an import that leaves state but no final recovery marker is deliberately NOT overwritten: use another empty isolated target with the same pending intent. Physical multi-host crash orchestration and automatic repair are not implemented.
++
++## Proven and unproven boundaries
++
++Tests use genuine local D1 SQL, synthetic owner UI/identity fixtures, SQLite connections and actual signed host receipts from the fixed SHA tool. They cover old-backup restore after spending a right, D1 plus both host-history rollback, new epoch/generation, retained tombstones, pending/retry stages, exact history equality, wrong keys/forged inner signatures, cross-project/store substitution, missing anchor, nonempty target refusal and a recovery generation change at the SQL fence. Earlier PR5 actual broker-process crash/mTLS tests remain part of regression.
++
++**NOT_VERIFIED:** protection if the anchor AND all other stores are rolled back together; malicious privileged host; hardware/remote monotonic storage; production PKI/key protection/rotation; remote stopped-host attestation; multi-host recovery orchestration; OS sandbox; actual SDK transport or LLM execution. The test anchor is a local file, not a new external trusted service. A real deployment needs separately authorized durable non-rollback storage or equivalent trusted key/epoch rotation. Python audit hooks and worker threads are not OS isolation. Distributed cancellation cannot undo external side effects.
++
++## Reproduction
++
++From an isolated exact core base5b3d182, apply only this stage's matching delta after hash/apply-check. Do not reapply the PR4/PR5 alternatives or merge to production.
++
++```sh
++node --test test/protected-recovery.test.mjs
++npm run build
++node --test test/*.test.mjs
++npm run build
++node experimental/protected-execution/verify-recovery.mjs BACKUP_JSON BACKUP_PUBLIC_PEM CORE_PUBLIC_PEM BROKER_PUBLIC_PEM
++```
++
++Set `RECOVERY_EVIDENCE_DIR` to retain synthetic backup, PUBLIC keys and proof only. Never archive the anchor/private keys as part of the executable backup. The Worker build fingerprint excludes experimental host files: the Git commit and separate source-file hashes are mandatory source pins. Next isolated engineering: SDK transport preflight/adapter contract using the pinned existing engine. A fourth Actions job, real host/PKI/secrets, production migration/deploy/flag/grants/material export, merge, provider or payment needs separate owner authorization.
+diff --git a/experimental/protected-execution/authority-fence.mjs b/experimental/protected-execution/authority-fence.mjs
+index d5e8c02..6dbc3a7 100644
+--- a/experimental/protected-execution/authority-fence.mjs
++++ b/experimental/protected-execution/authority-fence.mjs
+@@ -23,13 +23,15 @@ const predicates=`FROM gpt_p31_state s
+  WHERE s.project_id=? AND s.owner_id=? AND s.revision=? AND e.epoch=?`;
+ function args(c){return [c.policy_pin.memory_id,c.policy_pin.memory_revision,c.policy_pin.content_hash,c.task_pin.memory_id,c.task_pin.memory_revision,c.task_pin.content_hash,c.project_id,c.actor_id,c.core_revision,c.core_epoch];}
+ function valid(c,actor,project){validateCapability(c);must(c.project_id===project&&c.actor_id===actor&&Date.now()>=c.issued_at&&Date.now()<c.expires_at,'authority_scope_or_expiry');}
+-export function authorityFence(db,actor,project){
++export function authorityFence(db,actor,project,{recoveryPin=null}={}){
++ const predicate=predicates+(recoveryPin?` AND EXISTS(SELECT 1 FROM gpt_synthetic_recovery_state rg WHERE rg.project_id=s.project_id AND rg.actor_id=s.owner_id AND rg.store_id=? AND rg.generation=? AND rg.epoch=e.epoch)`:'');
++ const pins=c=>[...args(c),...(recoveryPin?[recoveryPin.store_id,recoveryPin.generation]:[])];
+  return {
+   async start(c,run,lease){
+    valid(c,actor,project);const capability_hash=sha(c),execution_key=sha([project,c.core_epoch,c.handoff.execution_identity]);
+    try{
+-    const r=await db.prepare(`INSERT INTO gpt_synthetic_execution_fences SELECT ?,?,?,?,?,?,?,?,?,?,? ${predicates}`)
+-     .bind(c.capability_id,execution_key,project,actor,run,lease,capability_hash,c.policy_pin.content_hash,c.core_revision,c.core_epoch,Date.now(),...args(c)).run();
++    const r=await db.prepare(`INSERT INTO gpt_synthetic_execution_fences SELECT ?,?,?,?,?,?,?,?,?,?,? ${predicate}`)
++     .bind(c.capability_id,execution_key,project,actor,run,lease,capability_hash,c.policy_pin.content_hash,c.core_revision,c.core_epoch,Date.now(),...pins(c)).run();
+     must(r.meta.changes===1,'authority_fence_stale');return {accepted:true,receipt_hash:sha([c.capability_id,run,lease,capability_hash,c.core_revision,c.core_epoch])};
+    }catch(e){if(String(e.message).includes('UNIQUE'))must(false,'authority_fence_consumed');throw e;}
+   },
+@@ -38,9 +40,9 @@ export function authorityFence(db,actor,project){
+    // An existing exact receipt is a recovery result, not a second acceptance. Revalidation is still performed by Core.
+    const prior=await db.prepare('SELECT * FROM gpt_synthetic_execution_results WHERE capability_id=?').bind(c.capability_id).first();
+    if(prior){must(prior.run_id===run&&prior.lease_id===lease&&prior.result_hash===result_hash,'authority_result_conflict');return {accepted:true,result_hash,recovered:true};}
+-   const r=await db.prepare(`INSERT INTO gpt_synthetic_execution_results SELECT ?,?,?,?,?,? ${predicates}
++   const r=await db.prepare(`INSERT INTO gpt_synthetic_execution_results SELECT ?,?,?,?,?,? ${predicate}
+     AND EXISTS(SELECT 1 FROM gpt_synthetic_execution_fences f WHERE f.capability_id=? AND f.run_id=? AND f.lease_id=? AND f.capability_hash=?)`)
+-    .bind(c.capability_id,run,lease,result_hash,c.core_revision,Date.now(),...args(c),c.capability_id,run,lease,sha(c)).run();
++    .bind(c.capability_id,run,lease,result_hash,c.core_revision,Date.now(),...pins(c),c.capability_id,run,lease,sha(c)).run();
+    must(r.meta.changes===1,'authority_result_stale');return {accepted:true,result_hash,recovered:false};
+   }
+  };
+diff --git a/experimental/protected-execution/recovery.mjs b/experimental/protected-execution/recovery.mjs
+new file mode 100644
+index 0000000..0cf14df
+--- /dev/null
++++ b/experimental/protected-execution/recovery.mjs
+@@ -0,0 +1,132 @@
++// Synthetic recovery profile. The Anchor is deliberately OUTSIDE every backup below.
++import {DatabaseSync} from 'node:sqlite';
++import {createPublicKey} from 'node:crypto';
++import {canonical,sha,uid,must,exact,signed,checked,isId,isHash,validateCapability,validateResult,CAP_DOMAIN,RESULT_DOMAIN,RECEIPT_DOMAIN} from './contract.mjs';
++import {policyAuthority} from './core-policy.mjs';
++import {authorityFence,installSyntheticAuthorityFence} from './authority-fence.mjs';
++import {exportHistory,restoreHistory} from '../../worker/p31.mjs';
++const DOMAIN='GPTMAX_SYNTHETIC_RECOVERY_BACKUP_V1';
++const liveStates=new Set(['CLAIMED','RUNNING','DISPATCHING','QUEUED','AWAITING_RECEIPT']);
++const fixture=(actor,project,flag)=>must(flag===true&&actor==='synthetic-grant-owner'&&project==='1'.repeat(32),'synthetic_recovery_only');
++const row=(db,sql,...args)=>db.prepare(sql).bind(...args);
++const stateSQL=`CREATE TABLE IF NOT EXISTS gpt_synthetic_recovery_state(project_id TEXT PRIMARY KEY,actor_id TEXT NOT NULL,store_id TEXT NOT NULL,generation INTEGER NOT NULL,epoch TEXT NOT NULL,backup_hash TEXT)`;
++export class RecoveryAnchor {
++ constructor(path,actor,project,{syntheticFixture=false}={}){
++  fixture(actor,project,syntheticFixture);Object.assign(this,{actor,project});this.db=new DatabaseSync(path,{timeout:5000});
++  this.db.exec(`PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;
++   CREATE TABLE IF NOT EXISTS state(id INTEGER PRIMARY KEY CHECK(id=1),body TEXT NOT NULL);
++   CREATE TABLE IF NOT EXISTS spent(identity TEXT PRIMARY KEY,body TEXT NOT NULL);
++   CREATE TABLE IF NOT EXISTS results(capability_id TEXT PRIMARY KEY,body TEXT NOT NULL);
++   CREATE TABLE IF NOT EXISTS requests(request_key TEXT PRIMARY KEY,backup_hash TEXT NOT NULL);
++   CREATE TABLE IF NOT EXISTS events(sequence INTEGER PRIMARY KEY,body TEXT NOT NULL,previous TEXT NOT NULL,hash TEXT NOT NULL);
++   CREATE TRIGGER IF NOT EXISTS spent_update BEFORE UPDATE ON spent BEGIN SELECT RAISE(ABORT,'immutable_spent'); END;
++   CREATE TRIGGER IF NOT EXISTS spent_delete BEFORE DELETE ON spent BEGIN SELECT RAISE(ABORT,'immutable_spent'); END;
++   CREATE TRIGGER IF NOT EXISTS event_update BEFORE UPDATE ON events BEGIN SELECT RAISE(ABORT,'immutable_event'); END;
++   CREATE TRIGGER IF NOT EXISTS event_delete BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT,'immutable_event'); END;`);
++  for(const table of ['results','requests'])for(const operation of ['UPDATE','DELETE'])this.db.exec(`CREATE TRIGGER IF NOT EXISTS ${table}_${operation.toLowerCase()} BEFORE ${operation} ON ${table} BEGIN SELECT RAISE(ABORT,'immutable_anchor_record'); END;`);
++  this.verify();
++ }
++ close(){this.db.close();}
++ tx(fn){this.db.exec('BEGIN IMMEDIATE');try{const r=fn();this.db.exec('COMMIT');return r;}catch(e){this.db.exec('ROLLBACK');throw e;}}
++ get(){const r=this.db.prepare('SELECT body FROM state WHERE id=1').get();return r?JSON.parse(r.body):null;}
++ put(r){this.db.prepare('INSERT INTO state VALUES(1,?) ON CONFLICT(id) DO UPDATE SET body=excluded.body').run(canonical(r));}
++ event(event,detail={}){const p=this.db.prepare('SELECT sequence,hash FROM events ORDER BY sequence DESC LIMIT 1').get(),body=canonical({sequence:(p?.sequence??0)+1,event,...detail}),previous=p?.hash??'0'.repeat(64),hash=sha(previous+'\n'+body);this.db.prepare('INSERT INTO events VALUES(?,?,?,?)').run((p?.sequence??0)+1,body,previous,hash);}
++ verify(){let previous='0'.repeat(64),n=0;for(const e of this.db.prepare('SELECT * FROM events ORDER BY sequence').all()){must(e.sequence===++n&&e.previous===previous&&e.hash===sha(previous+'\n'+e.body),'anchor_journal_integrity');previous=e.hash;}return previous;}
++ async initialise(db){
++  await db.prepare(stateSQL).run();const pin=await row(db,'SELECT * FROM gpt_synthetic_recovery_state WHERE project_id=?',this.project).first(),epoch=await row(db,'SELECT epoch FROM gpt_p31_epochs WHERE project_id=?',this.project).first();must(epoch,'authority_missing');
++  let s=this.tx(()=>{let x=this.get();if(!x){must(!pin,'missing_anchor_cannot_bootstrap_from_backup');x={project_id:this.project,actor_id:this.actor,store_id:uid(),generation:1,epoch:epoch.epoch,status:'BOOTSTRAP_PENDING',backup_hash:null,request_key:null};this.put(x);this.event('bootstrap_pending',{store_id:x.store_id});}must(x.project_id===this.project&&x.actor_id===this.actor,'anchor_scope');return x;});
++  if(s.status==='BOOTSTRAP_PENDING'){
++   must(!pin&&s.epoch===epoch.epoch||pin&&pin.store_id===s.store_id&&pin.generation===1&&pin.epoch===s.epoch,'bootstrap_binding');
++   if(!pin)await row(db,'INSERT INTO gpt_synthetic_recovery_state VALUES(?,?,?,?,?,NULL)',this.project,this.actor,s.store_id,1,s.epoch).run();
++   s=this.tx(()=>{const x=this.get();must(x.status==='BOOTSTRAP_PENDING'&&x.store_id===s.store_id,'bootstrap_changed');x.status='ACTIVE';this.put(x);this.event('bootstrap_active');return x;});
++  }
++  await this.assert(db);return s;
++ }
++ async assert(db){
++  const s=this.get();must(s?.status==='ACTIVE'&&s.actor_id===this.actor&&s.project_id===this.project,'recovery_not_active');
++  const p=await row(db,'SELECT r.*,e.epoch AS live_epoch FROM gpt_synthetic_recovery_state r JOIN gpt_p31_epochs e ON e.project_id=r.project_id WHERE r.project_id=?',this.project).first();
++  must(p&&p.actor_id===this.actor&&p.store_id===s.store_id&&p.generation===s.generation&&p.epoch===s.epoch&&p.live_epoch===s.epoch,'recovery_generation_mismatch');
++  must(canonical(this.get())===canonical(s),'recovery_changed_during_read');return s;
++ }
++ spend(c,run,lease){return this.tx(()=>{
++  const s=this.get();must(s?.status==='ACTIVE'&&s.epoch===c.core_epoch&&s.project_id===c.project_id&&s.actor_id===c.actor_id,'recovery_not_active');
++  const identity=sha([c.project_id,c.handoff.execution_identity]),body={capability_id:c.capability_id,run_id:run,lease_id:lease,capability_hash:sha(c),generation:s.generation,epoch:s.epoch};
++  must(!this.db.prepare('SELECT identity FROM spent WHERE identity=?').get(identity),'anchor_identity_spent');this.db.prepare('INSERT INTO spent VALUES(?,?)').run(identity,canonical(body));this.event('execution_right_spent',{identity,...body});return body;
++ });}
++ result(c,run,lease,result){return this.tx(()=>{
++  const s=this.get(),identity=sha([c.project_id,c.handoff.execution_identity]),spent=this.db.prepare('SELECT body FROM spent WHERE identity=?').get(identity);must(s?.status==='ACTIVE'&&s.epoch===c.core_epoch&&spent,'recovery_not_active');
++  const p=JSON.parse(spent.body);must(p.capability_id===c.capability_id&&p.run_id===run&&p.lease_id===lease&&p.capability_hash===sha(c),'anchor_result_binding');
++  const body=canonical({run_id:run,lease_id:lease,result_hash:sha(result)}),old=this.db.prepare('SELECT body FROM results WHERE capability_id=?').get(c.capability_id);
++  if(old)must(old.body===body,'anchor_result_conflict');else{this.db.prepare('INSERT INTO results VALUES(?,?)').run(c.capability_id,body);this.event('result_recorded',{capability_id:c.capability_id,result_hash:sha(result)});}return {accepted:true};
++ });}
++ beginRestore(backup_hash,request_key){return this.tx(()=>{
++  must(isHash(backup_hash)&&typeof request_key==='string'&&/^[A-Za-z0-9_-]{16,100}$/.test(request_key),'invalid_restore_request');
++  const s=this.get(),prior=this.db.prepare('SELECT backup_hash FROM requests WHERE request_key=?').get(request_key);
++  must(s&&s.actor_id===this.actor&&s.project_id===this.project,'anchor_missing');
++  if(prior){must(prior.backup_hash===backup_hash&&s.request_key===request_key&&s.backup_hash===backup_hash,'restore_idempotency_conflict');return s;}
++  must(s.status==='ACTIVE','recovery_already_pending');this.db.prepare('INSERT INTO requests VALUES(?,?)').run(request_key,backup_hash);s.generation++;s.epoch=uid();s.status='RESTORING';s.backup_hash=backup_hash;s.request_key=request_key;this.put(s);this.event('restore_reserved',{generation:s.generation,epoch:s.epoch,backup_hash,request_key});return s;
++ });}
++ activate(expected){return this.tx(()=>{const s=this.get();must(canonical(s)===canonical(expected)&&s.status==='RESTORING','restore_activation_conflict');s.status='ACTIVE';this.put(s);this.event('restore_active',{generation:s.generation,epoch:s.epoch,backup_hash:s.backup_hash});return s;});}
++}
++export function recoveryPolicyAuthority(db,actor,project,env,anchor){
++ must(anchor instanceof RecoveryAnchor,'recovery_anchor_required');const base=policyAuthority(db,actor,project,env);
++ const read=async id=>{const pin=await anchor.assert(db),s=await base(id);must(s.policy.epoch===pin.epoch,'recovery_policy_reapproval_required');await anchor.assert(db);return s;};
++ read.startFence=async(c,run,lease)=>{const pin=await anchor.assert(db);anchor.spend(c,run,lease);const r=await authorityFence(db,actor,project,{recoveryPin:pin}).start(c,run,lease);await anchor.assert(db);return r;};
++ read.resultFence=async(c,run,lease,result)=>{const pin=await anchor.assert(db);anchor.result(c,run,lease,result);const r=await authorityFence(db,actor,project,{recoveryPin:pin}).result(c,run,lease,result);await anchor.assert(db);return r;};return read;
++}
++function hostSnapshot(store){return {entries:store.db.prepare('SELECT * FROM entries ORDER BY id').all(),events:store.db.prepare('SELECT * FROM events ORDER BY seq').all()};}
++function validateHost(s,project,actor){
++ exact(s,['entries','events']);must(Array.isArray(s.entries)&&Array.isArray(s.events)&&s.entries.length<=1000&&s.events.length<=20000,'host_backup_bound');
++ let previous='0'.repeat(64),sequence=0;const ids=new Set(),identities=new Set(),keys=new Set();
++ for(const r of s.entries){exact(r,['id','identity','request_key','data']);must(isId(r.id)&&isHash(r.identity)&&typeof r.request_key==='string'&&!ids.has(r.id)&&!identities.has(r.identity)&&!keys.has(r.request_key),'host_backup_binding');const d=JSON.parse(r.data);validateCapability(d.capability?.payload);must(d.capability.payload.capability_id===r.id&&d.capability.payload.project_id===project&&d.capability.payload.actor_id===actor,'host_backup_scope');must(!liveStates.has(d.state),'backup_requires_quiescent_host');ids.add(r.id);identities.add(r.identity);keys.add(r.request_key);}
++ for(const e of s.events){exact(e,['seq','entry_id','body','previous','hash']);must(e.seq===++sequence&&ids.has(e.entry_id)&&e.previous===previous&&e.hash===sha(previous+'\n'+e.body),'host_backup_journal');previous=e.hash;}
++}
++const publicPin=k=>sha((k?.type==='public'?k:createPublicKey(k)).export({type:'spki',format:'pem'}));
++function keyPins(trust){must(trust?.coreKey&&trust?.brokerKey,'backup_signing_trust_required');return {core:publicPin(trust.coreKey),broker:publicPin(trust.brokerKey)};}
++function verifyHostSignatures(snapshot,trust){
++ for(const row of snapshot.entries){const d=JSON.parse(row.data),c=checked(d.capability,trust.coreKey,CAP_DOMAIN);validateCapability(c);
++  if(d.result)validateResult(checked(d.result,trust.brokerKey,RESULT_DOMAIN),c,d.run_id,d.lease_id);
++  if(d.receipt){const r=checked(d.receipt,trust.coreKey,RECEIPT_DOMAIN);must(d.result&&r.capability_id===c.capability_id&&r.project_id===c.project_id&&r.task_id===c.task_id&&r.run_id===d.run_id&&r.result_hash===sha(d.result)&&r.task_transition===false,'backup_receipt_binding');}
++ }
++}
++export async function createRecoveryBackup(db,anchor,coreStore,brokerStore,key,{quiesced=false,coreKey,brokerKey}={}){
++ must(quiesced===true,'backup_requires_stopped_hosts');const before=await anchor.assert(db),head=anchor.verify();
++ const core_history=await exportHistory(db,anchor.actor,anchor.project),batch=await db.batch([row(db,'SELECT * FROM gpt_synthetic_execution_fences WHERE project_id=? AND actor_id=? ORDER BY capability_id',anchor.project,anchor.actor),row(db,'SELECT r.* FROM gpt_synthetic_execution_results r JOIN gpt_synthetic_execution_fences f ON f.capability_id=r.capability_id WHERE f.project_id=? AND f.actor_id=? ORDER BY r.capability_id',anchor.project,anchor.actor)]);
++ const hosts={core:hostSnapshot(coreStore),broker:hostSnapshot(brokerStore)};validateHost(hosts.core,anchor.project,anchor.actor);validateHost(hosts.broker,anchor.project,anchor.actor);
++ const trust={coreKey,brokerKey},key_pins=keyPins(trust);verifyHostSignatures(hosts.core,trust);verifyHostSignatures(hosts.broker,trust);
++ const after=await anchor.assert(db);must(canonical(before)===canonical(after)&&head===anchor.verify(),'backup_authority_changed');
++ const payload={format:'gptmax.synthetic-recovery-backup.v1',actor_id:anchor.actor,project_id:anchor.project,authority_pin:{store_id:before.store_id,generation:before.generation,epoch:before.epoch},core_history,fences:batch[0].results,results:batch[1].results,hosts,key_pins,anchor_included:false,execution_allowed:false,consistency:'caller_stopped_hosts_and_no_observed_anchor_change'};
++ must(Buffer.byteLength(canonical(payload))<=4194304,'backup_bound');const out=signed(payload,key,DOMAIN);validateRecoveryBackup(out,createPublicKey(key),anchor.actor,anchor.project,trust);return out;
++}
++export function validateRecoveryBackup(envelope,key,actor,project,trust){
++ const p=checked(envelope,key,DOMAIN);exact(p,['format','actor_id','project_id','authority_pin','core_history','fences','results','hosts','key_pins','anchor_included','execution_allowed','consistency']);
++ must(p.format==='gptmax.synthetic-recovery-backup.v1'&&p.actor_id===actor&&p.project_id===project&&p.core_history.project_id===project&&p.anchor_included===false&&p.execution_allowed===false&&p.consistency==='caller_stopped_hosts_and_no_observed_anchor_change','recovery_backup_scope');
++ must(Buffer.byteLength(canonical(p))<=4194304&&Array.isArray(p.fences)&&Array.isArray(p.results)&&p.fences.length<=1000&&p.results.length<=1000,'backup_bound');exact(p.hosts,['core','broker']);validateHost(p.hosts.core,project,actor);validateHost(p.hosts.broker,project,actor);
++ must(canonical(p.key_pins)===canonical(keyPins(trust)),'backup_signing_key_pins');verifyHostSignatures(p.hosts.core,trust);verifyHostSignatures(p.hosts.broker,trust);
++ exact(p.authority_pin,['store_id','generation','epoch']);must(isId(p.authority_pin.store_id)&&isId(p.authority_pin.epoch)&&Number.isSafeInteger(p.authority_pin.generation)&&p.authority_pin.generation>=1,'backup_authority_pin');
++ const {sha256,...unsigned}=p.core_history;must(sha(canonical(unsigned))===sha256&&p.core_history.payload.state[0]?.owner_id===actor,'backup_core_integrity');
++ for(const [name,records]of Object.entries(p.core_history.payload))must(Array.isArray(records)&&records.length===p.core_history.counts[name]&&sha(canonical(records))===p.core_history.hashes[name]&&records.every(r=>r.project_id===project),'backup_core_integrity');
++ const seen=new Set();for(const f of p.fences){exact(f,['capability_id','execution_key','project_id','actor_id','run_id','lease_id','capability_hash','policy_hash','authority_revision','epoch','started_at']);must(f.actor_id===actor&&f.project_id===project&&isId(f.capability_id)&&isHash(f.execution_key)&&isHash(f.capability_hash)&&!seen.has(f.capability_id),'backup_fence_binding');seen.add(f.capability_id);}
++ for(const x of p.results){exact(x,['capability_id','run_id','lease_id','result_hash','authority_revision','received_at']);must(seen.has(x.capability_id)&&isHash(x.result_hash),'backup_result_binding');}return p;
++}
++export function restoreHostHistory(store,snapshot,{actor,project,syntheticFixture=false}={}){fixture(actor,project,syntheticFixture);validateHost(snapshot,project,actor);must(store.all().length===0&&store.db.prepare('SELECT count(*) AS n FROM events').get().n===0,'empty_host_restore_required');
++ store.transaction(()=>{for(const r of snapshot.entries)store.db.prepare('INSERT INTO entries VALUES(?,?,?,?)').run(r.id,r.identity,r.request_key,r.data);for(const e of snapshot.events)store.db.prepare('INSERT INTO events VALUES(?,?,?,?,?)').run(e.seq,e.entry_id,e.body,e.previous,e.hash);});store.verifyJournal();return {status:'RESTORED_HISTORY_ONLY',execution_authority_restored:false};
++}
++export async function restoreRecoveryBackup(db,anchor,envelope,key,request_key,{syntheticFixture=false,afterStage=async()=>{},coreKey,brokerKey}={}){
++ fixture(anchor.actor,anchor.project,syntheticFixture);const p=validateRecoveryBackup(envelope,key,anchor.actor,anchor.project,{coreKey,brokerKey}),hash=sha(envelope),source=anchor.get();must(source&&source.store_id===p.authority_pin.store_id&&p.authority_pin.generation<=source.generation,'restore_anchor_binding');
++ const count=await row(db,'SELECT count(*) AS n FROM gpt_p31_state').first();
++ if(count.n){const current=anchor.get();must(current?.request_key===request_key&&current.backup_hash===hash,'empty_authority_restore_required');}
++ const intent=anchor.beginRestore(hash,request_key);await afterStage('reserved');
++ await db.prepare(stateSQL).run();let pin=await row(db,'SELECT * FROM gpt_synthetic_recovery_state WHERE project_id=?',anchor.project).first();
++ if(!pin){
++  const existing=await row(db,'SELECT count(*) AS n FROM gpt_p31_state').first();must(existing.n===0,'empty_authority_restore_required');await restoreHistory(db,p.core_history,sha(canonical(p.core_history)));await installSyntheticAuthorityFence(db,anchor.actor,anchor.project,{syntheticFixture:true});
++  const commands=[];for(const [table,records]of [['gpt_synthetic_execution_fences',p.fences],['gpt_synthetic_execution_results',p.results]])for(const record of records){const keys=Object.keys(record);must(keys.every(k=>/^[a-z_]+$/.test(k)),'backup_column');commands.push(row(db,'INSERT INTO '+table+'('+keys.join(',')+') VALUES('+keys.map(()=>'?').join(',')+')',...keys.map(k=>record[k])));}
++  commands.push(row(db,'UPDATE gpt_p31_epochs SET epoch=? WHERE project_id=?',intent.epoch,anchor.project),row(db,'INSERT INTO gpt_synthetic_recovery_state VALUES(?,?,?,?,?,?)',anchor.project,anchor.actor,intent.store_id,intent.generation,intent.epoch,hash));await db.batch(commands);await afterStage('imported');
++  pin=await row(db,'SELECT * FROM gpt_synthetic_recovery_state WHERE project_id=?',anchor.project).first();
++ }
++ must(pin.store_id===intent.store_id&&pin.generation===intent.generation&&pin.epoch===intent.epoch&&pin.backup_hash===hash,'restore_target_binding');
++ const epoch=await row(db,'SELECT epoch FROM gpt_p31_epochs WHERE project_id=?',anchor.project).first();must(epoch.epoch===intent.epoch,'restore_epoch_binding');
++ must(sha(canonical(await exportHistory(db,anchor.actor,anchor.project)))===sha(canonical(p.core_history)),'restored_core_history_mismatch');
++ const restored=await db.batch([row(db,'SELECT * FROM gpt_synthetic_execution_fences WHERE project_id=? ORDER BY capability_id',anchor.project),db.prepare('SELECT * FROM gpt_synthetic_execution_results ORDER BY capability_id')]);must(sha(restored[0].results)===sha(p.fences)&&sha(restored[1].results)===sha(p.results),'restored_authority_history_mismatch');
++ if(intent.status==='RESTORING')anchor.activate(intent);await anchor.assert(db);return {status:'RESTORED_ISOLATED_NEW_GENERATION',generation:intent.generation,epoch:intent.epoch,old_capabilities_valid:false,policy_reapproval_required:true,anchor_restored:false,host_execution_resumed:false};
++}
+diff --git a/experimental/protected-execution/verify-recovery.mjs b/experimental/protected-execution/verify-recovery.mjs
+new file mode 100644
+index 0000000..1c6edfc
+--- /dev/null
++++ b/experimental/protected-execution/verify-recovery.mjs
+@@ -0,0 +1,29 @@
++// Independent, read-only historical backup verifier. Does not authorize or restore anything.
++import {createHash,createPublicKey,verify} from 'node:crypto';
++import {readFileSync} from 'node:fs';
++import {fileURLToPath} from 'node:url';
++const stable=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
++const hash=x=>createHash('sha256').update(typeof x==='string'?x:stable(x)).digest('hex');
++const check=(v,m)=>{if(!v)throw Error(m);};
++const pubHash=k=>hash((k?.type==='public'?k:createPublicKey(k)).export({type:'spki',format:'pem'}));
++function signature(x,key,domain){check(x&&Object.keys(x).sort().join()==='payload,signature'&&/^[A-Za-z0-9_-]{86}$/.test(x.signature),'bad_envelope');check(verify(null,Buffer.from(domain+'\n'+stable(x.payload)),key,Buffer.from(x.signature,'base64url')),'bad_signature');return x.payload;}
++export function verifyRecoveryEvidence(envelope,backupKey,coreKey,brokerKey){
++ const p=signature(envelope,backupKey,'GPTMAX_SYNTHETIC_RECOVERY_BACKUP_V1');
++ check(p.format==='gptmax.synthetic-recovery-backup.v1'&&p.project_id==='1'.repeat(32)&&p.actor_id==='synthetic-grant-owner'&&p.anchor_included===false&&p.execution_allowed===false,'scope_or_provenance');
++ check(p.key_pins.core===pubHash(coreKey)&&p.key_pins.broker===pubHash(brokerKey),'wrong_inner_key_pins');
++ const {sha256,...unsigned}=p.core_history;check(hash(unsigned)===sha256,'core_history_hash');
++ for(const [name,rows]of Object.entries(p.core_history.payload))check(Array.isArray(rows)&&rows.length===p.core_history.counts[name]&&hash(rows)===p.core_history.hashes[name]&&rows.every(r=>r.project_id===p.project_id),'core_table_integrity');
++ let entries=0,events=0,receipts=0;
++ for(const s of [p.hosts.core,p.hosts.broker]){
++  const ids=new Set();for(const r of s.entries){const d=JSON.parse(r.data),c=signature(d.capability,coreKey,'GPTMAX_EXECUTION_CAPABILITY_V1');
++   check(c.capability_id===r.id&&c.actor_id===p.actor_id&&c.project_id===p.project_id&&c.max_uses===1&&c.scope.private_memory_export===false,'capability_scope');
++   check(!['CLAIMED','RUNNING','DISPATCHING','QUEUED','AWAITING_RECEIPT'].includes(d.state)&&!ids.has(r.id),'not_quiescent');ids.add(r.id);entries++;
++   if(d.result){const x=signature(d.result,brokerKey,'GPTMAX_BROKER_RESULT_V1');check(x.capability_id===c.capability_id&&x.project_id===c.project_id&&x.run_id===d.run_id&&x.lease_id===d.lease_id&&x.scope_hash===hash(c.scope)&&x.task_transition===false&&x.requested_engine_executed===false,'result_binding');}
++   if(d.receipt){const x=signature(d.receipt,coreKey,'GPTMAX_CORE_RECEIPT_V1');check(d.result&&x.capability_id===c.capability_id&&x.project_id===c.project_id&&x.run_id===d.run_id&&x.result_hash===hash(d.result)&&x.task_transition===false,'receipt_binding');receipts++;}
++  }
++  let previous='0'.repeat(64),seq=0;for(const e of s.events){check(e.seq===++seq&&ids.has(e.entry_id)&&e.previous===previous&&e.hash===hash(previous+'\n'+e.body),'journal_integrity');previous=e.hash;events++;}
++ }
++ const starts=new Set(p.fences.map(x=>x.capability_id));check(starts.size===p.fences.length&&p.fences.every(x=>x.actor_id===p.actor_id&&x.project_id===p.project_id)&&p.results.every(x=>starts.has(x.capability_id)),'authority_history_scope');
++ return {status:'PASS_SYNTHETIC_RECOVERY_HISTORICAL_INTEGRITY',backup_sha256:hash(envelope),source_generation:p.authority_pin.generation,host_entries:entries,host_events:events,host_receipts:receipts,authority_starts:p.fences.length,authority_results:p.results.length,execution_authorized:false,anchor_validated_as_current:false,production:false,SDK_executed:false,LLM_executed:false};
++}
++if(process.argv[1]===fileURLToPath(import.meta.url)){check(process.argv.length===6,'usage: verify-recovery.mjs BACKUP_JSON BACKUP_PUBLIC_PEM CORE_PUBLIC_PEM BROKER_PUBLIC_PEM');console.log(JSON.stringify(verifyRecoveryEvidence(JSON.parse(readFileSync(process.argv[2],'utf8')),...process.argv.slice(3).map(p=>readFileSync(p))),null,2));}
+diff --git a/test/protected-broker/recovery-fixture.mjs b/test/protected-broker/recovery-fixture.mjs
+new file mode 100644
+index 0000000..dda92be
+--- /dev/null
++++ b/test/protected-broker/recovery-fixture.mjs
+@@ -0,0 +1,27 @@
++import {readFile} from 'node:fs/promises';
++import {fileURLToPath} from 'node:url';
++import {join} from 'node:path';
++import {generateKeyPairSync} from 'node:crypto';
++import {Miniflare} from 'miniflare';
++import {grantFixture,pid,actor} from '../fixtures/execution-grant-fixture.mjs';
++import {unit,temp,cleanup,PEER} from './fixture.mjs';
++import {Broker} from '../../experimental/protected-execution/broker.mjs';
++import {installSyntheticAuthorityFence} from '../../experimental/protected-execution/authority-fence.mjs';
++import {RecoveryAnchor,recoveryPolicyAuthority,createRecoveryBackup} from '../../experimental/protected-execution/recovery.mjs';
++export async function emptyAuthority(fn){
++ const m=new Miniflare({modules:true,scriptPath:fileURLToPath(new URL('../../worker/index.js',import.meta.url)),compatibilityDate:'2026-07-30',d1Databases:{DB:'synthetic-empty-recovery'},cf:false});
++ try{const db=await m.getD1Database('DB');const schemas=await Promise.all(['0000_p2_native.sql','0001_controlled_memory.sql','0003_check_receipts.sql'].map(n=>readFile(new URL('../../drizzle/'+n,import.meta.url),'utf8')));
++  const sql=schemas.flatMap(s=>s.split('--> statement-breakpoint').filter(s=>s.trim())).filter(s=>!/^\s*CREATE TRIGGER p31_(?:commit_apply|approval_created|commit_gate|approval_gate)/.test(s));await db.batch(sql.map(s=>db.prepare(s)));await fn(db);
++ }finally{await m.dispose();}
++}
++export async function recoveryFixture(fn){
++ await grantFixture(async g=>{
++  const root=temp(),anchor=new RecoveryAnchor(join(root,'outside-backups-anchor.sqlite'),actor,pid,{syntheticFixture:true}),backupKeys=generateKeyPairSync('ed25519');
++  await installSyntheticAuthorityFence(g.db,actor,pid,{syntheticFixture:true});await anchor.initialise(g.db);const proposal=await g.prepare(g.issue());await g.approve(proposal);
++  const authority=recoveryPolicyAuthority(g.db,actor,pid,g.env,anchor),f=unit({authority,leaseMs:5000});
++  const broker=new Broker({path:join(f.root,'broker.sqlite'),enabled:true,project:pid,peer:PEER,capabilityKey:f.keys.publicKey,resultKey:f.result.privateKey,coreClient:(path,args)=>f.core.operation(path.slice(1),args,PEER)});
++  const trust={coreKey:f.keys.publicKey,brokerKey:f.result.publicKey};
++  try{await fn({g,root,anchor,backupKeys,authority,f,broker,proposal,trust,restoreOptions:{syntheticFixture:true,...trust},issue:()=>f.core.issue({project_id:pid,policy_id:proposal.grant_id,idempotency_key:'recovery_capability_fixture_key'}),backup:(extra={})=>createRecoveryBackup(g.db,anchor,f.core.store,broker.store,backupKeys.privateKey,{quiesced:true,...trust,...extra})});}
++  finally{broker.close();f.dispose();anchor.close();cleanup(root);}
++ });
++}
+diff --git a/test/protected-recovery.test.mjs b/test/protected-recovery.test.mjs
+new file mode 100644
+index 0000000..fc934ad
+--- /dev/null
++++ b/test/protected-recovery.test.mjs
+@@ -0,0 +1,94 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {join} from 'node:path';
++import {generateKeyPairSync} from 'node:crypto';
++import {mkdirSync,writeFileSync} from 'node:fs';
++import {Core} from '../experimental/protected-execution/core.mjs';
++import {Store} from '../experimental/protected-execution/store.mjs';
++import {canonical,sha,uid,signed} from '../experimental/protected-execution/contract.mjs';
++import {RecoveryAnchor,recoveryPolicyAuthority,createRecoveryBackup,validateRecoveryBackup,restoreRecoveryBackup,restoreHostHistory} from '../experimental/protected-execution/recovery.mjs';
++import {exportHistory} from '../worker/p31.mjs';
++import {authorityFence} from '../experimental/protected-execution/authority-fence.mjs';
++import {verifyRecoveryEvidence} from '../experimental/protected-execution/verify-recovery.mjs';
++import {pid,actor} from './fixtures/execution-grant-fixture.mjs';
++import {temp,cleanup,PEER} from './protected-broker/fixture.mjs';
++import {emptyAuthority,recoveryFixture} from './protected-broker/recovery-fixture.mjs';
++const key='synthetic_recovery_request_001',flags={syntheticFixture:true};
++const claim=c=>({capability_id:c.payload.capability_id,run_id:uid(),capability_hash:sha(c)});
++test('recovery profile is synthetic-only, requires external anchor and caller-stopped hosts',async()=>{
++ const root=temp();try{assert.throws(()=>new RecoveryAnchor(join(root,'a.sqlite'),actor,pid),/synthetic_recovery_only/);assert.throws(()=>new RecoveryAnchor(join(root,'a.sqlite'),actor,'f'.repeat(32),flags),/synthetic_recovery_only/);assert.throws(()=>recoveryPolicyAuthority({},actor,pid,{},null),/recovery_anchor_required/);}finally{cleanup(root);}
++ await recoveryFixture(async r=>{await assert.rejects(r.backup({quiesced:false}),/backup_requires_stopped_hosts/);const c=await r.issue(),q=claim(c);await r.f.core.operation('claim',q,PEER);await assert.rejects(r.backup(),/backup_requires_quiescent_host/);});
++});
++test('signed backup exact integrity, project isolation and journal shape fail BEFORE anchor rotation',async()=>{
++ await recoveryFixture(async r=>{await r.issue();const b=await r.backup(),before=r.anchor.get(),publicKey=r.backupKeys.publicKey;
++  assert.equal(validateRecoveryBackup(b,publicKey,actor,pid,r.trust).anchor_included,false);
++  const bad=structuredClone(b);bad.payload.project_id='f'.repeat(32);assert.throws(()=>validateRecoveryBackup(bad,publicKey,actor,pid,r.trust));
++  assert.throws(()=>validateRecoveryBackup(b,generateKeyPairSync('ed25519').publicKey,actor,pid,r.trust));
++  for(const mutate of [p=>p.core_history.payload.state[0].revision++,p=>p.hosts.core.events[0].body+=' ',p=>p.hosts.core.entries[0].data=JSON.stringify({...JSON.parse(p.hosts.core.entries[0].data),capability:{payload:{project_id:'f'.repeat(32)}}}),p=>p.authority_pin.generation=0]){
++   const p=structuredClone(b.payload);mutate(p);const forged=signed(p,r.backupKeys.privateKey,'GPTMAX_SYNTHETIC_RECOVERY_BACKUP_V1');assert.throws(()=>validateRecoveryBackup(forged,publicKey,actor,pid,r.trust));
++  }assert.deepEqual(r.anchor.get(),before);
++ });
++});
++test('old backup cannot resurrect spent right after D1 + Core/Broker history restore',async()=>{
++ await recoveryFixture(async r=>{const c=await r.issue(),backup=await r.backup(),q=claim(c),lease=await r.f.core.operation('claim',q,PEER);await r.f.core.operation('start',{capability_id:q.capability_id,run_id:q.run_id,lease_id:lease.lease_id},PEER);
++  assert.equal(r.anchor.db.prepare('SELECT count(*) AS n FROM spent').get().n,1);
++  await emptyAuthority(async db=>{
++   const restored=await restoreRecoveryBackup(db,r.anchor,backup,r.backupKeys.publicKey,key,r.restoreOptions);assert.equal(restored.generation,2);assert.notEqual(restored.epoch,c.payload.core_epoch);assert.equal(restored.old_capabilities_valid,false);
++   const host=new Store(join(r.f.root,'restored-core.sqlite')),other=new Store(join(r.f.root,'restored-broker.sqlite'));
++   try{const hostFlags={actor,project:pid,...flags};assert.equal(restoreHostHistory(host,backup.payload.hosts.core,hostFlags).execution_authority_restored,false);restoreHostHistory(other,backup.payload.hosts.broker,hostFlags);
++    const authority=recoveryPolicyAuthority(db,actor,pid,r.g.env,r.anchor),core=new Core({...r.f.cfg,path:join(r.f.root,'restored-core.sqlite'),authority});try{await assert.rejects(core.operation('claim',q,PEER));await assert.rejects(authority(r.proposal.grant_id));}finally{core.close();}
++    assert.equal(r.anchor.db.prepare('SELECT count(*) AS n FROM spent').get().n,1);assert.throws(()=>r.anchor.spend({...c.payload,capability_id:uid(),core_epoch:restored.epoch},uid(),uid()),/anchor_identity_spent/);
++    assert.equal(sha(canonical(await exportHistory(db,actor,pid))),sha(canonical(backup.payload.core_history)));
++    if(process.env.RECOVERY_EVIDENCE_DIR){mkdirSync(process.env.RECOVERY_EVIDENCE_DIR,{recursive:true});writeFileSync(join(process.env.RECOVERY_EVIDENCE_DIR,'restore-old-backup-proof.json'),JSON.stringify({status:'PASS_OLD_BACKUP_NO_AUTHORITY_RESURRECTION',capability_id:c.payload.capability_id,old_epoch:c.payload.core_epoch,new_epoch:restored.epoch,generation:2,anchor_spent_count:1,host_history_restored:true,immutable_core_history_equal:true,real_owner_approval:false,SDK_executed:false,LLM_executed:false,production:false},null,2)+'\n');}
++   }finally{host.close();other.close();}
++  });
++ });
++});
++test('recovery intent crash freezes old authority; exact retry completes same generation',async()=>{
++ await recoveryFixture(async r=>{const c=await r.issue(),backup=await r.backup();await emptyAuthority(async db=>{
++  await assert.rejects(restoreRecoveryBackup(db,r.anchor,backup,r.backupKeys.publicKey,key,{...r.restoreOptions,afterStage:async stage=>{if(stage==='reserved')throw Error('simulated_crash_before_import');}}),/simulated_crash/);
++  assert.equal(r.anchor.get().status,'RESTORING');await assert.rejects(r.authority(r.proposal.grant_id),/recovery_not_active/);await assert.rejects(r.f.core.operation('claim',claim(c),PEER));
++  assert.throws(()=>r.anchor.beginRestore(sha(backup),'another_recovery_request_01'),/recovery_already_pending/);
++  const restored=await restoreRecoveryBackup(db,r.anchor,backup,r.backupKeys.publicKey,key,r.restoreOptions);assert.equal(restored.generation,2);assert.equal(r.anchor.get().status,'ACTIVE');
++ });});
++});
++test('crash AFTER durable D1 import resumes without duplicate records or another generation',async()=>{
++ await recoveryFixture(async r=>{const c=await r.issue();const b=await r.broker.submit({capability:c,run_id:uid(),idempotency_key:'recovery_finished_broker_key'});assert.equal(b.state,'FINISHED');const backup=await r.backup();assert.equal(backup.payload.fences.length,1);assert.equal(backup.payload.results.length,1);
++  const verified=verifyRecoveryEvidence(backup,r.backupKeys.publicKey,r.trust.coreKey,r.trust.brokerKey);assert.equal(verified.host_receipts,2);assert.equal(verified.execution_authorized,false);
++  if(process.env.RECOVERY_EVIDENCE_DIR){const dir=process.env.RECOVERY_EVIDENCE_DIR;mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'synthetic-recovery-backup.json'),JSON.stringify(backup,null,2)+'\n');writeFileSync(join(dir,'backup-public.pem'),r.backupKeys.publicKey.export({type:'spki',format:'pem'}));writeFileSync(join(dir,'core-public.pem'),r.trust.coreKey.export({type:'spki',format:'pem'}));writeFileSync(join(dir,'broker-public.pem'),r.trust.brokerKey.export({type:'spki',format:'pem'}));writeFileSync(join(dir,'offline-verifier.json'),JSON.stringify(verified,null,2)+'\n');}
++  await emptyAuthority(async db=>{
++   await assert.rejects(restoreRecoveryBackup(db,r.anchor,backup,r.backupKeys.publicKey,key,{...r.restoreOptions,afterStage:async stage=>{if(stage==='imported')throw Error('simulated_crash_after_import');}}),/simulated_crash/);
++   const reserved=r.anchor.get(),a=await restoreRecoveryBackup(db,r.anchor,backup,r.backupKeys.publicKey,key,r.restoreOptions),b=await restoreRecoveryBackup(db,r.anchor,backup,r.backupKeys.publicKey,key,r.restoreOptions);assert.equal(a.generation,reserved.generation);assert.deepEqual(a,b);
++   const f=await db.prepare('SELECT count(*) AS n FROM gpt_synthetic_execution_fences').first(),x=await db.prepare('SELECT count(*) AS n FROM gpt_synthetic_execution_results').first();assert.equal(f.n,1);assert.equal(x.n,1);assert.equal(sha(canonical(await exportHistory(db,actor,pid))),sha(canonical(backup.payload.core_history)));
++  });
++ });
++});
++test('nonempty live target denied without overwrite or advancing active anchor',async()=>{
++ await recoveryFixture(async r=>{const backup=await r.backup(),before=r.anchor.get(),history=await exportHistory(r.g.db,actor,pid);await assert.rejects(restoreRecoveryBackup(r.g.db,r.anchor,backup,r.backupKeys.publicKey,key,r.restoreOptions),/empty_authority_restore_required/);assert.deepEqual(r.anchor.get(),before);assert.deepEqual(await exportHistory(r.g.db,actor,pid),history);});
++});
++test('missing anchor cannot silently bootstrap from retained D1 recovery metadata',async()=>{
++ await recoveryFixture(async r=>{const lost=new RecoveryAnchor(join(r.root,'empty-new-anchor.sqlite'),actor,pid,flags);try{await assert.rejects(lost.initialise(r.g.db),/missing_anchor_cannot_bootstrap_from_backup/);}finally{lost.close();}});
++});
++test('old D1 metadata/generation and scope mismatch are rejected against current external anchor',async()=>{
++ await recoveryFixture(async r=>{const backup=await r.backup(),old=r.anchor.get();await emptyAuthority(async db=>{await restoreRecoveryBackup(db,r.anchor,backup,r.backupKeys.publicKey,key,r.restoreOptions);await assert.rejects(r.anchor.assert(r.g.db),/recovery_generation_mismatch/);const now=r.anchor.get();assert.equal(now.generation,old.generation+1);await db.prepare('UPDATE gpt_synthetic_recovery_state SET generation=? WHERE project_id=?').bind(old.generation,pid).run();await assert.rejects(r.anchor.assert(db),/recovery_generation_mismatch/);});});
++});
++test('immutable anchor tombstones survive an independent SQLite connection and deny cross-project reuse',async()=>{
++ await recoveryFixture(async r=>{const c=await r.issue();r.anchor.spend(c.payload,uid(),uid());const second=new RecoveryAnchor(join(r.root,'outside-backups-anchor.sqlite'),actor,pid,flags);try{assert.throws(()=>second.spend(c.payload,uid(),uid()),/anchor_identity_spent/);assert.throws(()=>second.spend({...c.payload,project_id:'f'.repeat(32)},uid(),uid()),/recovery_not_active/);assert.throws(()=>second.db.prepare('DELETE FROM spent').run(),/immutable_spent/);assert.equal(second.verify(),r.anchor.verify());}finally{second.close();}});
++});
++test('recovery pin is checked atomically with D1 start; generation change after read consumes no tool right',async()=>{
++ await recoveryFixture(async r=>{const c=await r.issue(),q=claim(c),l=await r.f.core.operation('claim',q,PEER),original=r.authority.startFence;r.authority.startFence=async(...x)=>{await r.g.db.prepare('UPDATE gpt_synthetic_recovery_state SET generation=2 WHERE project_id=?').bind(pid).run();return original(...x);};await assert.rejects(r.f.core.operation('start',{capability_id:q.capability_id,run_id:q.run_id,lease_id:l.lease_id},PEER),/recovery_generation_mismatch/);assert.equal(r.anchor.db.prepare('SELECT count(*) AS n FROM spent').get().n,0);});
++});
++test('valid backup signature cannot bless forged inner capability/result signatures or substitute key pins',async()=>{
++ await recoveryFixture(async r=>{await r.issue();const backup=await r.backup();for(const mutate of [p=>{const d=JSON.parse(p.hosts.core.entries[0].data);d.capability.signature='A'.repeat(86);p.hosts.core.entries[0].data=JSON.stringify(d);},p=>p.key_pins.core='0'.repeat(64)]){const p=structuredClone(backup.payload);mutate(p);const b=signed(p,r.backupKeys.privateKey,'GPTMAX_SYNTHETIC_RECOVERY_BACKUP_V1');assert.throws(()=>validateRecoveryBackup(b,r.backupKeys.publicKey,actor,pid,r.trust));assert.throws(()=>verifyRecoveryEvidence(b,r.backupKeys.publicKey,r.trust.coreKey,r.trust.brokerKey));}
++  assert.throws(()=>validateRecoveryBackup(backup,r.backupKeys.publicKey,actor,pid,{}),/backup_signing_trust_required/);
++ });
++});
++test('stale recovery SQL pin fails even if wrapper read was bypassed in a synthetic negative test',async()=>{
++ await recoveryFixture(async r=>{const c=await r.issue(),pin=await r.anchor.assert(r.g.db);await r.g.db.prepare('UPDATE gpt_synthetic_recovery_state SET generation=2 WHERE project_id=?').bind(pid).run();await assert.rejects(authorityFence(r.g.db,actor,pid,{recoveryPin:pin}).start(c.payload,uid(),uid()),/authority_fence_stale/);});
++});
++test('restore entering between Anchor consume and D1 acknowledgement burns right without starting tool',async()=>{
++ await recoveryFixture(async r=>{const c=await r.issue(),q=claim(c),l=await r.f.core.operation('claim',q,PEER),spend=r.anchor.spend.bind(r.anchor);r.anchor.spend=(...x)=>{const v=spend(...x);r.anchor.beginRestore('a'.repeat(64),'synthetic_mid_start_restore');return v;};await assert.rejects(r.f.core.operation('start',{capability_id:q.capability_id,run_id:q.run_id,lease_id:l.lease_id},PEER),/recovery_not_active/);assert.equal(r.f.core.status(q.capability_id).state,'CLAIMED');assert.equal(r.anchor.db.prepare('SELECT count(*) AS n FROM spent').get().n,1);});
++});
++test('restore rejects a different authority store even under trusted backup signing key',async()=>{
++ await recoveryFixture(async r=>{const backup=await r.backup(),p=structuredClone(backup.payload);p.authority_pin.store_id=uid();const bad=signed(p,r.backupKeys.privateKey,'GPTMAX_SYNTHETIC_RECOVERY_BACKUP_V1'),before=r.anchor.get();await emptyAuthority(async db=>{await assert.rejects(restoreRecoveryBackup(db,r.anchor,bad,r.backupKeys.publicKey,key,r.restoreOptions),/restore_anchor_binding/);});assert.deepEqual(r.anchor.get(),before);});
++});
