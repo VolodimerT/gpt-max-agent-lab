@@ -70,7 +70,7 @@ export function verifyJobReadback(e,review){
  check(Number.isSafeInteger(p.expires_at)&&p.expires_at>=start&&p.expires_at<=end+30000,'smoke_time');
  return {status:'PASS_REVIEWED_JOB_TRANSPORT_BINDINGS',verification_scope:'offline_correlation_of_operator_fetched_GitHub_readbacks_not_host_attestation',
   github_run_id:r.id,github_job_id:j.id,registered_commit:review.registered_commit,registered_tree:review.registered_tree,core_candidate:CORE,reviewed_lab_source:REVIEWED_LAB,
-  log_sha256:e.log.sha256,log_hash_scope:'fetched_decoded_UTF8_job_log',source_sha256:sha(SOURCE_PINS),evidence_sha256:sha(e),smoke_sha256:record.smoke_sha256,
+  log_sha256:e.log.sha256,log_hash_scope:'fetched_decoded_UTF8_job_log',source_sha256:sha({core_candidate:CORE,runtime:SOURCE_PINS,workflow_sha256:review.workflow_sha256,emitter_sha256:review.emitter_sha256,verifier_sha256:review.verifier_sha256}),evidence_sha256:sha(e),smoke_sha256:record.smoke_sha256,
   transport_run_id:p.run_id,transport_request_sha256:format.request_sha256,transport_response_sha256:format.response_sha256,
   SDK_execution_reported:true,SDK_execution_attested:false,provider_calls_reported:0,broker_acceptance:false,broker_receipt_sha256:null,production_task_transition:false,
   owner_permission_verified:false,billing_verified:false,OS_isolation_verified:false};

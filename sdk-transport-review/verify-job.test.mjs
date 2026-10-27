@@ -86,3 +86,6 @@ test('dormant template retains manual-only, one-job, first-attempt, default-off 
  const s=JSON.stringify(w);assert.ok(!s.includes('secrets.'));assert.ok(!s.includes('upload-artifact'));assert.ok(!s.includes('actions/cache'));
  assert.ok(j.steps.at(-1).run.includes('sdk-transport-review/emit-evidence.mjs'));
 });
+test('emitter refuses oversized material before parsing or producing a log record',async()=>{
+ await assert.rejects(emitRecord(Buffer.alloc(65537),{}),/smoke_bound/);
+});
