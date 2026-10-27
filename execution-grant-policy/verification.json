@@ -1,0 +1,39 @@
+{
+  "format": "gptmax.execution-grant-policy-verification.v1",
+  "status": "PASS_ISOLATED_OWNER_POLICY_NOT_DISPATCH",
+  "base_commit": "7a6ba76696ac004afb61d6319f7b6e4c84f68e4e",
+  "previous_core_candidate": "446f42b766a09f3d8f32390ee76e1de45a938399",
+  "candidate_commit": "fa66fa47b0fb01d7266e371d9425e92e39c0e9ae",
+  "patch_sha256": "162aedb20f23eed63bc15031f6e2b561cc6e06080acf9fd2555d47fbbd215acc",
+  "delta_sha256": "6ee9ab7d19264dc89ed8b715b8c310fdf1ba58600c56d8cce9a3def25f50e049",
+  "incremental_changed_files": 9,
+  "combined_changed_files": 12,
+  "grant_tests": {
+    "pass": 21,
+    "fail": 0
+  },
+  "full_regression": {
+    "pass": 360,
+    "fail": 0,
+    "includes_grant_and_preview_tests": true
+  },
+  "build": {
+    "status": "PASS_TWO_IDENTICAL_LOCAL_BUILDS",
+    "source_fingerprint": "7ef347305f94a88d04d80cdeb5d60bc5da3dc08e76ed7d1a8ac18a3663a21932",
+    "source_files": 83,
+    "bundle_sha256": "07130ed88b76876e21b34cb0438551f8a95c9b9750b313d0e03d25ac49142ad3",
+    "published": false
+  },
+  "synthetic_UI_confirmation_protocol_tested": true,
+  "actual_owner_confirmation_performed": false,
+  "actual_isolated_restore_after_later_revocation": "PASS_OLD_POLICY_NOT_CURRENT",
+  "apply_checks": "PASS_BASE_AND_PREVIOUS_CANDIDATE",
+  "reverse_check": "PASS_CHECK_ONLY_NO_ROLLBACK",
+  "production_changes": false,
+  "real_policy_or_task_writes": 0,
+  "new_actions_jobs": 0,
+  "SDK_or_provider_calls": 0,
+  "dispatch_token_issuer_implemented": false,
+  "transport_implemented": false,
+  "native_MCP_catalog_changed": false
+}
