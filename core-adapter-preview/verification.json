@@ -1,0 +1,35 @@
+{
+  "format": "gptmax.core-preview-verification.v1",
+  "status": "PASS_ISOLATED_READONLY_PREVIEW_NOT_DISPATCH",
+  "base_commit": "7a6ba76696ac004afb61d6319f7b6e4c84f68e4e",
+  "candidate_commit": "446f42b766a09f3d8f32390ee76e1de45a938399",
+  "patch_sha256": "b63c4d00519b89cc4ec405e2871290544674f38550b2d6430c31522a8b43343c",
+  "changed_files": 4,
+  "targeted_tests": {
+    "pass": 19,
+    "fail": 0
+  },
+  "full_regression": {
+    "pass": 339,
+    "fail": 0,
+    "includes_targeted_tests": true
+  },
+  "build": {
+    "status": "PASS_TWO_IDENTICAL_LOCAL_BUILDS",
+    "source_fingerprint": "8c5b37a10de213595b182c3e3293d38d777c28a473d9afefb94924199006d323",
+    "bundle_sha256": "e31acf1e01cf9c1b4cf24af8aa1c50e70fbd2113c937a9fc0589f56db9da9708",
+    "source_files": 78,
+    "published": false,
+    "production_build_identity_unchanged": true
+  },
+  "apply_check_on_base": "PASS_READONLY_CHECK_NO_APPLICATION",
+  "reverse_check_on_candidate": "PASS_READONLY_CHECK_NO_ROLLBACK",
+  "production_source_or_config_changed": false,
+  "deployed": false,
+  "sdk_executed_in_this_stage": false,
+  "actions_jobs_started": 0,
+  "real_Agent_tasks_created_or_transitioned": 0,
+  "native_MCP_catalog_changed": false,
+  "synthetic_fixtures_only": true,
+  "flag_in_production": "NOT_SET_BY_THIS_STAGE"
+}
