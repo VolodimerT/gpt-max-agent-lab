@@ -1,0 +1,56 @@
+{
+  "format": "gptmax.sdk-broker-v2-candidate-verification.v1",
+  "status": "PASS_LOCAL_CONTRACT_FIXTURE_NOT_ACTUAL_SDK_BROKER",
+  "base_commit": "96f89d992dcb0f65f69758a08d7e94030b06030f",
+  "candidate_commit": "2df6394bebd4e514df80e531f772be5929f2a891",
+  "patch_sha256": "429b7f3a09c3ce2ba08ba8c6a9852c1e7db79ccf90d3568dc3a85785533cd2a5",
+  "targeted": {
+    "passed": 26,
+    "failed": 0
+  },
+  "full": {
+    "passed": 466,
+    "failed": 0,
+    "includes_targeted": true,
+    "exit_code": 0
+  },
+  "build": {
+    "status": "PASS_TWO_IDENTICAL_LOCAL_BUILDS",
+    "fingerprint": "d2000ad0e0e82b37f34ac8289a83f857ba170ee3969375e3ee6c90e864a2d71a",
+    "files": 96,
+    "bundle_sha256": "38ead695c5576435d7bc18af3582603432b318891bb65b1dff58ad8df94a85d2",
+    "published": false,
+    "experimental_host_source_pins": "source-pins.json"
+  },
+  "protocol_fixture_verifier": {
+    "status": "PASS_SYNTHETIC_V2_SIGNED_TRANSCRIPT_CYCLE",
+    "mode": "contract_fixture",
+    "capability_id": "70ee109273474643a4ba8fa1d9eead20",
+    "run_id": "78fa294ae1274d1a870f982c092b6a51",
+    "result_sha256": "19c9a693d573db52ac6c724e2a25fd7193a78cdbd82290705da15086043da1f0",
+    "receipt_sha256": "1929bb76c7414da15431a986ecb562799f0ef81acb0ddaad2a818f16e4bc21e6",
+    "transcript_sha256": "9a0d91139002dcf6941c26e57ba1abf3ab8d506d222a8352005d8fe77e2a29a1",
+    "SDK_execution_reported": false,
+    "SDK_execution_attested": false,
+    "LLM_executed": false,
+    "production": false,
+    "task_transition": false
+  },
+  "actual_SDK_Broker_v2": "NOT_RUN",
+  "sdk_v2_activation_outside_tests": false,
+  "new_Actions_jobs": 0,
+  "total_historical_Actions_runs": 4,
+  "last_actual_standalone_sdk_run": 40558397092,
+  "new_SDK_calls": 0,
+  "provider_calls": 0,
+  "real_grants": 0,
+  "production_changes": false,
+  "NOT_VERIFIED": [
+    "actual SDK through v2 Broker/Core acceptance",
+    "OS sandbox and privileged host resistance",
+    "production PKI/rotation",
+    "all stores plus anchor rollback",
+    "cross-process SDK RunState recovery",
+    "real user tasks or autonomous dispatch"
+  ]
+}
