@@ -1,8 +1,8 @@
-# Source integrity follow-up — core 432451cf53b2921c69d983e8da60226fc62014dc
+# Source integrity follow-up — core 96f89d992dcb0f65f69758a08d7e94030b06030f
 
-26/26 targeted and439/439 full local PASS;two identical builds. Fixes clean-status hidden source substitution and stale Python bytecode reads. See verification.json security_fix and docs inside cumulative patch. Actual SDK NOT_RUN. Inert Git fixtures are never imported as SDK. Historical signed wire evidence below belongs to prior core52435944 and is not rebound to this commit; the updated runtime is separately contract-smoke tested.
+27/27 targeted and440/440 full local PASS;two identical builds. Fixes clean-status hidden source substitution and stale Python bytecode reads. See verification.json security_fix and docs inside cumulative patch. Actual SDK NOT_RUN. Inert Git fixtures are never imported as SDK. Historical signed wire evidence below belongs to prior core52435944 and is not rebound to this commit; the updated runtime is separately contract-smoke tested.
 
-Apply ONLY the cumulative805→432451cf53b2921c69d983e8da60226fc62014dc delta with current SHA, not the prior delta on top. Lab main/PR5/PR6/production unchanged; no merge/job registration/dispatch. Owner gate remains a separate exact decision for Lab-only merge/registration and ONE fourth free-only job after fresh quota/blocked-overage verification. No real model/provider/grant/private export.
+Apply ONLY the cumulative805→96f89d992dcb0f65f69758a08d7e94030b06030f delta with current SHA, not the prior delta on top. Lab main/PR5/PR6/production unchanged; no merge/job registration/dispatch. Owner gate remains a separate exact decision for Lab-only merge/registration and ONE fourth free-only job after fresh quota/blocked-overage verification. No real model/provider/grant/private export.
 
 ---
 

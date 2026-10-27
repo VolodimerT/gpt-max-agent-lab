@@ -1,6 +1,6 @@
 // Trusted host configuration only. No shell, user-selected commands, keys, provider or automatic fallback.
 import {spawn,execFile} from 'node:child_process';
-import {readFile,realpath,mkdtemp,rm,readdir} from 'node:fs/promises';
+import {readFile,realpath,mkdtemp,rm,readdir,lstat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import {dirname,join,resolve} from 'node:path';
@@ -11,9 +11,10 @@ export const LOCK_SHA='92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa
 const cleanEnv=python=>({PATH:dirname(python),LANG:'C.UTF-8',LC_ALL:'C.UTF-8',PYTHONDONTWRITEBYTECODE:'1',OPENAI_AGENTS_DISABLE_TRACING:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null'});
 const run=(path,args,env)=>new Promise((ok,no)=>execFile(path,args,{env,timeout:5000,maxBuffer:65536},(err,out)=>err?no(Object.assign(Error('preflight_command_failed'),{code:'preflight_command_failed'})):ok(out.trim())));
 async function sourceFiles(root,path='src'){
+ must(!(await lstat(join(root,path))).isSymbolicLink(),'sdk_transport_source_symlink');
  const files=[];for(const e of await readdir(join(root,path),{withFileTypes:true})){
   must(!e.isSymbolicLink(),'sdk_transport_source_symlink');must(e.name!=='__pycache__'&&!/\.py[co]$/.test(e.name),'sdk_transport_source_bytecode');
-  if(e.isDirectory())files.push(...await sourceFiles(root,path+'/'+e.name));else files.push(path+'/'+e.name);
+  must(e.isDirectory()||e.isFile(),'sdk_transport_source_type');if(e.isDirectory())files.push(...await sourceFiles(root,path+'/'+e.name));else files.push(path+'/'+e.name);
  }return files;
 }
 // Compare bytes against the pinned commit tree, never index/worktree status hints.

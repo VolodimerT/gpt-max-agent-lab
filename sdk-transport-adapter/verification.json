@@ -3,34 +3,35 @@
   "status": "PASS_SOURCE_BYTE_INTEGRITY_SYNTHETIC_TRANSPORT_REAL_SDK_NOT_RUN",
   "base_commit": "805725b89e2ccee7a3553210f86776cfa1b93412",
   "previous_core_commit": "52435944d27e9756be4cda47ebf3e382502a4c5d",
-  "candidate_commit": "432451cf53b2921c69d983e8da60226fc62014dc",
+  "candidate_commit": "96f89d992dcb0f65f69758a08d7e94030b06030f",
   "branch": "experiment/sdk-source-integrity",
   "changed_files_vs_prior": 4,
   "changed_files_vs_base": 12,
-  "patch_sha256": "e14ffde099716520aad1194787bafa073d756944dc6c62562114cf5e468815aa",
+  "patch_sha256": "b7a7f351423055a3a349092cbc092ba8c1c397b94ea9af63128cea0edd1d49f5",
   "targeted_tests": {
-    "pass": 26,
+    "pass": 27,
     "fail": 0,
     "exit_code": 0
   },
   "full_regression": {
-    "pass": 439,
+    "pass": 440,
     "fail": 0,
     "exit_code": 0,
     "includes_targeted": true
   },
   "build": {
     "status": "PASS_TWO_IDENTICAL_LOCAL_BUILDS",
-    "source_fingerprint": "884b7a55ed5e106841f82977570762064eb66de597f4f48d0cb4e8d6fef4e065",
+    "source_fingerprint": "fc769d2b8c1dab6817b0c3b4cf6029318ecc96142dcef86fa642473a9bd5b7ff",
     "source_files": 94,
-    "bundle_sha256": "30017e9605263cacd1b9d5f431a42d60de14a631e6de9e4668a3b9e97ce2f6bc",
+    "bundle_sha256": "259c290e594258e3f0220670c8f2ff998432bcce8c1cb50b0d0c9f7388db4a79",
     "published": false,
-    "host_sources": "separate Git/file SHA pins; experimental host files not in Worker manifest"
+    "host_sources": "separate Git/file SHA pins;host sources excluded from Worker manifest"
   },
   "security_fix": [
     "raw import source bytes compared with pinned Git tree, not index/status hints",
     "replace refs ignored; source symlinks/extra ignored imports/bytecode caches refused",
-    "Python -I/-B with fresh empty private pycache_prefix"
+    "Python -I/-B with fresh empty private pycache_prefix",
+    "src root symlink and FIFO/special files refused before reading"
   ],
   "bytecode_control": {
     "status": "PASS_STDLIB_BYTECODE_CONTROL",
@@ -137,8 +138,8 @@
   "packaged_contract_verifier": {
     "status": "PASS_TRANSPORT_FORMAT_AND_BINDINGS",
     "mode": "contract_fixture",
-    "request_sha256": "2917ed1d67bc0dcd393b2b1c501c160ca08f1b265eba98640dd10bb7a69833e3",
-    "response_sha256": "1c9602bdc188486755e4b1d43411ae067a10d105e5a254ed3c932221e55daa63",
+    "request_sha256": "8e3bccbc482ea86e71453e7188342f6747b057c3fe98f72f36e17cdc7064708f",
+    "response_sha256": "45279d72844011492f60140f6e2ae2eedab35626871b868014049eb5d2b36749",
     "SDK_execution_reported": false,
     "SDK_execution_attested": false,
     "execution_authorized": false,
@@ -146,11 +147,13 @@
     "production": false
   },
   "runtime_file_sha256": {
-    "sdk-transport.mjs": "10d62b777e75967e4bb3acda902583b02bd778b7457867019b755e08dcb5b98a",
+    "sdk-transport.mjs": "029483cd2f39dd421723f7051469c43c65b398a5640b93e1f1b4e8a560a37825",
     "sdk-child.py": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
     "contract.mjs": "d7fb4afa8b784df549bc3b8e0efc97e83564271762b8ebd3ff738a2f2a7d2858",
     "requirements-sdk.lock": "92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9",
     "verify-sdk-transport.mjs": "b92aefd3b349e40827aa944780165b343b5f31e9b15ba4b4368a01c839ddc0f8",
     "sdk-transport-smoke.mjs": "a6096c47f8ccf314141e43c6eadebbf662a91b24ebc6e5e84d66fc80617d3bb4"
-  }
+  },
+  "intermediate_commit_preserved": "432451cf53b2921c69d983e8da60226fc62014dc",
+  "intermediate_lab_commit_preserved": "fccb5e86a678ae838fd7c641128ed8e584882535"
 }

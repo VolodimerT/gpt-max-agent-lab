@@ -1,6 +1,6 @@
 diff --git a/docs/SDK-TRANSPORT-ADAPTER-CANDIDATE.md b/docs/SDK-TRANSPORT-ADAPTER-CANDIDATE.md
 new file mode 100644
-index 0000000..d5cc335
+index 0000000..202d750
 --- /dev/null
 +++ b/docs/SDK-TRANSPORT-ADAPTER-CANDIDATE.md
 @@ -0,0 +1,60 @@
@@ -61,7 +61,7 @@ index 0000000..d5cc335
 +
 +## Source integrity follow-up (27.10.2026)
 +
-+The earlier status-based source check could miss modified tracked files hidden by Git index hints, and skipped __pycache__ directories even though Python -B permits reading existing bytecode. The follow-up compares each file's raw blob OID with the pinned commit tree, ignores replace refs, rejects bytecode caches/import symlinks/extra ignored files and launches Python with a fresh private pycache_prefix and writes disabled. Six added tests use inert synthetic Git repositories, not a fabricated SDK import. They demonstrate clean-status substitutions and refusal, including replace refs, plus actual stdlib child cache configuration.
++The earlier status-based source check could miss modified tracked files hidden by Git index hints, and skipped __pycache__ directories even though Python -B permits reading existing bytecode. The follow-up compares each file's raw blob OID with the pinned commit tree, ignores replace refs, rejects bytecode caches/import symlinks/extra ignored files and launches Python with a fresh private pycache_prefix and writes disabled. Seven added tests use inert synthetic Git repositories, not a fabricated SDK import. They demonstrate clean-status substitutions and refusal, including replace refs, plus actual stdlib child cache configuration. The src root itself cannot be a symlink, and special files are refused before reading.
 +
 +This does not attest an immutable filesystem or dependency environment: a privileged/concurrent host writer, startup site customization, native extensions and mutable site-packages remain outside the proved boundary. The separately authorized clean runner must install the frozen hashes; OS sandbox/immutable image is still NOT_VERIFIED. No actual new SDK import/run, Actions job, Lab merge, workflow registration or production change is made by this follow-up.
 diff --git a/experimental/protected-execution/broker.mjs b/experimental/protected-execution/broker.mjs
@@ -1088,13 +1088,13 @@ index 0000000..c7b2afe
 +}
 diff --git a/experimental/protected-execution/sdk-transport.mjs b/experimental/protected-execution/sdk-transport.mjs
 new file mode 100644
-index 0000000..5cb9fc0
+index 0000000..6ced02f
 --- /dev/null
 +++ b/experimental/protected-execution/sdk-transport.mjs
-@@ -0,0 +1,101 @@
+@@ -0,0 +1,102 @@
 +// Trusted host configuration only. No shell, user-selected commands, keys, provider or automatic fallback.
 +import {spawn,execFile} from 'node:child_process';
-+import {readFile,realpath,mkdtemp,rm,readdir} from 'node:fs/promises';
++import {readFile,realpath,mkdtemp,rm,readdir,lstat} from 'node:fs/promises';
 +import {createHash} from 'node:crypto';
 +import {tmpdir} from 'node:os';
 +import {dirname,join,resolve} from 'node:path';
@@ -1105,9 +1105,10 @@ index 0000000..5cb9fc0
 +const cleanEnv=python=>({PATH:dirname(python),LANG:'C.UTF-8',LC_ALL:'C.UTF-8',PYTHONDONTWRITEBYTECODE:'1',OPENAI_AGENTS_DISABLE_TRACING:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null'});
 +const run=(path,args,env)=>new Promise((ok,no)=>execFile(path,args,{env,timeout:5000,maxBuffer:65536},(err,out)=>err?no(Object.assign(Error('preflight_command_failed'),{code:'preflight_command_failed'})):ok(out.trim())));
 +async function sourceFiles(root,path='src'){
++ must(!(await lstat(join(root,path))).isSymbolicLink(),'sdk_transport_source_symlink');
 + const files=[];for(const e of await readdir(join(root,path),{withFileTypes:true})){
 +  must(!e.isSymbolicLink(),'sdk_transport_source_symlink');must(e.name!=='__pycache__'&&!/\.py[co]$/.test(e.name),'sdk_transport_source_bytecode');
-+  if(e.isDirectory())files.push(...await sourceFiles(root,path+'/'+e.name));else files.push(path+'/'+e.name);
++  must(e.isDirectory()||e.isFile(),'sdk_transport_source_type');if(e.isDirectory())files.push(...await sourceFiles(root,path+'/'+e.name));else files.push(path+'/'+e.name);
 + }return files;
 +}
 +// Compare bytes against the pinned commit tree, never index/worktree status hints.
@@ -1237,13 +1238,13 @@ index e079833..8ae61ce 100644
   chain(e.core_events);chain(e.broker_events);
 diff --git a/test/sdk-transport.test.mjs b/test/sdk-transport.test.mjs
 new file mode 100644
-index 0000000..babe247
+index 0000000..2ea1a1b
 --- /dev/null
 +++ b/test/sdk-transport.test.mjs
-@@ -0,0 +1,111 @@
+@@ -0,0 +1,116 @@
 +import test,{before,after} from 'node:test';
 +import assert from 'node:assert/strict';
-+import {readFile,writeFile,mkdir,mkdtemp,rm,symlink} from 'node:fs/promises';
++import {readFile,writeFile,mkdir,mkdtemp,rm,symlink,rename} from 'node:fs/promises';
 +import {join} from 'node:path';
 +import {tmpdir} from 'node:os';
 +import {execFileSync} from 'node:child_process';
@@ -1351,6 +1352,11 @@ index 0000000..babe247
 +});
 +test('actual Python child uses empty private bytecode prefix with writes disabled',async()=>{
 + await faultRunner('cache',extra=>transportFixture(async({transport,context})=>{const r=await transport.execute(context);assert.equal(r.sdk_runtime_executed,false);assert.equal(transport.spawned,1);},extra));
++});
++
++test('source root symlink and special import files are refused before reading/importing',async()=>{
++ await sourceFixture(async({root,commit})=>{await rename(join(root,'src'),join(root,'original-src'));await symlink(join(root,'original-src'),join(root,'src'));await assert.rejects(verifySdkSourceTree(root,{commit}),/sdk_transport_source_symlink/);});
++ await sourceFixture(async({root,commit})=>{execFileSync('/usr/bin/mkfifo',[join(root,'src/agents/fifo.py')]);await assert.rejects(verifySdkSourceTree(root,{commit}),/sdk_transport_source_type/);});
 +});
 diff --git a/test/sdk-transport/fixture.mjs b/test/sdk-transport/fixture.mjs
 new file mode 100644
