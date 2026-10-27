@@ -13,7 +13,14 @@
   "quota_read_capability": "VERIFIED_SEPARATELY_IN_AUTHENTICATED_GITHUB_UI",
   "repo_created": true,
   "single_job_guard": "github.run_number == 2 && github.run_attempt == 1 && inputs.lifecycle_stage_confirmed == true",
-  "lifecycle_executed": false,
-  "lifecycle_job_authorized": false,
-  "observed_sdk_result_file_sha256": "1ad118a0d563b9178ddfe6a055fbd4e44e4094811e3d47808dbcfcb67c5356ac"
+  "lifecycle_executed": true,
+  "lifecycle_job_authorized": true,
+  "observed_sdk_result_file_sha256": "1ad118a0d563b9178ddfe6a055fbd4e44e4094811e3d47808dbcfcb67c5356ac",
+  "lifecycle_run_id": "40457743047",
+  "lifecycle_observed_result_sha256": "29253987d08d635b1b005cb5be758d92b916d2f4914dba51e2dea6dc3eb7e8ce",
+  "bridge_executed": false,
+  "bridge_job_authorized": false,
+  "lifecycle_authorization_used": true,
+  "bridge_prerequisite_run_id": "40457743047",
+  "bridge_workflow_guard": "new bridge-offline workflow run_number1/attempt1/private owner/main/exact commit/default-false free+bridge flags; requires separately authorized third Lab job"
 }
