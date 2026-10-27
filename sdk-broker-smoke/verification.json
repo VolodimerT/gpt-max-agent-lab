@@ -1,0 +1,40 @@
+{
+  "status": "PREPARED_NOT_SDK_EXECUTED",
+  "core_candidate": "2df6394bebd4e514df80e531f772be5929f2a891",
+  "lab_base": "ee0c0f6796c51973a698873c394a793440169749",
+  "runtime_source_files": 48,
+  "new_package_tests": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "mode": "contract_fixture"
+  },
+  "unchanged_core_tests_historical": {
+    "targeted": 26,
+    "full": 466,
+    "rerun": false
+  },
+  "manifest_sha256": "5666e53907efbc71a860e1b397084c275647cadaeb8cef6b79ced029e7b3e208",
+  "workflow_sha256": "55a7ac8557e6bbb21a95491caab3850f219ec56de4f2890d4b18d141140729d6",
+  "fixture_proof": {
+    "status": "PASS_SYNTHETIC_V2_SIGNED_TRANSCRIPT_CYCLE",
+    "mode": "contract_fixture",
+    "capability_id": "54f9037006684cc98e11aaedd544c74b",
+    "run_id": "3790c990731a43ddb481231069bd4b59",
+    "result_sha256": "1e873c3c3ba7b0327025016fb9fffe52c2a88290fb65119a289ff7e27d723110",
+    "receipt_sha256": "df34b874c832693c88d184004c46e0feb5b961707d41ad75c0149a0c626800a5",
+    "transcript_sha256": "2cd1ed402da6b751ae4d0fffd75d0493fd2d62c260bb184b54abccb5ab33bb91",
+    "SDK_execution_reported": false,
+    "SDK_execution_attested": false,
+    "LLM_executed": false,
+    "production": false,
+    "task_transition": false
+  },
+  "SDK_execution": "NOT_RUN_via_v2_Broker",
+  "new_actions_jobs": 0,
+  "total_historical_actions_runs": 4,
+  "new_provider_calls": 0,
+  "actual_expenses": "UNKNOWN",
+  "production_changed": false,
+  "workflow_registered": false
+}
