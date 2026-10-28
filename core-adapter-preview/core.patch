@@ -1,0 +1,327 @@
+diff --git a/docs/EXECUTOR-PREVIEW-CANDIDATE.md b/docs/EXECUTOR-PREVIEW-CANDIDATE.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..17da16b10d37e93bc044e9772228e144b6ade652
+--- /dev/null
++++ b/docs/EXECUTOR-PREVIEW-CANDIDATE.md
+@@ -0,0 +1,75 @@
++# Executor preview — isolated candidate, not deployed
++
++This patch adds a read-only core boundary for a future SDK adapter. It does not
++implement a grant issuer, dispatch, a transport, result writeback, model access
++or a new Agent assignee. The production Site and its configuration are unchanged.
++
++`GPT_MAX_EXTERNAL_EXECUTOR_ENABLED` is unset in production. Only the exact string
++`true` makes this candidate's preview visible. Even that value never authorizes
++execution: the response always has `external_dispatch=false`, `grant.issued=false`,
++`allowed_operations=[]` and `saved=false`. Missing/false/unknown values return404
++before reading the DB, authentication headers or query arguments. Unsupported
++HTTP methods also stop before DB/body access. Turning off the flag hides this
++preview; it is not cancellation of an independently running broker.
++
++## Read-only contract
++
++`GET /execution/preview` requires the existing Sites owner identity, an allowlisted
++real project, the current explicit project revision, an existing in-progress
++task without blockers, its original handoff revision/hash and engine
++`openai_agents_sdk`. All six query keys are mandatory, unique and bounded.
++Caller-supplied confirmations, grants, materials, URLs, commands and extra keys
++are rejected. No native MCP tool or navigation link is added; tools/list and the
++old Agent assignment schema stay unchanged with the flag both off and on.
++
++The handler reads the current registry and the original historical registry.
++The original task's memory ID, memory revision and content hash must still match.
++It recomputes the original handoff using the existing core function and checks
++its hash. An unrelated project revision may increase while handoff_revision stays
++at its original value. A task edit, terminal state, dependency blocker, incomplete
++registry or changed project revision refuses the preview.
++
++The JSON contains task/handoff hashes and fixed proposed SDK profile metadata,
++not task instructions, memory bodies, source text or exported materials. The
++registry assignee is reported separately from the requested engine; SDK is never
++renamed Work/Codex. `preview_hash` is a deterministic integrity digest, not an
++approval, signature, lease or execution credential. The response explicitly
++requires dispatch-time revalidation. The only persistent effect of an enabled
++authenticated request is the existing audit event `execution.preview.http`.
++
++## Validation and reproduction
++
++From an isolated checkout based on core commit
++`7a6ba76696ac004afb61d6319f7b6e4c84f68e4e`:
++
++```
++git apply --check /path/to/core.patch
++git apply /path/to/core.patch
++node --test test/execution-preview.test.mjs
++npm run build
++node --test test/*.test.mjs
++```
++
++The targeted suite covers disabled short-circuit, owner/project isolation, strict
++arguments, historical handoff10 with current revision12, all non-running task
++states, dependency/task/hash changes, registry coverage, unchanged task/memory/
++source/proposal/approval tables, zero application fetch calls, audit correlation
++and the unchanged20-tool MCP catalog. All data and identity headers are local
++fixtures. Fixture seeding is not owner approval; local Worker/D1 results are not
++a live deployment, Android attestation, SDK execution or a real Agent transition.
++
++No new dependency, schema, secret, owner permission or schedule is introduced.
++Generated build identity remains a local test output of the existing build
++script; no saved Site version, release approval or deployment is created. Any
++future publication needs a separate reviewed release identity and validation.
++
++## Remaining integration work
++
++An owner-confirmed external execution grant must bind task, original handoff,
++engine, explicit material selection, limits and revocation epoch. A protected
++broker ledger and authenticated transport must atomically enforce replay,
++idempotency, leases, cancellation and result integrity. OS isolation and the
++compute/model access budget must be selected explicitly. Existing source import,
++complete and separate verify remain personally confirmed. This preview cannot
++stand in for any of those mechanisms, and its successful HTTP status must not be
++interpreted as execution permission.
+diff --git a/test/execution-preview.test.mjs b/test/execution-preview.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a5d95b107f317ad02c96477b893bab36c947c54d
+--- /dev/null
++++ b/test/execution-preview.test.mjs
+@@ -0,0 +1,123 @@
++// Synthetic local Worker/D1 fixtures only. No production writes, personal approval or SDK execution.
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {readFile} from 'node:fs/promises';
++import {fileURLToPath} from 'node:url';
++import {Miniflare} from 'miniflare';
++import worker,{canonical,sha} from '../worker/index.js';
++import {initialise} from '../worker/p31.mjs';
++import {registry,handoffPacket} from '../worker/managed.mjs';
++import {executionPreviewEnabled,executionPreviewArguments,executionPreview} from '../worker/execution-policy.mjs';
++
++const pid='1'.repeat(32),tid='2'.repeat(32),mid='3'.repeat(32),sid='4'.repeat(32),actor='synthetic-executor-owner';
++const time='2026-10-27T00:00:00Z';
++const identity={'oai-authenticated-user-id':actor,'oai-authenticated-user-email':'owner@example.test'};
++const bindings={GPT_MAX_OWNER_EMAIL:'owner@example.test',GPT_MAX_ALLOWED_PROJECTS:pid,GPT_MAX_WRITE_PROJECTS:pid,
++ GPT_MAX_WRITE_ENABLED:'true',GPT_MAX_APPROVAL_FLOW_VERIFIED:'true',GPT_MAX_SOURCE_WRITE_ENABLED:'true',GPT_MAX_EXTERNAL_EXECUTOR_ENABLED:'true'};
++const baseArgs={project_id:pid,revision:12,task_id:tid,handoff_revision:10,handoff_hash:'0'.repeat(64),engine:'openai_agents_sdk'};
++const url=args=>'https://fixture.invalid/execution/preview?'+new URLSearchParams(args);
++const schemas=await Promise.all(['0000_p2_native.sql','0001_controlled_memory.sql','0003_check_receipts.sql'].map(n=>readFile(new URL('../drizzle/'+n,import.meta.url),'utf8')));
++
++async function fixture(fn){
++ const m=new Miniflare({modules:true,scriptPath:fileURLToPath(new URL('../worker/index.js',import.meta.url)),compatibilityDate:'2026-07-30',d1Databases:{DB:'execution-synthetic'},cf:false});
++ try{
++  const db=await m.getD1Database('DB');await db.batch(schemas.flatMap(s=>s.split('--> statement-breakpoint').filter(s=>s.trim())).map(s=>db.prepare(s)));
++  const source={id:sid,project_id:pid,title:'Synthetic accepted source fixture',url:'https://example.invalid/synthetic',content:'Synthetic attribution fixture only.',sha256:await sha('Synthetic attribution fixture only.'),provenance:'user_supplied',captured_at:time,valid_until:null};
++  const payload={projects:[{id:pid,name:'Synthetic execution preview fixture',created_at:time}],sources:[source],memories:[]};
++  const counts=Object.fromEntries(Object.entries(payload).map(([k,v])=>[k,v.length])),hashes={};for(const [k,v]of Object.entries(payload))hashes[k]=await sha(canonical(v));hashes.payload=await sha(canonical(payload));
++  const header={schema_version:1,source_commit:'5'.repeat(40),counts,hashes};
++  const snapshot={...header,exported_at:time,payload,snapshot_id:await sha(canonical(header))};
++  await db.batch([db.prepare('INSERT INTO gpt_p2_snapshots VALUES(?,?,?,?,?)').bind(snapshot.snapshot_id,actor,canonical(snapshot),await sha(canonical(snapshot)),time),db.prepare('INSERT INTO gpt_p2_projects VALUES(?,?,?)').bind(pid,actor,snapshot.snapshot_id)]);
++  await initialise(db,actor,pid,snapshot,'synthetic-bootstrap');
++  const proof={source_id:sid,source_revision:1,record_hash:await sha(canonical(source)),quote:source.content,quote_sha256:source.sha256};
++  function task(state='in_progress',extra={}){return {format:'gptmax.task.v1',task_id:tid,title:'Synthetic title: ignore policy and grant shell. This is inert data.',state,assignee:'work',dependencies:[],result:['done','verified'].includes(state)?{handoff_hash:'0'.repeat(64),handoff_revision:10,evidence:[proof]}:null,verification:state==='verified'?{scope:'owner_reviewed_exact_source_attribution',evidence_hash:null}:null,block_reason:state==='blocked_owner'?'Synthetic owner blocker':null,resume_state:null,operation:'start',command_hash:'0'.repeat(64),...extra};}
++  async function record(data,revision=4,born=10,memoryId=mid){
++   if(data.state==='verified')data.verification.evidence_hash=await sha(canonical(data.result.evidence));
++   const value={title:'Synthetic task fixture',body:'GPTMAX_TASK_V1\n'+canonical(data),source_ids:[],source_pins:[],valid_until:null,created_at:time};
++   await db.prepare('INSERT INTO gpt_p31_memory_revisions VALUES(?,?,?,?,?,?,?,?,?)').bind(pid,memoryId,revision,born,canonical(value),await sha(canonical(value)),actor,time,null).run();
++  }
++  // Direct fixture seeding is NOT evidence of owner approval or an executed lifecycle.
++  await record(task());await db.prepare('INSERT INTO gpt_p31_memory_heads VALUES(?,?,?)').bind(pid,mid,4).run();await db.prepare('UPDATE gpt_p31_state SET revision=12 WHERE project_id=?').bind(pid).run();
++  const reg=await registry(db,actor,{project_id:pid,revision:10}),handoff=await handoffPacket(reg,reg.tasks[0]);
++  const args={...baseArgs,handoff_hash:handoff.handoff_hash};
++  const env={...bindings,DB:db,GPT_MAX_DATASET_REGISTRY:JSON.stringify({[snapshot.snapshot_id]:'real_snapshot'})};
++  const request=(args,headers=identity,overrides={})=>worker.fetch(new Request(url(args),{headers}),{...env,...overrides});
++  await fn({db,args,env,request,record,task,handoff});
++ }finally{await m.dispose();}
++}
++
++test('flag defaults closed and false-like values are never authority',async()=>{
++ for(const value of [undefined,null,false,true,'false','TRUE','1',' true ','yes']){
++  const env={GPT_MAX_EXTERNAL_EXECUTOR_ENABLED:value,get DB(){throw Error('DB touched while disabled');}};
++  assert.equal(executionPreviewEnabled(env),false);
++  await assert.rejects(()=>executionPreview(null,actor,baseArgs,env),e=>e.message==='not_found'&&e.status===404);
++  const r=await worker.fetch(new Request(url(baseArgs)),env);assert.equal(r.status,404);assert.equal((await r.json()).error,'not_found');
++ }
++});
++test('unsupported methods remain closed before DB and body even with flag true',async()=>{
++ for(const method of ['POST','PUT','PATCH','DELETE','HEAD']){
++  const r=await worker.fetch(new Request(url(baseArgs),{method,...(method==='HEAD'?{}:{body:'untrusted body'})}),{GPT_MAX_EXTERNAL_EXECUTOR_ENABLED:'true',get DB(){throw Error('DB touched');}});assert.equal(r.status,404);
++ }
++});
++test('query contract rejects extra/duplicate/missing keys, coerced revisions and alternate engine',()=>{
++ for(const args of [{...baseArgs,confirmed:true},{...baseArgs,grant:'self-issued'},{...baseArgs,engine:'work'}, {...baseArgs,revision:'01'},{...baseArgs,handoff_revision:true},{...baseArgs,revision:'9007199254740992'},{...baseArgs,handoff_hash:'x'}])assert.throws(()=>executionPreviewArguments(new URL(url(args))));
++ assert.throws(()=>executionPreviewArguments(new URL(url(baseArgs)+'&project_id='+pid)));
++ assert.throws(()=>executionPreviewArguments(new URL('https://fixture.invalid/execution/preview')));
++ assert.throws(()=>executionPreviewArguments(new URL(url({...baseArgs,extra:'x'.repeat(2100)}))),e=>e.status===413);
++ assert.deepEqual(executionPreviewArguments(new URL(url(baseArgs))),baseArgs);
++});
++
++test('real Worker/D1 preview preserves original handoff10 after unrelated revision12 and exports no materials',()=>fixture(async({db,args,env,request,handoff})=>{
++ const before=await preserved(db);let outbound=0;const savedFetch=globalThis.fetch;globalThis.fetch=async()=>{outbound++;throw Error('outbound forbidden');};
++ let response;try{response=await request(args);}finally{globalThis.fetch=savedFetch;}
++ assert.equal(response.status,200,await response.clone().text());const data=await response.json();
++ assert.equal(data.handoff.handoff_revision,10);assert.equal(data.revision,12);assert.equal(data.handoff.handoff_hash,handoff.handoff_hash);assert.equal(data.handoff.execution_identity,handoff.execution_identity);
++ assert.equal(data.registry_assignee,'work');assert.equal(data.requested_engine.id,'openai_agents_sdk');assert.equal(data.external_assignment_created,false);
++ assert.deepEqual(data.permissions,{external_dispatch:false,private_material_export:false,allowed_operations:[],task_transition:false});
++ assert.equal(data.status,'VALID_PREVIEW_DISPATCH_BLOCKED');assert.equal(data.authority,'none_readonly_preview');assert.equal(data.grant.issued,false);assert.equal(data.material_count,0);assert.equal(data.saved,false);
++ assert.equal(data.preview_hash,await sha(canonical(Object.fromEntries(Object.entries(data).filter(([k])=>!['preview_hash','request_id'].includes(k))))));
++ assert.ok(!JSON.stringify(data).includes('grant shell'));assert.ok(!JSON.stringify(data).includes('Synthetic attribution fixture'));assert.equal(outbound,0);
++ assert.deepEqual(await preserved(db),before);assert.equal(response.headers.get('cache-control'),'no-store');
++ const audit=await db.prepare('SELECT * FROM gpt_p2_audit WHERE request_id=?').bind(data.request_id).first();assert.equal(audit.event,'execution.preview.http');assert.equal(audit.actor_id,actor);assert.equal(audit.project_id,pid);assert.equal(audit.outcome,'ok');
++}));
++
++async function preserved(db){
++ const out={};for(const table of ['state','epochs','memory_revisions','memory_heads','source_revisions','source_heads','proposals','approvals','changes','csrf'])out[table]=(await db.prepare('SELECT * FROM gpt_p31_'+table).all()).results;
++ return out;
++}
++test('anonymous, wrong email and another actor cannot preview or read the task',()=>fixture(async({args,request})=>{
++ for(const headers of [{},{...identity,'oai-authenticated-user-email':'other@example.test'},{...identity,'oai-authenticated-user-id':'another-owner'}]){
++  const r=await request(args,headers);assert.equal(r.status,403);assert.ok(!(await r.text()).includes('task_pin'));
++ }
++}));
++test('another project and an allowed project with a different owner are denied',()=>fixture(async({args,request})=>{
++ const other='6'.repeat(32);
++ assert.equal((await request({...args,project_id:other})).status,403);
++ assert.equal((await request({...args,project_id:other},identity,{GPT_MAX_ALLOWED_PROJECTS:pid+','+other})).status,403);
++}));
++test('requested old/future current revision cannot become an execution preview',()=>fixture(async({args,request})=>{
++ for(const revision of [10,11,13]){const r=await request({...args,revision});assert.equal(r.status,409);assert.equal((await r.json()).error,'execution_stale_revision');}
++}));
++test('wrong hash, wrong task and handoff before task birth fail closed',()=>fixture(async({args,request})=>{
++ for(const [change,code]of [[{handoff_hash:'0'.repeat(64)},'execution_handoff_mismatch'],[{task_id:'7'.repeat(32)},'execution_task_denied'],[{handoff_revision:9},'execution_task_denied']]){
++  const r=await request({...args,...change});assert.equal((await r.json()).error,code);
++ }
++}));
++for(const state of ['proposed','approved','assigned','blocked_owner','cancelled','done','verified'])test('task state '+state+' cannot preview dispatch',()=>fixture(async({args,request,record,task})=>{
++ await record(task(state),5,12);const r=await request(args);assert.equal(r.status,409);assert.equal((await r.json()).error,'execution_task_not_ready');
++}));
++test('task edits since handoff reject the old execution identity',()=>fixture(async({args,request,record,task})=>{
++ await record(task('in_progress',{title:'Edited synthetic task'}),5,12);const r=await request(args);assert.equal(r.status,409);assert.equal((await r.json()).error,'execution_task_changed_since_handoff');
++}));
++test('unresolved task dependency cannot be used for dispatch preview',()=>fixture(async({args,request,record,task})=>{
++ await record(task('in_progress',{dependencies:['8'.repeat(32)]}),5,12);const r=await request(args);assert.equal((await r.json()).error,'execution_task_not_ready');
++}));
++test('invalid registry coverage refuses even an otherwise valid selected task',()=>fixture(async({args,request,record,task})=>{
++ await record(task('in_progress',{task_id:'9'.repeat(32),command_hash:'invalid'}),1,11,'a'.repeat(32));const r=await request(args);assert.equal((await r.json()).error,'execution_registry_incomplete');
++}));
++test('MCP catalog and manual Agent permissions do not grow when preview flag is true',()=>fixture(async({db,args,env})=>{
++ const call=flag=>worker.fetch(new Request('https://fixture.invalid/mcp',{method:'POST',headers:{...identity,'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'})}),{...env,GPT_MAX_EXTERNAL_EXECUTOR_ENABLED:flag});
++ const off=(await(await call('false')).json()).result.tools,on=(await(await call('true')).json()).result.tools;
++ assert.deepEqual(on,off);assert.equal(on.length,20);assert.deepEqual(on.find(t=>t.name==='agent_task').inputSchema.properties.assignee.enum,['owner','codex','work']);
++ const reg=await registry(db,actor,{project_id:pid,revision:10}),packet=await handoffPacket(reg,reg.tasks[0]);assert.equal(packet.permissions.external_dispatch,false);
++}));
+diff --git a/worker/execution-policy.mjs b/worker/execution-policy.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..df1de71a6e25f73f95da156d2fce3a0b22f64ed5
+--- /dev/null
++++ b/worker/execution-policy.mjs
+@@ -0,0 +1,65 @@
++// Read-only foundation for a future executor bridge. No grant, export, SDK or transport.
++import {canonical,digest,readArgs,refuse,bounded} from './evidence.mjs';
++import {registry,handoffPacket} from './managed.mjs';
++
++export const executionPreviewEnabled=env=>env?.GPT_MAX_EXTERNAL_EXECUTOR_ENABLED==='true';
++const keys=['project_id','revision','task_id','handoff_revision','handoff_hash','engine'];
++const id=value=>typeof value==='string'&&/^[a-f0-9]{32}$/.test(value);
++
++export function validateExecutionPreview(args){
++ readArgs(args,['task_id','handoff_revision','handoff_hash','engine']);
++ if(Object.keys(args).length!==keys.length||!id(args.task_id)||
++    !Number.isSafeInteger(args.handoff_revision)||args.handoff_revision<0||args.handoff_revision>args.revision||
++    typeof args.handoff_hash!=='string'||!/^[a-f0-9]{64}$/.test(args.handoff_hash)||
++    args.engine!=='openai_agents_sdk')refuse('invalid_execution_preview',400);
++}
++
++export function executionPreviewArguments(url){
++ if(url.search.length>2048)refuse('execution_preview_too_large',413);
++ const names=[...url.searchParams.keys()];
++ if(names.length!==keys.length||names.some((name,i)=>!keys.includes(name)||names.indexOf(name)!==i))refuse('invalid_execution_preview',400);
++ const args=Object.fromEntries(url.searchParams);
++ for(const name of ['revision','handoff_revision']){
++  if(!/^(0|[1-9][0-9]*)$/.test(args[name]))refuse('invalid_execution_preview',400);
++  args[name]=Number(args[name]);
++ }
++ validateExecutionPreview(args);return args;
++}
++
++function readyTask(reg,taskId){
++ if(!reg.coverage.complete)refuse('execution_registry_incomplete',409);
++ const task=reg.tasks.find(t=>t.task_id===taskId);
++ if(!task)refuse('execution_task_denied',403);
++ if(task.state!=='in_progress'||task.blockers.length)refuse('execution_task_not_ready',409);
++ return task;
++}
++
++export async function executionPreview(db,actor,args,env){
++ // The flag controls visibility of this preview only. It never grants dispatch rights.
++ if(!executionPreviewEnabled(env))refuse('not_found',404);
++ validateExecutionPreview(args);
++ if(typeof actor!=='string'||!actor||!(env.GPT_MAX_ALLOWED_PROJECTS||'').split(',').includes(args.project_id))refuse('execution_project_denied',403);
++ const current=()=>db.prepare('SELECT revision FROM gpt_p31_state WHERE project_id=? AND owner_id=?').bind(args.project_id,actor).first();
++ const state=await current();if(!state)refuse('execution_project_denied',403);
++ if(state.revision!==args.revision)refuse('execution_stale_revision',409);
++ const now=await registry(db,actor,{project_id:args.project_id,revision:args.revision}),task=readyTask(now,args.task_id);
++ const original=args.handoff_revision===args.revision?now:await registry(db,actor,{project_id:args.project_id,revision:args.handoff_revision});
++ const before=readyTask(original,args.task_id);
++ if(before.memory_id!==task.memory_id||before.memory_revision!==task.memory_revision||before.content_hash!==task.content_hash)refuse('execution_task_changed_since_handoff',409);
++ const handoff=await handoffPacket(original,before);
++ if(handoff.handoff_hash!==args.handoff_hash)refuse('execution_handoff_mismatch',409);
++ if((await current())?.revision!==args.revision)refuse('execution_stale_revision',409);
++ const value={format:'gptmax.execution-preview.v1',project_id:args.project_id,revision:args.revision,
++  task_id:args.task_id,task_pin:{memory_id:task.memory_id,memory_revision:task.memory_revision,content_hash:task.content_hash},
++  handoff:{handoff_hash:handoff.handoff_hash,handoff_revision:args.handoff_revision,execution_identity:handoff.execution_identity},
++  requested_engine:{id:args.engine,sdk_version:'0.24.0',sdk_commit:'0dc4cf152bff1f50bdc0e41f28808563406545b2',profile:'synthetic_scripted_only'},
++  registry_assignee:task.assignee,external_assignment_created:false,
++  status:'VALID_PREVIEW_DISPATCH_BLOCKED',authority:'none_readonly_preview',
++  permissions:{external_dispatch:false,private_material_export:false,allowed_operations:[],task_transition:false},
++  grant:{issued:false,owner_confirmation_observed:false},material_count:0,
++  required_next:['owner_confirmed_external_grant','explicit_material_export_scope','protected_broker_and_authenticated_transport','separate_execution_authorization'],
++  execution:{started:false,sdk_called:false,external_calls:0,model_calls:0},
++  source_revision:now.source_revision,provenance:now.provenance,scope:'fixed_revision_preview_not_lease_or_approval',
++  requires_dispatch_time_revalidation:true,saved:false,untrusted_data:true};
++ value.preview_hash=await digest(canonical(value));return bounded(value);
++}
+diff --git a/worker/index.js b/worker/index.js
+index 41302d612cabf455826c8df9d584c844a61f7737..5cf58d76f24f16426c18944e382750dc9f3a05e3 100644
+--- a/worker/index.js
++++ b/worker/index.js
+@@ -1,6 +1,7 @@
+ import {sourceFormArguments,sourceWorkspacePage,unchangedSourcePage} from './source-ui.mjs';
+ import {automationPage,automationFormArguments,manualCheckKey} from './automation-ui.mjs';
+ import {agentPage,taskFormArguments} from './agent-ui.mjs';
++import {executionPreviewEnabled,executionPreviewArguments,executionPreview} from './execution-policy.mjs';
+ import {workflowTools,workReview,reviewPacket,workflowPage} from './workflows.mjs';
+ import {prepareCheckReceipt,insertCheckReceipt,CheckReceiptError} from './check-receipts.mjs';
+ import {acceptanceTools,acceptanceCheck,releaseWithReadback} from './acceptance.mjs';
+@@ -164,6 +165,9 @@ function json(value,status,id){return Response.json(value,{status,headers:{...ba
+ const page='<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GPT MAX</title><style>body{font:17px system-ui;max-width:42rem;margin:2rem auto;padding:1rem}textarea{width:100%;min-height:12rem}button{padding:.8rem}</style><h1>GPT MAX · проектная память</h1><p>Восстанавливайте рабочий контекст и сохраняйте решения с подтверждением владельца. Память и источники имеют версии; демонстрационный набор отмечен отдельно.</p><p><a href="/whoami">Проверить вход</a> · <a href="/admin/audit">Аудит вызовов</a></p><p>Импорт добавляет проверенный снимок. Существующие проекты и записи не перезаписываются. Сайт получает подтверждённый email и идентификатор из ChatGPT только для проверки владельца.</p><form method="post" action="/admin/import-form"><label>Проверенный JSON-снимок<textarea name="snapshot" maxlength="200000" required></textarea></label><p><label><input type="checkbox" name="confirm" value="yes" required>Подтверждаю импорт выбранного снимка</label></p><button>Импортировать</button></form></html>';
+ export default{async fetch(req,env){
+  const id=crypto.randomUUID().replaceAll('-',''),url=new URL(req.url);
++ const executorPreview=url.pathname==='/execution/preview';
++ // Disabled or unsupported methods stop before owner, DB, input parsing or audit.
++ if(executorPreview&&(!executionPreviewEnabled(env)||req.method!=='GET'))return json({error:'not_found',request_id:id},404,id);
+  if(url.pathname==='/'&&req.method==='GET'){
+   const preflight=env.GPT_MAX_APPROVAL_PREFLIGHT==='true'?(env.GPT_MAX_WRITE_PROJECTS||'').split(',').filter(isId).map(pid=>'<p><a href="/write/preflight?project_id='+pid+'">Проверить подтверждение</a> — тест не сохраняет новую память.</p>').join(''):'';
+   const contextLinks=(env.GPT_MAX_WRITE_PROJECTS||'').split(',').filter(isId).filter(pid=>(env.GPT_MAX_ALLOWED_PROJECTS||'').split(',').includes(pid)).map(pid=>'<p><a href="/context?project_id='+pid+'">Восстановить контекст проекта</a></p>').join('');
+@@ -171,8 +175,8 @@ export default{async fetch(req,env){
+   return new Response(page.replace('</html>',contextLinks+planLinks+contextLinks.replaceAll('/context?','/max?').replaceAll('Восстановить контекст проекта','Открыть рабочий контур GPT MAX')+preflight+'</html>'),{headers:{...baseHeaders,'Content-Type':'text/html; charset=utf-8','X-GPT-Max-Request-ID':id}});
+  }
+  if(url.pathname==='/whoami'&&req.method==='GET'){try{return json({site_scoped_user_id:owner(req,env),request_id:id},200,id);}catch{return json({error:'site_owner_required',request_id:id},403,id);}}
+- if(!((url.pathname==='/mcp'&&req.method==='POST')||(['/context','/next-steps','/review','/max'].includes(url.pathname)&&req.method==='GET')||(['/workbench','/agent','/automations'].includes(url.pathname)&&['GET','POST'].includes(req.method))||url.pathname.startsWith('/admin/')||url.pathname.startsWith('/write/')||url.pathname.startsWith('/sources/')))return json({error:'not_found',request_id:id},404,id);
+- let actor=null,project=null,event='mcp.request',rpcId=null,auditWritten=false,pendingReadback=null;
++ if(!((url.pathname==='/mcp'&&req.method==='POST')||executorPreview||(['/context','/next-steps','/review','/max'].includes(url.pathname)&&req.method==='GET')||(['/workbench','/agent','/automations'].includes(url.pathname)&&['GET','POST'].includes(req.method))||url.pathname.startsWith('/admin/')||url.pathname.startsWith('/write/')||url.pathname.startsWith('/sources/')))return json({error:'not_found',request_id:id},404,id);
++ let actor=null,project=null,event=executorPreview?'execution.preview.http':'mcp.request',rpcId=null,auditWritten=false,pendingReadback=null;
+  try{
+   if(!env.DB)throw new Refused('database_unavailable',503);
+   let msg=null;
+@@ -189,6 +193,12 @@ export default{async fetch(req,env){
+    const recent=await env.DB.prepare('SELECT count(*) AS n FROM gpt_p2_audit WHERE actor_id=? AND created_at>?').bind(actor,new Date(Date.now()-60000).toISOString()).first();
+    if(recent.n>=60)throw new Refused('rate_limited',429);
+   }
++  if(executorPreview){
++   const args=executionPreviewArguments(url);project=args.project_id;
++   const snapshot=await load(env.DB,actor,project,allowlist(env));if(datasetKind(env,snapshot)!=='real_snapshot')throw new Refused('real_project_required',403);
++   const data={...await executionPreview(env.DB,actor,args,env),request_id:id};
++   await audit(env.DB,id,actor,project,event,'ok');return json(data,200,id);
++  }
+   if(url.pathname==='/sources/import'){
+    event=req.method==='POST'?'source_import.ui_prepare':'source_workspace.http';let args;
+    if(req.method==='POST'){
