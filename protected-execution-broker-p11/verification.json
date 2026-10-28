@@ -1,0 +1,73 @@
+{
+  "format": "gptmax.protected-broker-candidate-verification.v1",
+  "status": "PASS_ISOLATED_SYNTHETIC_NOT_PRODUCTION",
+  "base_commit": "fa66fa47b0fb01d7266e371d9425e92e39c0e9ae",
+  "candidate_commit": "5b3d182d41a46396d7c75ddfa966a2884a6769ef",
+  "branch": "experiment/protected-execution-broker",
+  "changed_files": 15,
+  "patch_sha256": "db2fcc2f7aefa88e5e2eb923fc425ac526d005ad695b248ecfc6e14ceff24316",
+  "targeted_tests": {
+    "pass": 39,
+    "fail": 0
+  },
+  "full_regression": {
+    "pass": 399,
+    "fail": 0,
+    "includes_targeted": true,
+    "exit_code": 0
+  },
+  "build": {
+    "status": "PASS_TWO_IDENTICAL_LOCAL_BUILDS",
+    "source_fingerprint": "752b0c95d4540c94a7c70aded5ddeeb1d2c7b503d5646edd5844f635e7cec0d7",
+    "source_files": 88,
+    "bundle_sha256": "22ec5f6015d27c21ee5911917d38e48ed5786d97d4873ea4ba27a0db1a492b69",
+    "published": false,
+    "scope": "Worker fingerprint excludes experimental host directory; all host files separately Git/file-hash pinned",
+    "post_regression_change": "Documentation wording only: distinguish read-only policy path from synthetic operational-fence writes; no code change"
+  },
+  "offline_verifier": {
+    "status": "PASS_SYNTHETIC_MTLS_CAPABILITY_CYCLE",
+    "capability_id": "ac27fae66dfe42dfb071612d05693e59",
+    "run_id": "9bb945aef44a42d4824202b644123424",
+    "result_sha256": "57b6d1899604bedeedf606d79bae873120a709690dad826705af76862bde16d5",
+    "receipt_sha256": "f67df68aecf21487ed206200df7ca507d35ef33c0709aea1f3b35ff0d8711e4c",
+    "task_transition": false,
+    "SDK_executed": false,
+    "LLM_executed": false,
+    "production": false
+  },
+  "host_source_hashes": "source-files.sha256.json (all15files; Worker fingerprint excludes experimental host directory)",
+  "apply_check": "PASS_READONLY_NO_APPLICATION",
+  "reverse_check": "PASS_READONLY_NO_ROLLBACK",
+  "production_changes": false,
+  "new_Actions_jobs": 0,
+  "SDK_or_LLM_calls": 0,
+  "real_owner_approvals_or_grants": 0,
+  "paid_resources": 0,
+  "real_memory_exported": 0,
+  "test_provenance": "Synthetic local PR4 UI/D1 fixtures; actual loopback mTLS, worker-thread concurrency and abrupt broker child-process crash. This is NOT real owner approval or SDK/production execution.",
+  "unverified": [
+    "external_host_PKI_secrets_and_network_policy",
+    "rollback_of_both_ledgers_under_same_keys",
+    "OS_sandbox",
+    "real_SDK_adapter_transport",
+    "live_LLM_or_production_Agent_execution",
+    "external_host_authority_fence_and_config_epoch_propagation"
+  ],
+  "regression_runtime_note": "Workspace transport disconnected mid-regression; environment later recovered, retained full log reports394PASS and persisted exit0. Tests not rerun merely due disconnect.",
+  "initial_candidate_commit": "4074281e58de9904798f983f335c3978f1cb7e28",
+  "parent_commit": "4074281e58de9904798f983f335c3978f1cb7e28",
+  "authority_fence": {
+    "status": "PASS_LOCAL_D1_ATOMIC_START_AND_RESULT_FENCE",
+    "concurrent_consumers": 8,
+    "winners": 1,
+    "revision_change_after_policy_read_denied": true,
+    "task_head_change_without_revision_bump_denied": true,
+    "lost_consume_response_does_not_reauthorize": true,
+    "missing_or_denied_fence_refuses": true,
+    "installed_in_production": false,
+    "installer_scope": "explicit syntheticFixture flag, fixed synthetic actor/project only",
+    "distributed_transaction": false,
+    "failure_mode": "authority spends right first; host failure burns permission, never reissues"
+  }
+}
