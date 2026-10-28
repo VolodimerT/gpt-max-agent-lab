@@ -2,12 +2,16 @@ import {autoDecision,formPin,shell,saveRedirect,uiReceipt,uiReplay} from './ui-s
 import {canonical,sourceURL,sourceInput,exact} from './source-rules.mjs';
 import {writeEnabled,WriteRefused} from './p31.mjs';
 import {secretLike} from './data-guard.mjs';
+import {commitFailure} from './write-failure.mjs';
 const id=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
 const uid=()=>crypto.randomUUID().replaceAll('-','');
 const now=()=>new Date().toISOString();
 const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const q=(db,sql,...v)=>db.prepare(sql).bind(...v);
 const deny=(code,status=403)=>{throw new WriteRefused(code,status);};
+function writeFailure(error,phase){const f=commitFailure(error),code=f.status===503?'source_'+phase+'_outcome_unknown':phase==='prepare'?'source_prepare_or_audit_failure':'source_approval_stale_reused_or_audit_failure';throw Object.assign(new WriteRefused(code,f.status),{retry_policy:f.retry_policy});}
+async function reconcile(db,sql,args,phase){try{return await q(db,sql,...args).first();}catch{writeFailure(null,phase);}}
+async function postWrite(fn,phase){try{return await fn();}catch(e){if(e instanceof WriteRefused)throw e;writeFailure(null,phase);}}
 const validationCodes=new Set(['invalid_fields','invalid_text','invalid_timestamp','invalid_source_url','credential_in_url','source_not_allowlisted','invalid_text_encoding','invalid_validity_range','source_bytes_bound','secret_like_input']);
 function checkedInput(raw,allowed){try{return sourceInput(raw,allowed);}catch(e){if(validationCodes.has(e.message))deny(e.message,400);throw e;}}
 const key=x=>{if(typeof x!=='string'||!/^[A-Za-z0-9_-]{16,100}$/.test(x))deny('invalid_idempotency_key',400);};
@@ -51,7 +55,7 @@ async function view(db,p){
 async function prepare(db,actor,args,request,env){
  exact(args,['phase','project_id','base_revision','sources','idempotency_key']);key(args.idempotency_key);
  const requestHash=await hash(canonical(args));const old=await q(db,'SELECT * FROM gpt_p33_source_proposals WHERE actor_id=? AND project_id=? AND idempotency_key=?',actor,args.project_id,args.idempotency_key).first();
- if(old){if(old.request_hash!==requestHash)deny('idempotency_conflict',409);return view(db,old);}
+ if(old){if(old.request_hash!==requestHash)deny('idempotency_conflict',409);return postWrite(()=>view(db,old),'prepare');}
  const s=await state(db,actor,args.project_id);if(!Number.isSafeInteger(args.base_revision)||args.base_revision!==s.revision)deny('stale_base_revision',409);
  if(!Array.isArray(args.sources)||!args.sources.length||args.sources.length>10)deny('invalid_source_count',400);
  const allowed=scope(env,args.project_id),selected=new Map();let total=0;
@@ -69,20 +73,20 @@ async function prepare(db,actor,args,request,env){
  if(!entries.length)return {phase:'unchanged',kind:'source_import',project_id:args.project_id,revision:s.revision,source_ids:[...selected.values()].map(e=>e.source_id),imported:false};
  const record=canonical({format:'gpt-max-source-bundle-v1',sources:entries});
  const p={id:uid(),actor_id:actor,project_id:args.project_id,base_revision:s.revision,record,content_hash:await hash(record),request_hash:requestHash,idempotency_key:args.idempotency_key,created_at:now(),expires_at:new Date(Date.now()+600000).toISOString()};
- try{await db.batch([q(db,'INSERT INTO gpt_p33_source_proposals VALUES(?,?,?,?,?,?,?,?,?,?)',...Object.values(p)),q(db,'INSERT INTO gpt_p2_audit VALUES(?,?,?,?,?,?)',request,actor,args.project_id,'source_import.prepare','ok',now())]);}catch{const raced=await q(db,'SELECT * FROM gpt_p33_source_proposals WHERE actor_id=? AND project_id=? AND idempotency_key=?',actor,args.project_id,args.idempotency_key).first();if(!raced||raced.request_hash!==requestHash)deny('source_prepare_or_audit_failure',409);return view(db,raced);}
- return {...await view(db,p),audit_written:true};
+ try{await db.batch([q(db,'INSERT INTO gpt_p33_source_proposals VALUES(?,?,?,?,?,?,?,?,?,?)',...Object.values(p)),q(db,'INSERT INTO gpt_p2_audit VALUES(?,?,?,?,?,?)',request,actor,args.project_id,'source_import.prepare','ok',now())]);}catch(error){const raced=await reconcile(db,'SELECT * FROM gpt_p33_source_proposals WHERE actor_id=? AND project_id=? AND idempotency_key=?',[actor,args.project_id,args.idempotency_key],'prepare');if(raced){if(raced.request_hash!==requestHash)deny('idempotency_conflict',409);return postWrite(()=>view(db,raced),'prepare');}writeFailure(error,'prepare');}
+ return postWrite(async()=>({...await view(db,p),audit_written:true}),'prepare');
 }
 async function receipt(db,c,replayed=false){const p=await q(db,'SELECT record FROM gpt_p33_source_proposals WHERE id=?',c.proposal_id).first();return {phase:'committed',kind:'source_import',proposal_id:c.proposal_id,project_id:c.project_id,revision:c.revision,content_hash:c.content_hash,sources:JSON.parse(p.record).sources.map(e=>({source_id:e.source_id,source_revision:e.source_revision,content_hash:e.content_hash})),change_id:c.id,committed_request_id:c.request_id,replayed};}
 async function commit(db,actor,args,request,env,approvalStatement=null){
  exact(args,['phase','project_id','proposal_id','idempotency_key']);key(args.idempotency_key);if(!id(args.proposal_id))deny('invalid_proposal_id',400);
  await state(db,actor,args.project_id);
- const old=await q(db,'SELECT * FROM gpt_p33_source_changes WHERE actor_id=? AND project_id=? AND idempotency_key=?',actor,args.project_id,args.idempotency_key).first();if(old){if(old.proposal_id!==args.proposal_id)deny('idempotency_conflict',409);return receipt(db,old,true);}
+ const old=await q(db,'SELECT * FROM gpt_p33_source_changes WHERE actor_id=? AND project_id=? AND idempotency_key=?',actor,args.project_id,args.idempotency_key).first();if(old){if(old.proposal_id!==args.proposal_id)deny('idempotency_conflict',409);return postWrite(()=>receipt(db,old,true),'commit');}
  const p=await q(db,'SELECT * FROM gpt_p33_source_proposals WHERE id=? AND actor_id=? AND project_id=?',args.proposal_id,actor,args.project_id).first();if(!p)deny('source_proposal_denied');
  if(await hash(p.record)!==p.content_hash)deny('source_proposal_integrity',409);if(Date.parse(p.expires_at)<=Date.now())deny('source_proposal_expired',409);
  const allowed=scope(env,args.project_id);for(const e of JSON.parse(p.record).sources){const r=JSON.parse(e.record);checkedInput({title:r.title,url:r.url,content:r.content,captured_at:r.captured_at,version:r.version,valid_until:r.valid_until},allowed);if(await hash(e.record)!==e.content_hash||await hash(r.content)!==r.sha256||r.project_id!==args.project_id||r.id!==e.source_id)deny('source_proposal_integrity',409);}
  const c={id:uid(),proposal_id:p.id,actor_id:actor,project_id:p.project_id,content_hash:p.content_hash,base_revision:p.base_revision,revision:p.base_revision+1,idempotency_key:args.idempotency_key,request_id:request,created_at:now()};
- try{const statement=q(db,'INSERT INTO gpt_p33_source_changes VALUES(?,?,?,?,?,?,?,?,?,?)',...Object.values(c));if(approvalStatement)await db.batch([approvalStatement,statement]);else await statement.run();}catch{const raced=await q(db,'SELECT * FROM gpt_p33_source_changes WHERE actor_id=? AND project_id=? AND idempotency_key=?',actor,args.project_id,args.idempotency_key).first();if(raced&&raced.proposal_id===p.id)return receipt(db,raced,true);deny('source_approval_stale_reused_or_audit_failure',409);}
- return {...await receipt(db,c),audit_written:true};
+ try{const statement=q(db,'INSERT INTO gpt_p33_source_changes VALUES(?,?,?,?,?,?,?,?,?,?)',...Object.values(c));if(approvalStatement)await db.batch([approvalStatement,statement]);else await statement.run();}catch(error){const raced=await reconcile(db,'SELECT * FROM gpt_p33_source_changes WHERE actor_id=? AND project_id=? AND idempotency_key=?',[actor,args.project_id,args.idempotency_key],'commit');if(raced){if(raced.proposal_id!==p.id)deny('idempotency_conflict',409);return postWrite(()=>receipt(db,raced,true),'commit');}writeFailure(error,'commit');}
+ return postWrite(async()=>({...await receipt(db,c),audit_written:true}),'commit');
 }
 export async function sourceTool(db,actor,name,args,request,env){
  try{
@@ -173,6 +177,6 @@ export async function sourceApprovalUI(req,env,actor,request){
  scope(env,c.project_id);await state(env.DB,actor,c.project_id);const e=auto?boundEpoch:await q(env.DB,'SELECT epoch FROM gpt_p31_epochs WHERE project_id=?',c.project_id).first();
  const approval=q(env.DB,'INSERT INTO gpt_p33_source_approvals VALUES(?,?,?,?,?,?,?,?,?,?,NULL,?)',uid(),c.proposal_id,actor,c.project_id,c.content_hash,c.base_revision,e.epoch,c.session_hash,now(),c.expires_at,request);
  if(auto){const saved=await commit(env.DB,actor,{phase:'commit',project_id:c.project_id,proposal_id:c.proposal_id,idempotency_key:'ui_source_'+c.proposal_id},uid(),env,approval);if(saved.replayed)return uiReplay(env.DB,'source_import',c.project_id,actor,request,'/sources',c.proposal_id,headers);return saveRedirect('/sources',c.proposal_id,request,{...headers,'Set-Cookie':'__Host-gptmax-source-approval=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0'});}
- try{await approval.run();}catch{deny('source_approval_stale_reused_or_audit_failure',409);}
+ try{await approval.run();}catch(error){writeFailure(error,'approval');}
  return new Response('<!doctype html><meta charset="utf-8"><p>Импорт источника одобрен. Документ ещё не сохранён.</p>',{headers:{...headers,'Set-Cookie':'__Host-gptmax-source-approval=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0','X-GPT-Max-Request-ID':request}});
 }
