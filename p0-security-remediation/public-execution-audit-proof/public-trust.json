@@ -1,0 +1,25 @@
+{
+  "authorization": {
+    "core_public_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAOPMowExhxy3zHZtHQefsIIGf/az5np/7URVep6voktI=\n-----END PUBLIC KEY-----\n",
+    "broker_public_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAmugTEBsLdwjj5bQYihwkqDD5f0A/+70i/ygXT3BTfxo=\n-----END PUBLIC KEY-----\n",
+    "owner_public_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAz6qbszrir5GNtKeAOxD61xcKvTMFcQ7TA5Ef045QfZ0=\n-----END PUBLIC KEY-----\n",
+    "witness_public_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA4TZ3xDsvHkMs6VF/FvSQ1Z7OPnobJ41Se3nQ+2koUf4=\n-----END PUBLIC KEY-----\n",
+    "owner_key_id": "independent-owner-v1",
+    "authority_pin": {
+      "project_id": "11111111111111111111111111111111",
+      "actor_id": "synthetic-grant-owner",
+      "store_id": "1a7b9145df054aaba5d1a3818db914ba",
+      "generation": 1,
+      "epoch": "616b840112c240fa8782402fecceacfb"
+    }
+  },
+  "audit": {
+    "public_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAsRQSe4+MlXUNA5WYgqU05TXnmuK/G92bMmmdPlR+63U=\n-----END PUBLIC KEY-----\n",
+    "key_id": "synthetic-audit-root",
+    "generation": 2,
+    "expected_checkpoint_sha256": "cf14e047b355c30781c65319bf1a31870bc694da4807d9ba77da122308109baf",
+    "previous_checkpoint_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "as_of": 1793188272191,
+    "max_age_ms": 60000
+  }
+}

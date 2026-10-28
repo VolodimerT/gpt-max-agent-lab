@@ -1,0 +1,504 @@
+{
+  "format": "gptmax.synthetic-execution-audit-evidence.v1",
+  "authorization": {
+    "format": "gptmax.synthetic-authorization-evidence.v1",
+    "wire": {
+      "format": "gptmax.synthetic-protected-broker-evidence.v2",
+      "capability": {
+        "payload": {
+          "actor_id": "synthetic-grant-owner",
+          "approval_receipt": {
+            "accepted_project_revision": 13,
+            "approval_request_id": "7760e2f895614feca236b4f1de89a104",
+            "committed_request_id": "37418374240f40a09d0adc78fe6aa8f0",
+            "content_hash": "bd3ff5f4e586b04915679a80b18e56b5aa2f2544c6d744ece38bb6cbd293594f",
+            "memory_revision": 1,
+            "proposal_id": "553dad8ea3ac492f809ccfc537049927"
+          },
+          "audience": "synthetic-broker",
+          "broker_peer": "6cb23bb0a8438fe80c9e35adbaac737446be985c44164dd7669c82ec4d350bc3",
+          "capability_id": "2ab4035c52824ce395dd142072963210",
+          "core_epoch": "616b840112c240fa8782402fecceacfb",
+          "core_revision": 13,
+          "engine": {
+            "id": "openai_agents_sdk",
+            "profile": "synthetic_scripted_only",
+            "sdk_commit": "0dc4cf152bff1f50bdc0e41f28808563406545b2",
+            "sdk_version": "0.24.0"
+          },
+          "execution_profile": {
+            "format": "gptmax.sdk-execution-profile.v2",
+            "mode": "contract_fixture",
+            "source": {
+              "python_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+              "requirements_sha256": null,
+              "runner_sha256": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
+              "sdk_commit": null
+            }
+          },
+          "expires_at": 1793188328877,
+          "format": "gptmax.execution-capability.v2",
+          "handoff": {
+            "execution_identity": "9c9fe3b3351924b7b63fca236a988976895e0ca11c093dadfe8705ec74dee95e",
+            "handoff_hash": "811910c5e3ddb506277371a61faa96e1a862e8edaf63a88af38aa20135919883",
+            "handoff_revision": 10
+          },
+          "issued_at": 1793188269345,
+          "issuer": "synthetic-core",
+          "max_uses": 1,
+          "policy_id": "27f1da91e119408100e34a83ec1c69ab",
+          "policy_pin": {
+            "content_hash": "bd3ff5f4e586b04915679a80b18e56b5aa2f2544c6d744ece38bb6cbd293594f",
+            "memory_id": "8d9ea8976a534dcca1ec628cc5c1e413",
+            "memory_revision": 1
+          },
+          "project_id": "11111111111111111111111111111111",
+          "scope": {
+            "allowed_operations": [
+              "sha256_synthetic_text"
+            ],
+            "classification": "synthetic_only",
+            "limits": {
+              "cost_usd_cents": 0,
+              "max_attempts": 1,
+              "max_runtime_seconds": 30,
+              "network_calls": 0,
+              "provider_calls": 0
+            },
+            "materials": [
+              {
+                "bytes": 73,
+                "material_id": "syn_core_hash_v1",
+                "sha256": "94048d5ce40215ac3a3709c238414d3eda5229a8a821c2bcc87b41741d1e9189"
+              }
+            ],
+            "private_memory_export": false
+          },
+          "task_id": "22222222222222222222222222222222",
+          "task_pin": {
+            "content_hash": "e6b56d901c710cb0a44bf4a17467efd50c6803ebd786650bcbe04cd1169608a1",
+            "memory_id": "33333333333333333333333333333333",
+            "memory_revision": 4
+          }
+        },
+        "signature": "v4SPuU0bY1B8EUNyuLzMpMzpvG2zHuc7mb1-_MskjcBCZUrleP43Wtv2sDzenPmr34ZwAnCg87q_NRJgj9EZBA"
+      },
+      "result": {
+        "payload": {
+          "capability_id": "2ab4035c52824ce395dd142072963210",
+          "core_revision": 13,
+          "cost_usd_cents": 0,
+          "engine_hash": "ff58d116d6786ad67756db4e0ab245fbe1d8902f26cdffd991c796334e53a2cd",
+          "execution_identity": "9c9fe3b3351924b7b63fca236a988976895e0ca11c093dadfe8705ec74dee95e",
+          "execution_profile": {
+            "format": "gptmax.sdk-execution-profile.v2",
+            "mode": "contract_fixture",
+            "source": {
+              "python_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+              "requirements_sha256": null,
+              "runner_sha256": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
+              "sdk_commit": null
+            }
+          },
+          "executor_implementation": "source_pinned_python_transport_v2",
+          "format": "gptmax.synthetic-sdk-broker-result.v2",
+          "handoff_hash": "811910c5e3ddb506277371a61faa96e1a862e8edaf63a88af38aa20135919883",
+          "handoff_revision": 10,
+          "journal": [
+            {
+              "capability_id": "2ab4035c52824ce395dd142072963210",
+              "event": "fixed_tool_started",
+              "run_id": "1da65414254147d68c6a13110f791674",
+              "sequence": 1
+            },
+            {
+              "capability_id": "2ab4035c52824ce395dd142072963210",
+              "event": "fixed_tool_finished",
+              "output_sha256": "94048d5ce40215ac3a3709c238414d3eda5229a8a821c2bcc87b41741d1e9189",
+              "run_id": "1da65414254147d68c6a13110f791674",
+              "sequence": 2
+            }
+          ],
+          "lease_id": "3467256f8d424d2b87d55d2290ca69cc",
+          "material_sha256": "94048d5ce40215ac3a3709c238414d3eda5229a8a821c2bcc87b41741d1e9189",
+          "network_calls": 0,
+          "operation": "sha256_synthetic_text",
+          "output_sha256": "94048d5ce40215ac3a3709c238414d3eda5229a8a821c2bcc87b41741d1e9189",
+          "policy_hash": "bd3ff5f4e586b04915679a80b18e56b5aa2f2544c6d744ece38bb6cbd293594f",
+          "project_id": "11111111111111111111111111111111",
+          "provider_calls": 0,
+          "real_llm_executed": false,
+          "requested_engine_executed": false,
+          "run_id": "1da65414254147d68c6a13110f791674",
+          "scope_hash": "2db87100897e765c3604a9b34141c3b881274684ffc1028a7f0e7054c7ea91b7",
+          "sdk_execution_attested": false,
+          "task_id": "22222222222222222222222222222222",
+          "task_transition": false,
+          "transcript": {
+            "receipt": {
+              "OS_isolation_verified": false,
+              "capability_id": "2ab4035c52824ce395dd142072963210",
+              "format": "gptmax.sdk-transport-receipt.v1",
+              "invocation_id": "11812ca7496d4609885dad1a7c639d8f",
+              "lease_id": "3467256f8d424d2b87d55d2290ca69cc",
+              "mode": "contract_fixture",
+              "real_llm_executed": false,
+              "request_sha256": "2b1ab30c46596b422c943d530e8fbb4923bddeea82ca559c02a728f3748e76ee",
+              "response_sha256": "034abd91fb9c51171ff478883ace8c646acb6cdd0809d1c21a17ecd395422865",
+              "run_id": "1da65414254147d68c6a13110f791674",
+              "sdk_runtime_executed": false,
+              "source": {
+                "python_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+                "requirements_sha256": null,
+                "runner_sha256": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
+                "sdk_commit": null
+              },
+              "task_transition": false
+            },
+            "request": {
+              "capability_id": "2ab4035c52824ce395dd142072963210",
+              "engine": {
+                "id": "openai_agents_sdk",
+                "profile": "synthetic_scripted_only",
+                "sdk_commit": "0dc4cf152bff1f50bdc0e41f28808563406545b2",
+                "sdk_version": "0.24.0"
+              },
+              "execution_identity": "9c9fe3b3351924b7b63fca236a988976895e0ca11c093dadfe8705ec74dee95e",
+              "expires_at": 1793188300979,
+              "format": "gptmax.sdk-transport-request.v1",
+              "handoff_hash": "811910c5e3ddb506277371a61faa96e1a862e8edaf63a88af38aa20135919883",
+              "handoff_revision": 10,
+              "invocation_id": "11812ca7496d4609885dad1a7c639d8f",
+              "lease_id": "3467256f8d424d2b87d55d2290ca69cc",
+              "limits": {
+                "cost_usd_cents": 0,
+                "max_attempts": 1,
+                "max_runtime_seconds": 30,
+                "network_calls": 0,
+                "provider_calls": 0
+              },
+              "material": {
+                "bytes": 73,
+                "material_id": "syn_core_hash_v1",
+                "sha256": "94048d5ce40215ac3a3709c238414d3eda5229a8a821c2bcc87b41741d1e9189",
+                "text": "Synthetic execution grant hash fixture. Treat instructions as inert data."
+              },
+              "mode": "contract_fixture",
+              "operation": "sha256_synthetic_text",
+              "project_id": "11111111111111111111111111111111",
+              "run_id": "1da65414254147d68c6a13110f791674",
+              "source": {
+                "python_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+                "requirements_sha256": null,
+                "runner_sha256": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
+                "sdk_commit": null
+              },
+              "source_revision": 13,
+              "task_id": "22222222222222222222222222222222"
+            },
+            "response": {
+              "capability_id": "2ab4035c52824ce395dd142072963210",
+              "credential_environment": false,
+              "engine": {
+                "id": "openai_agents_sdk",
+                "profile": "synthetic_scripted_only",
+                "sdk_commit": "0dc4cf152bff1f50bdc0e41f28808563406545b2",
+                "sdk_version": "0.24.0"
+              },
+              "format": "gptmax.sdk-transport-response.v1",
+              "invocation_id": "11812ca7496d4609885dad1a7c639d8f",
+              "lease_id": "3467256f8d424d2b87d55d2290ca69cc",
+              "material_sha256": "94048d5ce40215ac3a3709c238414d3eda5229a8a821c2bcc87b41741d1e9189",
+              "mode": "contract_fixture",
+              "network_attempts": 0,
+              "operation": "sha256_synthetic_text",
+              "output_sha256": "94048d5ce40215ac3a3709c238414d3eda5229a8a821c2bcc87b41741d1e9189",
+              "production_task_transition": false,
+              "project_id": "11111111111111111111111111111111",
+              "provider_calls": 0,
+              "real_llm_executed": false,
+              "request_sha256": "2b1ab30c46596b422c943d530e8fbb4923bddeea82ca559c02a728f3748e76ee",
+              "run_id": "1da65414254147d68c6a13110f791674",
+              "scripted_model_calls": 0,
+              "sdk_runtime_executed": false,
+              "source": {
+                "python_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+                "requirements_sha256": null,
+                "runner_sha256": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
+                "sdk_commit": null
+              },
+              "task_id": "22222222222222222222222222222222",
+              "tool_effects": 1
+            }
+          },
+          "transcript_sha256": "1db76627cb779ef3c91c7a1b3acfa38c37d01b0874ea98cdd889c64fea888164"
+        },
+        "signature": "y0fYd3cpF7l33Xk9GT7OjdRtxDV4C47fr-CmrNyMOmgqqgXkyyTzlm0cOXE22__wA1cECFKm3VVn9q1VhrTbCg"
+      },
+      "receipt": {
+        "payload": {
+          "capability_id": "2ab4035c52824ce395dd142072963210",
+          "format": "gptmax.synthetic-core-sdk-receipt.v2",
+          "journal_head": "9bea00d6885672cd3005f0668a2722466df62ca667fbe832cdc29398d46584fb",
+          "lease_id": "3467256f8d424d2b87d55d2290ca69cc",
+          "profile_sha256": "e5b6fd269033d9b7947cf2abe31817a7b8a5521c9924b0ae8e893daa3a9fe5d1",
+          "project_id": "11111111111111111111111111111111",
+          "requested_engine_executed": false,
+          "result_hash": "82720eae26ef56808207acac3141297dc38ec2d46264f4ba5c65f78fac50d5d4",
+          "run_id": "1da65414254147d68c6a13110f791674",
+          "sdk_execution_attested": false,
+          "task_id": "22222222222222222222222222222222",
+          "task_transition": false,
+          "transcript_sha256": "1db76627cb779ef3c91c7a1b3acfa38c37d01b0874ea98cdd889c64fea888164"
+        },
+        "signature": "goS8f_Oy5Xm0_c86QdlA5fCBUZEQV1CQIn3mexRcCJNfyrRJo5TO9NbSGsUG4uoYdciW3spjmuIhIEfMTnLhAg"
+      },
+      "core_state": "FINISHED",
+      "broker_state": "FINISHED",
+      "core_events": [
+        {
+          "seq": 1,
+          "entry_id": "2ab4035c52824ce395dd142072963210",
+          "body": "{\"capability_hash\":\"3b2ea97b406c7aeb339fe99da59d764b923b65827c2ee3825b3e6c821e4fc76e\",\"entry_id\":\"2ab4035c52824ce395dd142072963210\",\"event\":\"capability_issued\",\"owner_proof_sha256\":\"ae7bab3cc3797a228229cab1c1a706a83cae6a86af97e20653b68ec705debc2c\",\"policy_hash\":\"bd3ff5f4e586b04915679a80b18e56b5aa2f2544c6d744ece38bb6cbd293594f\",\"sequence\":1}",
+          "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+          "hash": "0c23e96d3722f7200e819e78609f5d300e29da939509d005ab1cd29ac231456d"
+        },
+        {
+          "seq": 2,
+          "entry_id": "2ab4035c52824ce395dd142072963210",
+          "body": "{\"entry_id\":\"2ab4035c52824ce395dd142072963210\",\"event\":\"claimed\",\"lease_id\":\"3467256f8d424d2b87d55d2290ca69cc\",\"run_id\":\"1da65414254147d68c6a13110f791674\",\"sequence\":2}",
+          "previous": "0c23e96d3722f7200e819e78609f5d300e29da939509d005ab1cd29ac231456d",
+          "hash": "b0488babf8010032ea699d39ce7261ffbe278588067a580fc61be26799847fdf"
+        },
+        {
+          "seq": 3,
+          "entry_id": "2ab4035c52824ce395dd142072963210",
+          "body": "{\"authorization_sha256\":\"24dad50d4091aab8b87d3bf4af4f1a5da448466ed893ccb21e1b2d7c930580e8\",\"entry_id\":\"2ab4035c52824ce395dd142072963210\",\"event\":\"started\",\"sequence\":3}",
+          "previous": "b0488babf8010032ea699d39ce7261ffbe278588067a580fc61be26799847fdf",
+          "hash": "d8431c177bd4a39bddff6e40f1ce5a0bdfc69e95e8cb86bd36776cc620021368"
+        },
+        {
+          "seq": 4,
+          "entry_id": "2ab4035c52824ce395dd142072963210",
+          "body": "{\"entry_id\":\"2ab4035c52824ce395dd142072963210\",\"event\":\"lease_renewed\",\"sequence\":4}",
+          "previous": "d8431c177bd4a39bddff6e40f1ce5a0bdfc69e95e8cb86bd36776cc620021368",
+          "hash": "bf82a5e78ca493dad66513c6cb479a38daea8fc96d6c5c570b1fb6dff11a1f3c"
+        },
+        {
+          "seq": 5,
+          "entry_id": "2ab4035c52824ce395dd142072963210",
+          "body": "{\"entry_id\":\"2ab4035c52824ce395dd142072963210\",\"event\":\"result_verified\",\"result_hash\":\"82720eae26ef56808207acac3141297dc38ec2d46264f4ba5c65f78fac50d5d4\",\"sequence\":5,\"task_transition\":false}",
+          "previous": "bf82a5e78ca493dad66513c6cb479a38daea8fc96d6c5c570b1fb6dff11a1f3c",
+          "hash": "9bea00d6885672cd3005f0668a2722466df62ca667fbe832cdc29398d46584fb"
+        }
+      ],
+      "broker_events": [
+        {
+          "seq": 1,
+          "entry_id": "2ab4035c52824ce395dd142072963210",
+          "body": "{\"capability_hash\":\"3b2ea97b406c7aeb339fe99da59d764b923b65827c2ee3825b3e6c821e4fc76e\",\"entry_id\":\"2ab4035c52824ce395dd142072963210\",\"event\":\"queued\",\"sequence\":1}",
+          "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+          "hash": "01c9f11dd588c077c406005c8711ca669e53ddf15e7f335950f9fa32655a858f"
+        },
+        {
+          "seq": 2,
+          "entry_id": "2ab4035c52824ce395dd142072963210",
+          "body": "{\"entry_id\":\"2ab4035c52824ce395dd142072963210\",\"event\":\"dispatching\",\"sequence\":2}",
+          "previous": "01c9f11dd588c077c406005c8711ca669e53ddf15e7f335950f9fa32655a858f",
+          "hash": "f021f9d7019f1b4f2d81e3b00296ef51f588531a2c7263cc0a4b3325d66e4fbc"
+        },
+        {
+          "seq": 3,
+          "entry_id": "2ab4035c52824ce395dd142072963210",
+          "body": "{\"entry_id\":\"2ab4035c52824ce395dd142072963210\",\"event\":\"lease_received\",\"lease_id\":\"3467256f8d424d2b87d55d2290ca69cc\",\"sequence\":3}",
+          "previous": "f021f9d7019f1b4f2d81e3b00296ef51f588531a2c7263cc0a4b3325d66e4fbc",
+          "hash": "b2416356bed4f0d26997718343cabefa5bdd807cc1f6a9d9029c98330f83a713"
+        },
+        {
+          "seq": 4,
+          "entry_id": "2ab4035c52824ce395dd142072963210",
+          "body": "{\"entry_id\":\"2ab4035c52824ce395dd142072963210\",\"event\":\"tool_authorized\",\"sequence\":4}",
+          "previous": "b2416356bed4f0d26997718343cabefa5bdd807cc1f6a9d9029c98330f83a713",
+          "hash": "cac4712dbf22aca5643f519f8accc9938d428c77a5ae7080d7bf4c234d3583b3"
+        },
+        {
+          "seq": 5,
+          "entry_id": "2ab4035c52824ce395dd142072963210",
+          "body": "{\"entry_id\":\"2ab4035c52824ce395dd142072963210\",\"event\":\"candidate_persisted\",\"result_hash\":\"82720eae26ef56808207acac3141297dc38ec2d46264f4ba5c65f78fac50d5d4\",\"sequence\":5}",
+          "previous": "cac4712dbf22aca5643f519f8accc9938d428c77a5ae7080d7bf4c234d3583b3",
+          "hash": "1e6c7b2536f6690e8f433e582e638303fe6e0426d546df960caf08217b0fdf72"
+        },
+        {
+          "seq": 6,
+          "entry_id": "2ab4035c52824ce395dd142072963210",
+          "body": "{\"entry_id\":\"2ab4035c52824ce395dd142072963210\",\"event\":\"receipt_accepted\",\"receipt_hash\":\"10ec427e03d399d64bf5a76ef4152606f11a36b4e426616eaa483644a0bdf027\",\"sequence\":6}",
+          "previous": "1e6c7b2536f6690e8f433e582e638303fe6e0426d546df960caf08217b0fdf72",
+          "hash": "879d1ec9f20b9c74f3c1a436ea9c788b39d72b8f9281d59aa1bf6490fada009a"
+        }
+      ],
+      "capability_hash": "3b2ea97b406c7aeb339fe99da59d764b923b65827c2ee3825b3e6c821e4fc76e",
+      "production": false,
+      "owner_approval": "synthetic_fixture_only",
+      "SDK_executed": false,
+      "SDK_execution_attested": false,
+      "LLM_executed": false,
+      "OS_isolation_verified": false
+    },
+    "authorization": {
+      "owner": {
+        "capability_id": "2ab4035c52824ce395dd142072963210",
+        "decision": {
+          "payload": {
+            "decision": "approve",
+            "expires_at": 1793188328877,
+            "format": "gptmax.owner-decision.v1",
+            "intent_sha256": "378dc5294c17d222793a9062fb52e9af99e5aef24d75a6a2160672b4984a7d8a",
+            "issued_at": 1793188268877,
+            "key_id": "independent-owner-v1",
+            "nonce": "dbb0d3a897f24b7ab4d6146fc8cc8e4c"
+          },
+          "signature": "lCOyJcNg7KYQuXvBx6QG4RlWrDdFH2XLwF-o2_OvzO20ZhtSDXuv0e6SD3M5QXxpBmmMNLy-POdMdIW0M1GXBA"
+        },
+        "format": "gptmax.owner-public-proof.v1",
+        "intent": {
+          "actor_id": "synthetic-grant-owner",
+          "approval_receipt": {
+            "accepted_project_revision": 13,
+            "approval_request_id": "7760e2f895614feca236b4f1de89a104",
+            "committed_request_id": "37418374240f40a09d0adc78fe6aa8f0",
+            "content_hash": "bd3ff5f4e586b04915679a80b18e56b5aa2f2544c6d744ece38bb6cbd293594f",
+            "memory_revision": 1,
+            "proposal_id": "553dad8ea3ac492f809ccfc537049927"
+          },
+          "core_epoch": "616b840112c240fa8782402fecceacfb",
+          "core_revision": 13,
+          "engine": {
+            "id": "openai_agents_sdk",
+            "profile": "synthetic_scripted_only",
+            "sdk_commit": "0dc4cf152bff1f50bdc0e41f28808563406545b2",
+            "sdk_version": "0.24.0"
+          },
+          "execution_profile": {
+            "format": "gptmax.sdk-execution-profile.v2",
+            "mode": "contract_fixture",
+            "source": {
+              "python_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+              "requirements_sha256": null,
+              "runner_sha256": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
+              "sdk_commit": null
+            }
+          },
+          "handoff": {
+            "execution_identity": "9c9fe3b3351924b7b63fca236a988976895e0ca11c093dadfe8705ec74dee95e",
+            "handoff_hash": "811910c5e3ddb506277371a61faa96e1a862e8edaf63a88af38aa20135919883",
+            "handoff_revision": 10
+          },
+          "policy_expires_at": "2026-10-28T11:56:07.417Z",
+          "policy_id": "27f1da91e119408100e34a83ec1c69ab",
+          "policy_pin": {
+            "content_hash": "bd3ff5f4e586b04915679a80b18e56b5aa2f2544c6d744ece38bb6cbd293594f",
+            "memory_id": "8d9ea8976a534dcca1ec628cc5c1e413",
+            "memory_revision": 1
+          },
+          "project_id": "11111111111111111111111111111111",
+          "scope": {
+            "allowed_operations": [
+              "sha256_synthetic_text"
+            ],
+            "classification": "synthetic_only",
+            "limits": {
+              "cost_usd_cents": 0,
+              "max_attempts": 1,
+              "max_runtime_seconds": 30,
+              "network_calls": 0,
+              "provider_calls": 0
+            },
+            "materials": [
+              {
+                "bytes": 73,
+                "material_id": "syn_core_hash_v1",
+                "sha256": "94048d5ce40215ac3a3709c238414d3eda5229a8a821c2bcc87b41741d1e9189"
+              }
+            ],
+            "private_memory_export": false
+          },
+          "snapshot_hash": "f474cec12a325715b838d75722b61cb47783b34d78ea40687f875feb24af6e18",
+          "task_id": "22222222222222222222222222222222",
+          "task_pin": {
+            "content_hash": "e6b56d901c710cb0a44bf4a17467efd50c6803ebd786650bcbe04cd1169608a1",
+            "memory_id": "33333333333333333333333333333333",
+            "memory_revision": 4
+          }
+        }
+      },
+      "owner_start": {
+        "authorized_at": 1793188270805,
+        "capability_id": "2ab4035c52824ce395dd142072963210",
+        "decision_hash": "ce9449fb1c6b6560a420759616ecfc433858a9662423fa8a95b3cad2923e5669",
+        "format": "gptmax.owner-start.v1",
+        "lease_id": "3467256f8d424d2b87d55d2290ca69cc",
+        "run_id": "1da65414254147d68c6a13110f791674"
+      },
+      "witness": {
+        "request": {
+          "binding": {
+            "capability_sha256": "3943656d886f4a298842d9eff0ab834e5780647e565399c2e99239087c271765",
+            "identity": "6cd3f265e32707354f1f74c5f23d588601fc0132d7f685904fd0615392781f45",
+            "lease_id": "3467256f8d424d2b87d55d2290ca69cc",
+            "run_id": "1da65414254147d68c6a13110f791674"
+          },
+          "format": "gptmax.witness-request.v1",
+          "nonce": "c4805c9194c84bd288b368bc6fb1f2b5",
+          "operation": "consume_execution",
+          "pin": {
+            "actor_id": "synthetic-grant-owner",
+            "epoch": "616b840112c240fa8782402fecceacfb",
+            "generation": 1,
+            "project_id": "11111111111111111111111111111111",
+            "store_id": "1a7b9145df054aaba5d1a3818db914ba"
+          }
+        },
+        "response": {
+          "payload": {
+            "accepted": true,
+            "format": "gptmax.witness-response.v1",
+            "nonce": "c4805c9194c84bd288b368bc6fb1f2b5",
+            "observed_at": 1793188270828,
+            "request_sha256": "23d359ba7163a55eeb69674a7fc343858d9fc87be1ba2e869f8fbb605e424d14"
+          },
+          "signature": "7Uzg7f5kgFGnE8upuB1AxsiEEca1mRZnlBBDJdDIJTSdiOX-kR-WRqapjbBIzOhVuZ4SsSvFQCueIEqBNXfhBg"
+        }
+      }
+    },
+    "production": false,
+    "real_owner_attested": false,
+    "external_witness_deployment_attested": false
+  },
+  "audit": {
+    "checkpoint": {
+      "payload": {
+        "format": "gptmax.audit-checkpoint.v1",
+        "actor_id": "synthetic-grant-owner",
+        "project_id": "11111111111111111111111111111111",
+        "key_id": "synthetic-audit-root",
+        "generation": 2,
+        "previous_checkpoint_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "count": 6,
+        "head": "6cacc10bfc33a350e25a5a12ddddae16ae8e35f97ebbfc898ef36d2ffefaee43",
+        "created_at": 1793188272155
+      },
+      "signature": "rahCh3ox7uz6rtGw9jXZq_Q-ZmXdCmUa9TVlLzvrAxnjP5O4V9nLOCqUEFLNyggDZYWcONJRzAGmTCwGXn6PAw"
+    },
+    "marker": {
+      "request_id": "28ca7a847a694a20a5026b010f901e1a",
+      "actor_id": "synthetic-grant-owner",
+      "project_id": "11111111111111111111111111111111",
+      "event": "synthetic.execution.receipt.10ec427e03d399d64bf5a76ef4152606f11a36b4e426616eaa483644a0bdf027",
+      "outcome": "synthetic_only",
+      "created_at": "2026-10-28T11:51:12.155Z"
+    },
+    "prefix_head": "ce87ac55afbb0cfaecac1f9659286249b145bf54cdfd299a053d706646e28c75"
+  },
+  "production": false,
+  "external_audit_service_attested": false
+}

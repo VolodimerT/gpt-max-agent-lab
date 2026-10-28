@@ -1,21 +1,26 @@
 {
   "base_core": "2df6394bebd4e514df80e531f772be5929f2a891",
-  "candidate_core": "49f7ba8e5b32f3b9408620c9208af4af83ee2cf7",
-  "previous_core": "e99ac907fb32d1b459b588ba9e2e9d90e8af843d",
-  "delta_sha256": "330339b0daedb4f9cad6bb17a710d32f919dbe1a20781d2d003acdc97016e75a",
+  "candidate_core": "b2a40653b86983bc3bfa0b0829eea250abbbe9f5",
+  "previous_core": "49f7ba8e5b32f3b9408620c9208af4af83ee2cf7",
+  "delta_sha256": "fdd2decb27c2cee8865b6fee947398385bb0e1e36f750faf9aeb6731eadb6e99",
   "changed_files": {
-    "docs/AUTHORIZATION-PROVENANCE.md": "de2eea75b75d114f89cb1fc6bddd942f28ad067acf8cf6b858d62180a7df5669",
-    "docs/P0-SECURITY-REMEDIATION.md": "8648d8b25073227d2012f3b8fe940a40cab011d1b104c1ff52c5e4c12400d2af",
+    "docs/AUTHORIZATION-PROVENANCE.md": "e333dc6a25bc2a7e8c6e2ba6cd7746e613c2111d4a8f4b77d53b7b9756d363e3",
+    "docs/EXECUTION-AUDIT-PROVENANCE.md": "236fdd74a7b23e444496ea479c4c1302c8c7d107c1da9183929804c359228850",
+    "docs/P0-SECURITY-REMEDIATION.md": "651bd632e146a37ea376e8ee14254a7e1d3c8e706f7dee31389d9ade27352a5a",
     "docs/SDK-BROKER-V2-CANDIDATE.md": "942197c1ef52aff6f4515b1c3b95ddc9a6368dbb81b3374d1074ee6b96f4da5a",
     "drizzle/0004_security_audit.sql": "caed0759dfddb2df0b2a7c45d7fc52b905fc6dbf9f684241927ddbe5fac59f23",
     "experimental/protected-execution/audit-integrity.mjs": "55eaabd0b8377b05649ba95ca86b5c7ae384fad53dc6c7deb7ea1f4f58e5b059",
     "experimental/protected-execution/continuity-witness.mjs": "e9e559e17c48d3f95aef24163fe1f2eaf5bd1d966802cee456cc687e10bf6ca9",
     "experimental/protected-execution/core.mjs": "094a0702118e84bcf0486ead0c2914fea2a26d68fd658009a7379ba8f6808d33",
+    "experimental/protected-execution/execution-audit.mjs": "09c17f090e57b5d97ecf950b2ef0cfe72848db624818277f4953cd4429a4c3ae",
     "experimental/protected-execution/owner-confirmation.mjs": "cf9ac6c0b0c6975a7f1083873733ec115305d74b99f432eba9db2fe42daf1df6",
     "experimental/protected-execution/recovery.mjs": "d65c394659de7ce7bedc87d4fc5cea7d7b2493713bde5cf015bc7da2a305dc31",
     "experimental/protected-execution/routes.mjs": "ab77d9dbb159444e2e7429ac9bb12539a2a224275a8f6a8267bd8377cd9f1353",
     "experimental/protected-execution/verify-authorization.mjs": "342655e8fcf0e59a80ea7421e79530db18ce1db9e4ee717c84f420e947df26ca",
-    "test/authorization-evidence.test.mjs": "50907ea87438d4a7c0f608fb76350108e376c1494300bde71f5db5e1df8f2043",
+    "experimental/protected-execution/verify-execution-audit.mjs": "3ebff1e726233ef539110fbfed2a7a036f41ac917cab0fa4fa17c85870a139a5",
+    "test/authorization-evidence.test.mjs": "78de8dc39f01969303cccc114b4dcbc1d145a6751e445b964d25f8280e732617",
+    "test/execution-audit-evidence.test.mjs": "b9676f5a6f28ddc86edd9535e7748df0194d9ac79c951f9f7bf46519700ba87d",
+    "test/protected-broker/authorization-fixture.mjs": "5dc38635ac8079222f3ddf2aede4952dd48db16d534552e1f4cb20a540ee5475",
     "test/security-p0.test.mjs": "85c1aca237023c9ad1e2fc9b859d6bee5cd1d84e14f5fe657e29b04c2fca6551",
     "worker/data-guard.mjs": "bb2dcbdcbb57cd4671b13f15afd6cdb42092e5e7866051b09daf71c8e404b077",
     "worker/index.js": "02700224e0dad5dca87fd3428db2efa5d15613f24fb0df99086b29a018b8e543",
@@ -24,6 +29,6 @@
     "worker/sources.mjs": "a2ace762f5b28c36cb4902ac4c6bbff9f2b520dfc0074bed5b52922b143d0859",
     "worker/write-failure.mjs": "c6639a5e68c039dd6ef59553c3fba9f2547097c7984780582b167e5f9505bebb"
   },
-  "private_review_zip": "GPT-MAX-P0-AUTHORIZATION-SOURCE-REVIEW-2026-10-28.zip",
-  "private_review_zip_sha256": "ce4e5897fd0ccf93363bffdb382ae3b35381d1fa783c113d4d84f712d7ea777b"
+  "private_review_zip": "GPT-MAX-P0-EXECUTION-AUDIT-SOURCE-REVIEW-2026-10-28.zip",
+  "private_review_zip_sha256": "1e6fc3ec6650358614d3b6ef27a8a6b4bb6331375ff3125d6c45b09160d86f89"
 }

@@ -1,5 +1,7 @@
 # Independent owner/witness evidence — synthetic preparation only
 
+CURRENT continuation: [EXECUTION-AUDIT-PROVENANCE.md](EXECUTION-AUDIT-PROVENANCE.md) adds a separate receipt-bound signed audit wrapper. This base authorization verifier still reports audit_checkpoint_verified=false; the extended verifier checks only its explicitly pinned receipt-marker/prefix-head scope. Real owner, external services, live revocation/latest checkpoint and privileged-host protection remain unverified.
+
 Continuation from Coree99ac907/PR11 head490caba, same Draft PR, no merge or execution activation. This is author-run remediation and a separate verification algorithm, NOT independent human security review, real owner authentication or deployed external infrastructure.
 
 ## Confirmed defect and minimal fix

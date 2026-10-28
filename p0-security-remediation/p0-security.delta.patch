@@ -1,10 +1,12 @@
 diff --git a/docs/AUTHORIZATION-PROVENANCE.md b/docs/AUTHORIZATION-PROVENANCE.md
 new file mode 100644
-index 0000000..ed3d226
+index 0000000..9a4a5f0
 --- /dev/null
 +++ b/docs/AUTHORIZATION-PROVENANCE.md
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,43 @@
 +# Independent owner/witness evidence — synthetic preparation only
++
++CURRENT continuation: [EXECUTION-AUDIT-PROVENANCE.md](EXECUTION-AUDIT-PROVENANCE.md) adds a separate receipt-bound signed audit wrapper. This base authorization verifier still reports audit_checkpoint_verified=false; the extended verifier checks only its explicitly pinned receipt-marker/prefix-head scope. Real owner, external services, live revocation/latest checkpoint and privileged-host protection remain unverified.
 +
 +Continuation from Coree99ac907/PR11 head490caba, same Draft PR, no merge or execution activation. This is author-run remediation and a separate verification algorithm, NOT independent human security review, real owner authentication or deployed external infrastructure.
 +
@@ -45,13 +47,58 @@ index 0000000..ed3d226
 +Negative tests cover revocation UPDATE/DELETE/REPLACE/nonce alias, proof mutation, key reuse, old hash-only stores, owner-start replay after restart, witness lost acknowledgement, revocation during consume, forged owner/witness/receipt/journal bindings and fixture/SDK/real-owner relabels. Full regression is required because shared Core/recovery code changed; old SDK Actions runs must not be repeated.
 +
 +PR10's old registered workflow remains SECURITY_HOLD. A newly reviewed SDK harness must use the new public proof format and independently provisioned trust, add audit checkpoint provenance, and obtain a separate exact owner/job gate with fresh included minutes/blocked overages. No workflow is registered or dispatched here. No real SDK/LLM/provider/user-task execution, account configuration, production deploy, merge or migration is authorized by this candidate.
+diff --git a/docs/EXECUTION-AUDIT-PROVENANCE.md b/docs/EXECUTION-AUDIT-PROVENANCE.md
+new file mode 100644
+index 0000000..dd7a377
+--- /dev/null
++++ b/docs/EXECUTION-AUDIT-PROVENANCE.md
+@@ -0,0 +1,35 @@
++# Receipt-bound audit proof — local synthetic continuation
++
++This extends the existing checkpoint v1 and authorization proof v1. No new runtime authority, execution route, workflow, production migration, signing endpoint or private-key provisioning is introduced. PR11 remains a single draft. The missing receipt/checkpoint binding was a DESIGN_GAP, not evidence of a new production exploit.
++
++## Preparation and independent verification
++
++`execution-audit.mjs` verifies the completed authorization proof before writing one synthetic audit marker. Its event contains only `synthetic.execution.receipt.` plus the SHA256 of the signed Core receipt. Project/actor match the verified contract. Request ID and bounded checkpoint configuration are explicit. No memory, proposals or prior audit row bodies are exported.
++
++After insertion one ordered D1 read supplies the snapshot. The marker must be the final row of that snapshot. Its predecessor chain head and marker form the final link in the existing audit chain. The proposed checkpoint retains the original format, domain, row count, scope, generation, predecessor checkpoint digest, head and timestamp. The preparer returns a signing proposal, not a signature or acceptance. A separately administered signer would need to validate the actual DB snapshot and exact receipt before signing; that service is NOT implemented here.
++
++The fixture signs with an ephemeral fifth key. `verify-execution-audit.mjs` is a separate public verifier, importing only the independent authorization verifier, not the audit preparer or runtime/contract validators. The operator must supply the audit public root, key ID, checkpoint digest, generation, previous checkpoint digest and explicit verification time/freshness bound separately. The audit key must differ from Core, Broker, owner and witness keys; private PEM input is rejected. Different keys alone do not prove independent custody/operators.
++
++The verifier checks the existing authorization signatures/receipt chain and the checkpoint signature/domain/external pin, binds the exact marker to that receipt and project/actor, recomputes its final chain link and rejects stale/future checkpoints at the supplied verification time. A cryptographically valid checkpoint for another authentic run cannot be attached. No proof or audit data is passed to the Python child.
++
++CLI (public evidence and separately obtained public trust only):
++
++```sh
++node experimental/protected-execution/verify-execution-audit.mjs EXECUTION_AUDIT_JSON INDEPENDENT_PUBLIC_TRUST_JSON
++```
++
++`PASS_SYNTHETIC_RECEIPT_AUDIT_CHAIN` sets `audit_checkpoint_verified=true` only for `RECEIPT_MARKER_AND_EXTERNALLY_PINNED_PREFIX_HEAD`. Prior row bodies are intentionally absent: `historical_rows_independently_recomputed=false`. A signer attestation to a head is not independent reconstruction of its entire prefix. The existing `verifyAuditCheckpoint` must be run against an authoritative DB when full prefix reconstruction/current-state comparison is required; the local test does so, then proves it detects privileged DDL/DML tampering.
++
++Public historical evidence can remain valid after the DB changes. It does not establish current permission, current DB state or the latest checkpoint. `audit_freshness_currently_verified=false`, `revocation_currently_verified=false`, `real_owner_attested=false`, `external_audit_service_attested=false`, `external_witness_deployment_attested=false` and `admin_immutable=false` remain explicit. `as_of` is a separately supplied historical verification instant, not a trusted clock supplied by the executor. Operator trust pins must be maintained outside the replayable evidence/stores. Joint rollback of all trust/storage remains unsolved.
++
++## Fail-closed and concurrency limits
++
++Unknown D1 write acknowledgement propagates without an automatic retry. An existing marker request ID cannot be replaced when candidate DML guards are installed. A concurrent suffix observed in the snapshot prevents proof preparation because the marker is no longer last; it never causes a second execution. The inserted marker can remain after a failed preparation and must not be misreported as an externally signed checkpoint. Operators use status/review, not automatic execution retry. There is no distributed transaction across the receipt ledger, D1 and an external signer.
++
++SQL triggers protect ordinary DML only while retained. A DDL administrator can remove them; signed externally retained pins detect changes to covered prefixes when checked, but do not prevent deletion/unavailability or authenticate an uncheckpointed tail. Signer deployment, retention, key rotation, trusted time/current pin retrieval, anti-rollback custody and physical owner confirmation remain separate unverified gates.
++
++## Validation and SDK compatibility
++
++Tests use actual local synthetic D1, mTLS Core/Broker and stdlib Python `contract_fixture`. They cover signed marker/receipt linkage, another authentic run, signature/scope/key/hash/generation/time tampering, public-only trust, forbidden provenance relabels, current DB tampering after trigger removal, lost insert acknowledgement and concurrent tail. They do not execute SDK, LLM, a provider or user tasks. Test-generated signatures/public roots are not actual owner or independently deployed service attestation. This is author-written work awaiting independent review.
++
++The base `verify-authorization.mjs` correctly continues to return `audit_checkpoint_verified=false`; only the extended wrapper validates the extra checkpoint proof. Runtime/SDK source pins, receipt and Python request formats, execution flags and old workflow bytes are unchanged. The old PR10 workflow remains SECURITY_HOLD. A future reviewed harness must use independently provisioned trust and live authority/checkpoint checks, then obtain exact owner consent and fresh included-minute/blocked-overage evidence before any fifth job. No merge/registration/dispatch/deploy/account action is authorized by this prototype.
 diff --git a/docs/P0-SECURITY-REMEDIATION.md b/docs/P0-SECURITY-REMEDIATION.md
 new file mode 100644
-index 0000000..938fd80
+index 0000000..5795453
 --- /dev/null
 +++ b/docs/P0-SECURITY-REMEDIATION.md
-@@ -0,0 +1,61 @@
+@@ -0,0 +1,65 @@
 +# P0 security remediation — isolated candidate, NOT deployed
++
++# CURRENT continuation — receipt-bound audit evidence
++
++See [EXECUTION-AUDIT-PROVENANCE.md](EXECUTION-AUDIT-PROVENANCE.md). The existing signed-prefix prototype now has a separately verified public receipt-marker binding without exporting historical audit row bodies. This closes a local evidence DESIGN_GAP only: external signer deployment/current trust/independent review remain NOT_VERIFIED, production and old SDK workflow remain unchanged/SECURITY_HOLD. Historical source checkpoints/test counts below retain their original scope.
 +
 +CURRENT continuation: `AUTHORIZATION-PROVENANCE.md` records a reproduced owner-ledger revocation reversal on e99ac907, its protected state/proof/start fix, and receipt-bound public owner/witness evidence. The same Draft PR is updated; historical source and test evidence remain preserved. No physical owner, external deployment or actual SDK execution is newly attested.
 +
@@ -272,6 +319,30 @@ index 282296d..b82768a 100644
      }else if(kind==='heartbeat'){must(x.state==='RUNNING','invalid_transition');x.lease_until=Math.min(this.clock()+this.leaseMs,c.expires_at,x.started_at+30000);this.store.event(id,'lease_renewed');}
      else if(kind==='complete'){
       must(x.state==='RUNNING','invalid_transition');x.state='FINISHED';x.result=args.result;
+diff --git a/experimental/protected-execution/execution-audit.mjs b/experimental/protected-execution/execution-audit.mjs
+new file mode 100644
+index 0000000..1b189b1
+--- /dev/null
++++ b/experimental/protected-execution/execution-audit.mjs
+@@ -0,0 +1,18 @@
++// Local synthetic evidence preparation only. No signing key, network route or execution activation.
++import {auditRows,auditChain} from './audit-integrity.mjs';
++import {verifyAuthorizationEvidence} from './verify-authorization.mjs';
++import {must,exact,isId,isHash,sha} from './contract.mjs';
++export async function prepareExecutionAuditProof(db,authorization,authorizationTrust,config){
++ exact(config,['request_id','key_id','generation','previous_checkpoint_sha256','created_at']);
++ must(isId(config.request_id)&&typeof config.key_id==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(config.key_id)&&Number.isSafeInteger(config.generation)&&config.generation>=1&&isHash(config.previous_checkpoint_sha256)&&Number.isSafeInteger(config.created_at),'execution_audit_config');
++ verifyAuthorizationEvidence(authorization,authorizationTrust);
++ const c=authorization.wire.capability.payload;
++ must(config.created_at>=authorization.authorization.owner_start.authorized_at,'execution_audit_time');
++ const marker={request_id:config.request_id,actor_id:c.actor_id,project_id:c.project_id,event:'synthetic.execution.receipt.'+sha(authorization.wire.receipt),outcome:'synthetic_only',created_at:new Date(config.created_at).toISOString()};
++ // An unknown write outcome is propagated. No automatic insert or execution retry.
++ await db.prepare('INSERT INTO gpt_p2_audit VALUES(?,?,?,?,?,?)').bind(...Object.values(marker)).run();
++ const rows=await auditRows(db,c.actor_id,c.project_id),last=rows.at(-1);
++ must(last?.request_id===marker.request_id&&sha(last)===sha(marker),'execution_audit_marker_not_last');
++ const checkpoint={format:'gptmax.audit-checkpoint.v1',actor_id:c.actor_id,project_id:c.project_id,key_id:config.key_id,generation:config.generation,previous_checkpoint_sha256:config.previous_checkpoint_sha256,count:rows.length,head:auditChain(rows),created_at:config.created_at};
++ return {checkpoint,marker,prefix_head:auditChain(rows.slice(0,-1))};
++}
 diff --git a/experimental/protected-execution/owner-confirmation.mjs b/experimental/protected-execution/owner-confirmation.mjs
 new file mode 100644
 index 0000000..fa17b4d
@@ -446,31 +517,62 @@ index 0000000..ffadf4b
 + try{check(process.argv.length===4,'usage: verify-authorization.mjs EVIDENCE_JSON INDEPENDENT_TRUST_JSON');console.log(JSON.stringify(verifyAuthorizationEvidence(JSON.parse(readFileSync(process.argv[2],'utf8')),JSON.parse(readFileSync(process.argv[3],'utf8'))),null,2));}
 + catch(e){console.error(JSON.stringify({status:'REJECTED',code:e.message}));process.exitCode=1;}
 +}
+diff --git a/experimental/protected-execution/verify-execution-audit.mjs b/experimental/protected-execution/verify-execution-audit.mjs
+new file mode 100644
+index 0000000..bf8b002
+--- /dev/null
++++ b/experimental/protected-execution/verify-execution-audit.mjs
+@@ -0,0 +1,31 @@
++// Separate public verifier: no DB, audit preparer, contract or runtime validators.
++import {createHash,createPublicKey,verify} from 'node:crypto';
++import {readFileSync} from 'node:fs';
++import {fileURLToPath} from 'node:url';
++import {verifyAuthorizationEvidence} from './verify-authorization.mjs';
++const canonical=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
++const hash=x=>createHash('sha256').update(typeof x==='string'||Buffer.isBuffer(x)?x:canonical(x)).digest('hex');
++const check=(x,m)=>{if(!x)throw Error(m);},shape=(x,keys)=>check(x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).sort().join('|')===keys.split(',').sort().join('|'),'execution_audit_shape');
++const h=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x),id=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
++function publicKey(k){check(typeof k==='string'&&k.startsWith('-----BEGIN PUBLIC KEY-----'),'execution_audit_public_key_required');const p=createPublicKey(k);check(p.asymmetricKeyType==='ed25519','execution_audit_key_type');return p;}
++export function verifyExecutionAuditEvidence(e,trust){
++ shape(e,'format,authorization,audit,production,external_audit_service_attested');
++ check(e.format==='gptmax.synthetic-execution-audit-evidence.v1'&&e.production===false&&e.external_audit_service_attested===false,'execution_audit_provenance');
++ shape(trust,'authorization,audit');shape(trust.audit,'public_pem,key_id,generation,expected_checkpoint_sha256,previous_checkpoint_sha256,as_of,max_age_ms');
++ const result=verifyAuthorizationEvidence(e.authorization,trust.authorization),t=trust.audit,key=publicKey(t.public_pem),keyPin=hash(key.export({type:'spki',format:'der'}));
++ for(const n of ['core','broker','owner','witness'])check(keyPin!==hash(publicKey(trust.authorization[n+'_public_pem']).export({type:'spki',format:'der'})),'execution_audit_key_separation');
++ check(typeof t.key_id==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(t.key_id)&&Number.isSafeInteger(t.generation)&&t.generation>=1&&h(t.expected_checkpoint_sha256)&&h(t.previous_checkpoint_sha256)&&Number.isSafeInteger(t.as_of)&&Number.isSafeInteger(t.max_age_ms)&&t.max_age_ms>=0&&t.max_age_ms<=60000,'execution_audit_trust');
++ shape(e.audit,'checkpoint,marker,prefix_head');const a=e.audit,env=a.checkpoint;shape(env,'payload,signature');
++ check(hash(env)===t.expected_checkpoint_sha256,'execution_audit_external_pin');
++ check(typeof env.signature==='string'&&/^[A-Za-z0-9_-]{86}$/.test(env.signature)&&verify(null,Buffer.from('GPTMAX_AUDIT_CHECKPOINT_V1\n'+canonical(env.payload)),key,Buffer.from(env.signature,'base64url')),'execution_audit_signature');
++ const p=env.payload,c=e.authorization.wire.capability.payload;shape(p,'format,actor_id,project_id,key_id,generation,previous_checkpoint_sha256,count,head,created_at');
++ check(p.format==='gptmax.audit-checkpoint.v1'&&p.actor_id===c.actor_id&&p.project_id===c.project_id&&p.key_id===t.key_id&&p.generation===t.generation&&p.previous_checkpoint_sha256===t.previous_checkpoint_sha256&&Number.isSafeInteger(p.count)&&p.count>=1&&h(p.head)&&Number.isSafeInteger(p.created_at)&&p.created_at<=t.as_of&&t.as_of-p.created_at<=t.max_age_ms,'execution_audit_scope_or_stale');
++ const m=a.marker;shape(m,'request_id,actor_id,project_id,event,outcome,created_at');
++ check(id(m.request_id)&&m.actor_id===c.actor_id&&m.project_id===c.project_id&&m.event==='synthetic.execution.receipt.'+hash(e.authorization.wire.receipt)&&m.outcome==='synthetic_only'&&m.created_at===new Date(p.created_at).toISOString()&&p.created_at>=e.authorization.authorization.owner_start.authorized_at,'execution_audit_receipt_binding');
++ check(h(a.prefix_head)&&(p.count!==1||a.prefix_head==='0'.repeat(64))&&hash(a.prefix_head+'\n'+canonical(m))===p.head,'execution_audit_marker_membership');
++ return {...result,status:'PASS_SYNTHETIC_RECEIPT_AUDIT_CHAIN',audit_checkpoint_verified:true,audit_checkpoint_sha256:hash(env),audit_marker_sha256:hash(m),audit_prefix_rows:p.count,audit_verification_as_of:t.as_of,audit_scope:'RECEIPT_MARKER_AND_EXTERNALLY_PINNED_PREFIX_HEAD',historical_rows_independently_recomputed:false,audit_freshness_currently_verified:false,external_audit_service_attested:false,admin_immutable:false};
++}
++if(process.argv[1]===fileURLToPath(import.meta.url)){
++ try{check(process.argv.length===4,'usage: verify-execution-audit.mjs EVIDENCE_JSON INDEPENDENT_PUBLIC_TRUST_JSON');console.log(JSON.stringify(verifyExecutionAuditEvidence(JSON.parse(readFileSync(process.argv[2],'utf8')),JSON.parse(readFileSync(process.argv[3],'utf8'))),null,2));}
++ catch(e){console.error(JSON.stringify({status:'REJECTED',code:e.message}));process.exitCode=1;}
++}
 diff --git a/test/authorization-evidence.test.mjs b/test/authorization-evidence.test.mjs
 new file mode 100644
-index 0000000..b555d23
+index 0000000..2a50db1
 --- /dev/null
 +++ b/test/authorization-evidence.test.mjs
-@@ -0,0 +1,99 @@
+@@ -0,0 +1,72 @@
 +// Author-written synthetic regression/evidence tests, NOT independent owner or deployed service attestation.
 +import test,{before} from 'node:test';
++import {wireFixture,submit} from './protected-broker/authorization-fixture.mjs';
 +import assert from 'node:assert/strict';
 +import {generateKeyPairSync} from 'node:crypto';
 +import {DatabaseSync} from 'node:sqlite';
 +import {join} from 'node:path';
 +import {mkdir,writeFile} from 'node:fs/promises';
 +import {OwnerConfirmation,OWNER_DOMAIN} from '../experimental/protected-execution/owner-confirmation.mjs';
-+import {ContinuityWitness,WITNESS_DOMAIN} from '../experimental/protected-execution/continuity-witness.mjs';
-+import {Core} from '../experimental/protected-execution/core.mjs';
-+import {Broker} from '../experimental/protected-execution/broker.mjs';
-+import {SdkTransport} from '../experimental/protected-execution/sdk-transport.mjs';
-+import {recoveryPolicyAuthority} from '../experimental/protected-execution/recovery.mjs';
-+import {serve,client} from '../experimental/protected-execution/transport.mjs';
-+import {coreHandler,brokerHandler,authorizationEvidence} from '../experimental/protected-execution/routes.mjs';
++import {authorizationEvidence} from '../experimental/protected-execution/routes.mjs';
 +import {verifyAuthorizationEvidence} from '../experimental/protected-execution/verify-authorization.mjs';
-+import {sha,uid,signed,certPin} from '../experimental/protected-execution/contract.mjs';
-+import {temp,cleanup,pki,unit} from './protected-broker/fixture.mjs';
-+import {recoveryFixture} from './protected-broker/recovery-fixture.mjs';
++import {sha,uid,signed} from '../experimental/protected-execution/contract.mjs';
++import {temp,cleanup,unit} from './protected-broker/fixture.mjs';
 +import {config} from './sdk-transport/fixture.mjs';
 +const pair=()=>generateKeyPairSync('ed25519'),pem=k=>k.export({type:'spki',format:'pem'});
 +async function owner(fn){const root=temp(),key=pair(),gate=new OwnerConfirmation(join(root,'owner.sqlite'),key.publicKey),intent={actor_id:'synthetic-grant-owner',project_id:'1'.repeat(32),policy_expires_at:new Date(Date.now()+60000).toISOString()},challenge=gate.challenge(intent),id=uid(),decision=signed({...challenge,format:'gptmax.owner-decision.v1',decision:'approve'},key.privateKey,OWNER_DOMAIN);try{gate.consume(decision,intent,id);await fn({root,key,gate,intent,challenge,id,decision});}finally{gate.close();cleanup(root);}}
@@ -498,27 +600,6 @@ index 0000000..b555d23
 +});
 +test('fixture-to-SDK configuration change still requires independent authorization',async()=>{const cfg=await config(),p={format:'gptmax.sdk-execution-profile.v2',mode:'contract_fixture',source:{runner_sha256:cfg.runnerSha256,python_sha256:cfg.pythonSha256,requirements_sha256:null,sdk_commit:null}},f=unit({sdkV2Enabled:true,sdkProfile:p});try{f.core.sdkProfile.mode='pinned_sdk_scripted';f.core.sdkProfile.source.requirements_sha256='92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9';f.core.sdkProfile.source.sdk_commit='0dc4cf152bff1f50bdc0e41f28808563406545b2';await assert.rejects(f.issue(),/independent_owner_confirmation_required/);}finally{f.dispose();}});
 +let baseEvidence,baseTrust;
-+async function wireFixture(fn,options={}){
-+ await recoveryFixture(async r=>{
-+  const certs=pki(),key=pair(),witnessKey=pair(),gate=new OwnerConfirmation(join(r.root,'independent-owner.sqlite'),key.publicKey),cfg=await config(),profile={format:'gptmax.sdk-execution-profile.v2',mode:'contract_fixture',source:{runner_sha256:cfg.runnerSha256,python_sha256:cfg.pythonSha256,requirements_sha256:null,sdk_commit:null}},pin=r.anchor.get(),spent=new Set();let lost=false,nonce;
-+  const authorityPin={project_id:pin.project_id,actor_id:pin.actor_id,store_id:pin.store_id,generation:pin.generation,epoch:pin.epoch};
-+  const witness=new ContinuityWitness({publicKey:witnessKey.publicKey,request:async q=>{
-+   let accepted=JSON.stringify(q.pin)===JSON.stringify(authorityPin);if(q.operation==='consume_execution'&&accepted){accepted=!spent.has(q.binding.identity);if(accepted)spent.add(q.binding.identity);if(options.revokeAtConsume)gate.revoke(nonce);if(options.loseAck&&!lost){lost=true;throw Error('synthetic_witness_ack_lost');}}
-+   return signed({format:'gptmax.witness-response.v1',request_sha256:sha(q),nonce:q.nonce,accepted,observed_at:Date.now()},witnessKey.privateKey,WITNESS_DOMAIN);
-+  }});r.anchor.witness=witness;
-+  const brokerPeer=certPin(certs.broker.cert),corePeer=certPin(certs.core.cert),authority=recoveryPolicyAuthority(r.g.db,'synthetic-grant-owner','1'.repeat(32),r.g.env,r.anchor),core=new Core({...r.f.cfg,path:join(r.root,'wire-core.sqlite'),authority,brokerPeer,sdkV2Enabled:true,sdkProfile:profile,ownerConfirmation:gate,requireIndependentAuthorization:true});
-+  let cs,bs,broker;const transport=new SdkTransport(cfg);
-+  try{
-+   cs=await serve({credentials:certs.core,peerPin:brokerPeer,handler:coreHandler(core),enabled:true});const callCore=client({credentials:certs.broker,port:cs.port,servername:'core.test',peerPin:corePeer,timeoutMs:5000});
-+   broker=new Broker({path:join(r.root,'wire-broker.sqlite'),enabled:true,project:'1'.repeat(32),peer:brokerPeer,capabilityKey:r.f.keys.publicKey,resultKey:r.f.result.privateKey,coreClient:callCore,sdkV2Enabled:true,sdkProfile:profile,tool:transport.asBrokerV2Tool({enabled:true})});
-+   bs=await serve({credentials:certs.broker,peerPin:corePeer,handler:brokerHandler(broker),enabled:true});const call=client({credentials:certs.core,port:bs.port,servername:'broker.test',peerPin:brokerPeer});
-+   const review=await core.approvalReview({project_id:'1'.repeat(32),policy_id:r.proposal.grant_id});nonce=review.challenge.nonce;const decision=signed({...review.challenge,format:'gptmax.owner-decision.v1',decision:'approve'},key.privateKey,OWNER_DOMAIN),capability=await core.issue({project_id:'1'.repeat(32),policy_id:r.proposal.grant_id,idempotency_key:'authorization_fixture_issue_once',owner_assertion:decision}),args={capability,run_id:uid(),idempotency_key:'authorization_fixture_submit_once'};
-+   const trust={core_public_pem:pem(r.f.keys.publicKey),broker_public_pem:pem(r.f.result.publicKey),owner_public_pem:pem(key.publicKey),witness_public_pem:pem(witnessKey.publicKey),owner_key_id:gate.keyId,authority_pin:authorityPin};
-+   await fn({r,gate,core,broker,transport,call,args,trust,review,decision,spent});
-+  }finally{if(broker)await Promise.allSettled([...broker.pending.values()]);await bs?.close();await cs?.close();broker?.close();core.close();gate.close();certs.close();}
-+ });
-+}
-+async function submit(call,args){let status=await call('/submit',args),end=Date.now()+20000;while(!['FINISHED','DENIED','TIMED_OUT','INDETERMINATE','AWAITING_RECEIPT','CANCELLED'].includes(status.state)){assert.ok(Date.now()<end,'fixture_poll_deadline');await new Promise(ok=>setTimeout(ok,20));status=await call('/status',{capability_id:args.capability.payload.capability_id,run_id:args.run_id});}return status;}
 +before(async()=>wireFixture(async({core,broker,transport,call,args,trust,decision,spent})=>{
 + const status=await submit(call,args);assert.equal(status.state,'FINISHED',JSON.stringify(status));assert.equal(transport.spawned,1);assert.equal(spent.size,1);assert.equal((await call('/submit',args)).state,'FINISHED');assert.equal(transport.spawned,1);
 + baseEvidence=authorizationEvidence(core,broker,args.capability.payload.capability_id);baseTrust=trust;
@@ -551,6 +632,131 @@ index 0000000..b555d23
 +test('owner revocation observed during witness consume prevents child dispatch and signed acceptance',async()=>wireFixture(async({core,broker,transport,call,args})=>{
 + const status=await submit(call,args);assert.notEqual(status.state,'FINISHED');assert.equal(transport.spawned,0);assert.equal(core.store.get(args.capability.payload.capability_id).receipt,null);assert.throws(()=>authorizationEvidence(core,broker,args.capability.payload.capability_id),/evidence_missing/);
 +},{revokeAtConsume:true}));
+diff --git a/test/execution-audit-evidence.test.mjs b/test/execution-audit-evidence.test.mjs
+new file mode 100644
+index 0000000..d429716
+--- /dev/null
++++ b/test/execution-audit-evidence.test.mjs
+@@ -0,0 +1,75 @@
++// Author-written synthetic proof/regression only; no actual owner or external audit signer.
++import test,{before} from 'node:test';
++import assert from 'node:assert/strict';
++import {generateKeyPairSync} from 'node:crypto';
++import {mkdir,writeFile,readFile} from 'node:fs/promises';
++import {join} from 'node:path';
++import {wireFixture,submit} from './protected-broker/authorization-fixture.mjs';
++import {grantFixture,actor,pid} from './fixtures/execution-grant-fixture.mjs';
++import {authorizationEvidence} from '../experimental/protected-execution/routes.mjs';
++import {prepareExecutionAuditProof} from '../experimental/protected-execution/execution-audit.mjs';
++import {verifyExecutionAuditEvidence} from '../experimental/protected-execution/verify-execution-audit.mjs';
++import {verifyAuditCheckpoint,AUDIT_DOMAIN} from '../experimental/protected-execution/audit-integrity.mjs';
++import {signed,sha,uid} from '../experimental/protected-execution/contract.mjs';
++const pair=()=>generateKeyPairSync('ed25519'),pem=k=>k.export({type:'spki',format:'pem'}),zero='0'.repeat(64);
++let base,trust,signer,dbVerified;
++async function guards(db){const sql=await readFile(new URL('../drizzle/0004_security_audit.sql',import.meta.url),'utf8');await db.batch(sql.split('--> statement-breakpoint').filter(s=>s.trim()).map(s=>db.prepare(s)));}
++const config=()=>({request_id:uid(),key_id:'synthetic-audit-root',generation:2,previous_checkpoint_sha256:zero,created_at:Date.now()});
++function seal(auth,prepared,key=signer){return {format:'gptmax.synthetic-execution-audit-evidence.v1',authorization:auth,audit:{...prepared,checkpoint:signed(prepared.checkpoint,key.privateKey,AUDIT_DOMAIN)},production:false,external_audit_service_attested:false};}
++before(async()=>wireFixture(async({r,core,broker,transport,call,args,trust:authTrust})=>{
++ assert.equal((await submit(call,args)).state,'FINISHED');assert.equal(transport.spawned,1);await guards(r.g.db);
++ const auth=authorizationEvidence(core,broker,args.capability.payload.capability_id),cfg=config(),prepared=await prepareExecutionAuditProof(r.g.db,auth,authTrust,cfg);signer=pair();base=seal(auth,prepared);
++ trust={authorization:authTrust,audit:{public_pem:pem(signer.publicKey),key_id:cfg.key_id,generation:cfg.generation,expected_checkpoint_sha256:sha(base.audit.checkpoint),previous_checkpoint_sha256:zero,as_of:Date.now(),max_age_ms:60000}};
++ const observed=await verifyAuditCheckpoint(r.g.db,actor,pid,base.audit.checkpoint,{publicKey:signer.publicKey,expectedSha256:trust.audit.expected_checkpoint_sha256,keyId:cfg.key_id,generation:cfg.generation});dbVerified={...observed,scope:'ACTUAL_LOCAL_SYNTHETIC_D1_PREFIX_ONLY',production:false};
++ const verified=verifyExecutionAuditEvidence(base,trust);assert.equal(verified.SDK_execution_reported,false);
++ // A privileged DB writer can remove DML guards. External pin catches current-prefix damage.
++ await r.g.db.prepare('DROP TRIGGER gpt_audit_no_update').run();await r.g.db.prepare("UPDATE gpt_p2_audit SET outcome='synthetic_tamper' WHERE request_id=?").bind(prepared.marker.request_id).run();
++ await assert.rejects(verifyAuditCheckpoint(r.g.db,actor,pid,base.audit.checkpoint,{publicKey:signer.publicKey,expectedSha256:trust.audit.expected_checkpoint_sha256,keyId:cfg.key_id,generation:cfg.generation}),/checkpoint_mismatch/);
++ assert.equal(verifyExecutionAuditEvidence(base,trust).audit_freshness_currently_verified,false);
++ if(process.env.EXECUTION_AUDIT_EVIDENCE_DIR){const dir=process.env.EXECUTION_AUDIT_EVIDENCE_DIR;await mkdir(dir,{recursive:true});for(const[name,value]of Object.entries({'execution-audit.json':base,'public-trust.json':trust,'verification.json':verified,'local-db-observation.json':dbVerified}))await writeFile(join(dir,name),JSON.stringify(value,null,2)+'\n');}
++}));
++test('signed audit prefix proves the receipt marker without exporting historical audit rows',()=>{const v=verifyExecutionAuditEvidence(base,trust);assert.equal(v.status,'PASS_SYNTHETIC_RECEIPT_AUDIT_CHAIN');assert.equal(v.audit_checkpoint_verified,true);assert.equal(v.historical_rows_independently_recomputed,false);assert.equal(v.audit_freshness_currently_verified,false);assert.equal(v.external_audit_service_attested,false);assert.equal(v.admin_immutable,false);assert.equal(v.SDK_execution_reported,false);assert.equal(v.real_owner_attested,false);assert.equal(dbVerified.status,'PASS_EXTERNALLY_PINNED_AUDIT_PREFIX');assert.equal('rows' in base.audit,false);});
++for(const[name,change]of [
++ ['checkpoint signature',e=>e.audit.checkpoint.signature='A'.repeat(86)],
++ ['receipt marker digest',e=>e.audit.marker.event='synthetic.execution.receipt.'+zero],
++ ['marker actor',e=>e.audit.marker.actor_id='other-synthetic-actor'],
++ ['marker project',e=>e.audit.marker.project_id='f'.repeat(32)],
++ ['marker request',e=>e.audit.marker.request_id=uid()],
++ ['marker outcome',e=>e.audit.marker.outcome='ok'],
++ ['prefix predecessor',e=>e.audit.prefix_head=zero],
++ ['checkpoint generation',e=>e.audit.checkpoint.payload.generation++],
++ ['checkpoint chain predecessor',e=>e.audit.checkpoint.payload.previous_checkpoint_sha256='f'.repeat(64)],
++ ['checkpoint count',e=>e.audit.checkpoint.payload.count=0],
++ ['checkpoint timestamp',e=>e.audit.checkpoint.payload.created_at++],
++ ['Core receipt signature',e=>e.authorization.wire.receipt.signature='A'.repeat(86)],
++ ['owner proof',e=>e.authorization.authorization.owner.decision.signature='A'.repeat(86)],
++ ['production relabel',e=>e.production=true],
++ ['external service relabel',e=>e.external_audit_service_attested=true],
++ ['extra exported history',e=>e.audit.rows=[{private_memory:'synthetic-inert'}]]
++])test('public execution-audit proof rejects '+name,()=>{const e=structuredClone(base);change(e);assert.throws(()=>verifyExecutionAuditEvidence(e,trust));});
++test('independent audit root, checkpoint digest, generation and previous checkpoint are mandatory',()=>{
++ for(const change of [{public_pem:pem(pair().publicKey)},{public_pem:trust.authorization.core_public_pem},{public_pem:signer.privateKey.export({type:'pkcs8',format:'pem'})},{key_id:'unreviewed'},{generation:3},{expected_checkpoint_sha256:zero},{previous_checkpoint_sha256:'f'.repeat(64)}])assert.throws(()=>verifyExecutionAuditEvidence(base,{...trust,audit:{...trust.audit,...change}}));
++ for(const name of ['broker','owner','witness'])assert.throws(()=>verifyExecutionAuditEvidence(base,{...trust,audit:{...trust.audit,public_pem:trust.authorization[name+'_public_pem']}}));
++});
++test('stale, future-dated and unbounded freshness policies are rejected',()=>{
++ for(const change of [{as_of:base.audit.checkpoint.payload.created_at+60001},{as_of:base.audit.checkpoint.payload.created_at-1},{max_age_ms:Infinity},{max_age_ms:60001},{max_age_ms:-1},{as_of:NaN}])assert.throws(()=>verifyExecutionAuditEvidence(base,{...trust,audit:{...trust.audit,...change}}));
++});
++test('even a valid signer cannot detach the marker from receipt or extend claimed time',()=>{
++ for(const mutate of [e=>e.audit.marker.event='synthetic.execution.receipt.'+zero,e=>e.audit.checkpoint.payload.created_at=e.authorization.authorization.owner_start.authorized_at-1,e=>e.audit.checkpoint.payload.actor_id='other-synthetic-actor',e=>{e.audit.checkpoint.payload.count=1;e.audit.prefix_head='f'.repeat(64);}]){
++  const e=structuredClone(base);mutate(e);e.audit.checkpoint=signed(e.audit.checkpoint.payload,signer.privateKey,AUDIT_DOMAIN);const t=structuredClone(trust);t.audit.expected_checkpoint_sha256=sha(e.audit.checkpoint);assert.throws(()=>verifyExecutionAuditEvidence(e,t));
++ }
++});
++test('invalid authorization is rejected before any D1 audit write',async()=>grantFixture(async g=>{const before=(await g.db.prepare('SELECT COUNT(*) AS n FROM gpt_p2_audit').first()).n,e=structuredClone(base.authorization);e.wire.receipt.signature='A'.repeat(86);await assert.rejects(prepareExecutionAuditProof(g.db,e,trust.authorization,config()));assert.equal((await g.db.prepare('SELECT COUNT(*) AS n FROM gpt_p2_audit').first()).n,before);}));
++test('unknown audit write acknowledgement is propagated without retrying insert or execution',async()=>grantFixture(async g=>{
++ await guards(g.db);const cfg=config();let attempts=0;const db={prepare(sql){const stmt=g.db.prepare(sql);return {bind(...args){const q=stmt.bind(...args);return {async run(){attempts++;await q.run();throw Error('synthetic_audit_ack_lost');}};}};}};
++ await assert.rejects(prepareExecutionAuditProof(db,base.authorization,trust.authorization,cfg),/audit_ack_lost/);assert.equal(attempts,1);assert.equal((await g.db.prepare('SELECT count(*) AS n FROM gpt_p2_audit WHERE request_id=?').bind(cfg.request_id).first()).n,1);
++ await assert.rejects(prepareExecutionAuditProof(g.db,base.authorization,trust.authorization,cfg),/immutable_audit/);
++}));
++test('a concurrently appended tail fails proof preparation instead of claiming the marker is last',async()=>grantFixture(async g=>{
++ const cfg=config();let injected=false;const db={prepare(sql){const stmt=g.db.prepare(sql);return {bind(...args){const q=stmt.bind(...args);return {run:()=>q.run(),async all(){if(!injected){injected=true;await g.db.prepare('INSERT INTO gpt_p2_audit VALUES(?,?,?,?,?,?)').bind(uid(),actor,pid,'synthetic_concurrent_tail','ok',new Date(cfg.created_at+1).toISOString()).run();}return q.all();}};}};}};
++ await assert.rejects(prepareExecutionAuditProof(db,base.authorization,trust.authorization,cfg),/marker_not_last/);
++}));
++
++test('a valid audit checkpoint for one receipt cannot be attached to a second authentic run',async()=>wireFixture(async({core,broker,transport,call,args,trust:otherTrust})=>{
++ assert.equal((await submit(call,args)).state,'FINISHED');assert.equal(transport.spawned,1);const e=structuredClone(base);e.authorization=authorizationEvidence(core,broker,args.capability.payload.capability_id);assert.throws(()=>verifyExecutionAuditEvidence(e,{...trust,authorization:otherTrust}),/receipt_binding/);
++}));
+diff --git a/test/protected-broker/authorization-fixture.mjs b/test/protected-broker/authorization-fixture.mjs
+new file mode 100644
+index 0000000..f9135ce
+--- /dev/null
++++ b/test/protected-broker/authorization-fixture.mjs
+@@ -0,0 +1,38 @@
++// Synthetic local D1/mTLS/Python fixture; no deployed owner or external service.
++import assert from 'node:assert/strict';
++import {generateKeyPairSync} from 'node:crypto';
++import {join} from 'node:path';
++import {OwnerConfirmation,OWNER_DOMAIN} from '../../experimental/protected-execution/owner-confirmation.mjs';
++import {ContinuityWitness,WITNESS_DOMAIN} from '../../experimental/protected-execution/continuity-witness.mjs';
++import {Core} from '../../experimental/protected-execution/core.mjs';
++import {Broker} from '../../experimental/protected-execution/broker.mjs';
++import {SdkTransport} from '../../experimental/protected-execution/sdk-transport.mjs';
++import {recoveryPolicyAuthority} from '../../experimental/protected-execution/recovery.mjs';
++import {serve,client} from '../../experimental/protected-execution/transport.mjs';
++import {coreHandler,brokerHandler} from '../../experimental/protected-execution/routes.mjs';
++import {sha,uid,signed,certPin} from '../../experimental/protected-execution/contract.mjs';
++import {pki} from './fixture.mjs';
++import {recoveryFixture} from './recovery-fixture.mjs';
++import {config} from '../sdk-transport/fixture.mjs';
++const pair=()=>generateKeyPairSync('ed25519'),pem=k=>k.export({type:'spki',format:'pem'});
++export async function wireFixture(fn,options={}){
++ await recoveryFixture(async r=>{
++  const certs=pki(),key=pair(),witnessKey=pair(),gate=new OwnerConfirmation(join(r.root,'independent-owner.sqlite'),key.publicKey),cfg=await config(),profile={format:'gptmax.sdk-execution-profile.v2',mode:'contract_fixture',source:{runner_sha256:cfg.runnerSha256,python_sha256:cfg.pythonSha256,requirements_sha256:null,sdk_commit:null}},pin=r.anchor.get(),spent=new Set();let lost=false,nonce;
++  const authorityPin={project_id:pin.project_id,actor_id:pin.actor_id,store_id:pin.store_id,generation:pin.generation,epoch:pin.epoch};
++  const witness=new ContinuityWitness({publicKey:witnessKey.publicKey,request:async q=>{
++   let accepted=JSON.stringify(q.pin)===JSON.stringify(authorityPin);if(q.operation==='consume_execution'&&accepted){accepted=!spent.has(q.binding.identity);if(accepted)spent.add(q.binding.identity);if(options.revokeAtConsume)gate.revoke(nonce);if(options.loseAck&&!lost){lost=true;throw Error('synthetic_witness_ack_lost');}}
++   return signed({format:'gptmax.witness-response.v1',request_sha256:sha(q),nonce:q.nonce,accepted,observed_at:Date.now()},witnessKey.privateKey,WITNESS_DOMAIN);
++  }});r.anchor.witness=witness;
++  const brokerPeer=certPin(certs.broker.cert),corePeer=certPin(certs.core.cert),authority=recoveryPolicyAuthority(r.g.db,'synthetic-grant-owner','1'.repeat(32),r.g.env,r.anchor),core=new Core({...r.f.cfg,path:join(r.root,'wire-core.sqlite'),authority,brokerPeer,sdkV2Enabled:true,sdkProfile:profile,ownerConfirmation:gate,requireIndependentAuthorization:true});
++  let cs,bs,broker;const transport=new SdkTransport(cfg);
++  try{
++   cs=await serve({credentials:certs.core,peerPin:brokerPeer,handler:coreHandler(core),enabled:true});const callCore=client({credentials:certs.broker,port:cs.port,servername:'core.test',peerPin:corePeer,timeoutMs:5000});
++   broker=new Broker({path:join(r.root,'wire-broker.sqlite'),enabled:true,project:'1'.repeat(32),peer:brokerPeer,capabilityKey:r.f.keys.publicKey,resultKey:r.f.result.privateKey,coreClient:callCore,sdkV2Enabled:true,sdkProfile:profile,tool:transport.asBrokerV2Tool({enabled:true})});
++   bs=await serve({credentials:certs.broker,peerPin:corePeer,handler:brokerHandler(broker),enabled:true});const call=client({credentials:certs.core,port:bs.port,servername:'broker.test',peerPin:brokerPeer});
++   const review=await core.approvalReview({project_id:'1'.repeat(32),policy_id:r.proposal.grant_id});nonce=review.challenge.nonce;const decision=signed({...review.challenge,format:'gptmax.owner-decision.v1',decision:'approve'},key.privateKey,OWNER_DOMAIN),capability=await core.issue({project_id:'1'.repeat(32),policy_id:r.proposal.grant_id,idempotency_key:'authorization_fixture_issue_once',owner_assertion:decision}),args={capability,run_id:uid(),idempotency_key:'authorization_fixture_submit_once'};
++   const trust={core_public_pem:pem(r.f.keys.publicKey),broker_public_pem:pem(r.f.result.publicKey),owner_public_pem:pem(key.publicKey),witness_public_pem:pem(witnessKey.publicKey),owner_key_id:gate.keyId,authority_pin:authorityPin};
++   await fn({r,gate,core,broker,transport,call,args,trust,review,decision,spent});
++  }finally{if(broker)await Promise.allSettled([...broker.pending.values()]);await bs?.close();await cs?.close();broker?.close();core.close();gate.close();certs.close();}
++ });
++}
++export async function submit(call,args){let status=await call('/submit',args),end=Date.now()+20000;while(!['FINISHED','DENIED','TIMED_OUT','INDETERMINATE','AWAITING_RECEIPT','CANCELLED'].includes(status.state)){assert.ok(Date.now()<end,'fixture_poll_deadline');await new Promise(ok=>setTimeout(ok,20));status=await call('/status',{capability_id:args.capability.payload.capability_id,run_id:args.run_id});}return status;}
 diff --git a/test/security-p0.test.mjs b/test/security-p0.test.mjs
 new file mode 100644
 index 0000000..6a45129

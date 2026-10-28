@@ -1,0 +1,8 @@
+{
+  "status": "PASS_EXTERNALLY_PINNED_AUDIT_PREFIX",
+  "anchored_rows": 6,
+  "unanchored_rows": 0,
+  "admin_immutable": false,
+  "scope": "ACTUAL_LOCAL_SYNTHETIC_D1_PREFIX_ONLY",
+  "production": false
+}
