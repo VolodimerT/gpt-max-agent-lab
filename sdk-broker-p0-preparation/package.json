@@ -1,0 +1,15 @@
+{
+  "name": "gpt-max-sites-p2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=2 test/*.test.mjs",
+    "verify:package": "node verify-package.mjs"
+  },
+  "devDependencies": {
+    "drizzle-kit": "0.31.10",
+    "drizzle-orm": "0.45.2",
+    "esbuild": "0.25.12",
+    "miniflare": "4.20260730.0"
+  }
+}

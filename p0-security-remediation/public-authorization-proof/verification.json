@@ -1,0 +1,20 @@
+{
+  "status": "PASS_SYNTHETIC_AUTHORIZATION_CHAIN",
+  "mode": "contract_fixture",
+  "capability_id": "1e124051abb74b2a828b02b790390891",
+  "run_id": "9f386b0e65a84f50ad7654fc48a776fd",
+  "owner_proof_sha256": "aa3b896b8d92bd955d52b6f7a6682850d433e48ff6e37ae64ca14497ebecc65e",
+  "witness_proof_sha256": "af96cda2a6e68786a1f73c3392f1be8bfe14bd3e8244124e08b831261016100f",
+  "authorization_sha256": "3d444fad66542df181bf53ec17172ee76858c6a57abfc2e46e78b017ed3976ca",
+  "core_receipt_sha256": "adb2db646c0b1f035242b4fb46fc983444684472d09bd61100264a542a93fbb7",
+  "owner_signature_verified": true,
+  "witness_signature_verified": true,
+  "SDK_execution_reported": false,
+  "SDK_execution_attested": false,
+  "real_owner_attested": false,
+  "external_witness_deployment_attested": false,
+  "revocation_currently_verified": false,
+  "audit_checkpoint_verified": false,
+  "production": false,
+  "task_transition": false
+}

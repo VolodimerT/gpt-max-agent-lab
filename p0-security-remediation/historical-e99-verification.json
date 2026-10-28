@@ -1,0 +1,66 @@
+{
+  "scope": "LOCAL_SYNTHETIC_NOT_PRODUCTION",
+  "core_candidate": "e99ac907fb32d1b459b588ba9e2e9d90e8af843d",
+  "targeted": {
+    "passed": 30,
+    "failed": 0,
+    "skipped": 0
+  },
+  "full_initial": {
+    "core": "11dc6be08e6777cc85a03a9e5287993281e3dbf9",
+    "passed": 495,
+    "failed": 1,
+    "tests": 496,
+    "failure": "mTLS expected FINISHED got AWAITING_RECEIPT"
+  },
+  "focused_mtls_after_failure": {
+    "passed": 1,
+    "failed": 0
+  },
+  "full_intermediate": {
+    "core": "11dc6be08e6777cc85a03a9e5287993281e3dbf9",
+    "passed": 496,
+    "failed": 0,
+    "concurrency": 4
+  },
+  "late_defect": "audit INSERT OR REPLACE bypass of update/delete-only triggers reproduced; fixed with BEFORE INSERT duplicate-key denial",
+  "full_after_replace_initial": {
+    "passed": 495,
+    "failed": 1,
+    "failure": "ECONNRESET in isolated automation UI test",
+    "concurrency": 4
+  },
+  "focused_ui_after_reset": {
+    "passed": 1,
+    "failed": 0
+  },
+  "full_final": {
+    "passed": 496,
+    "failed": 0,
+    "skipped": 0,
+    "test_concurrency": 2,
+    "runtime_limits_changed": false
+  },
+  "full_count_includes_new_targeted": true,
+  "private_source_package_tests": {
+    "passed": 30,
+    "failed": 0,
+    "scope": "explicit privacy derivative; not full release suite"
+  },
+  "build": {
+    "fingerprint": "d701bf6534cf9a7d9dbc02503b0129b44916a851e5b5e6349907ea483166e7ba",
+    "manifest_files": 101,
+    "deployed": false,
+    "identical_second_build_claimed": false
+  },
+  "site31_manifest_verified_files": 75,
+  "new_actions_jobs": 0,
+  "actual_sdk_v2": "NOT_RUN",
+  "production_changed": false,
+  "independent_new_code_review": "NOT_VERIFIED",
+  "privacy": {
+    "owner_attestation_omitted": true,
+    "no_actual_private_keys_or_memory": true
+  },
+  "superseded_by": "49f7ba8e5b32f3b9408620c9208af4af83ee2cf7"
+}

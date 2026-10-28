@@ -1,0 +1,98 @@
+{
+  "scope": "LOCAL_SYNTHETIC_NOT_PRODUCTION",
+  "core_candidate": "b2a40653b86983bc3bfa0b0829eea250abbbe9f5",
+  "previous_core": "49f7ba8e5b32f3b9408620c9208af4af83ee2cf7",
+  "targeted_initial": {
+    "passed": 79,
+    "failed": 0
+  },
+  "targeted_final": {
+    "passed": 80,
+    "failed": 0,
+    "skipped": 0,
+    "new_tests": 24,
+    "previous_authorization_and_P0_tests": 56
+  },
+  "full_final": {
+    "tests": 546,
+    "passed": 546,
+    "failed": 0,
+    "skipped": 0,
+    "test_concurrency": 2,
+    "runtime_limits_changed": false
+  },
+  "full_includes_targeted": true,
+  "private_source_package_tests": {
+    "passed": 80,
+    "failed": 0,
+    "scope": "explicit privacy derivative; not full release suite"
+  },
+  "standalone_verifier": {
+    "status": "PASS_SYNTHETIC_RECEIPT_AUDIT_CHAIN",
+    "mode": "contract_fixture",
+    "capability_id": "2ab4035c52824ce395dd142072963210",
+    "run_id": "1da65414254147d68c6a13110f791674",
+    "owner_proof_sha256": "ae7bab3cc3797a228229cab1c1a706a83cae6a86af97e20653b68ec705debc2c",
+    "witness_proof_sha256": "08019ddeddbf4f1e9a77ceaa0f84022c6eb0e912f798407fb9f7218869c8d668",
+    "authorization_sha256": "24dad50d4091aab8b87d3bf4af4f1a5da448466ed893ccb21e1b2d7c930580e8",
+    "core_receipt_sha256": "10ec427e03d399d64bf5a76ef4152606f11a36b4e426616eaa483644a0bdf027",
+    "owner_signature_verified": true,
+    "witness_signature_verified": true,
+    "SDK_execution_reported": false,
+    "SDK_execution_attested": false,
+    "real_owner_attested": false,
+    "external_witness_deployment_attested": false,
+    "revocation_currently_verified": false,
+    "audit_checkpoint_verified": true,
+    "production": false,
+    "task_transition": false,
+    "audit_checkpoint_sha256": "cf14e047b355c30781c65319bf1a31870bc694da4807d9ba77da122308109baf",
+    "audit_marker_sha256": "6a8bdeb140d60c53048f6ae2ab95b41325cdb7a8e789a662675491d3c9201ded",
+    "audit_prefix_rows": 6,
+    "audit_verification_as_of": 1793188272191,
+    "audit_scope": "RECEIPT_MARKER_AND_EXTERNALLY_PINNED_PREFIX_HEAD",
+    "historical_rows_independently_recomputed": false,
+    "audit_freshness_currently_verified": false,
+    "external_audit_service_attested": false,
+    "admin_immutable": false
+  },
+  "local_db_prefix_recomputed": {
+    "status": "PASS_EXTERNALLY_PINNED_AUDIT_PREFIX",
+    "anchored_rows": 6,
+    "unanchored_rows": 0,
+    "admin_immutable": false,
+    "scope": "ACTUAL_LOCAL_SYNTHETIC_D1_PREFIX_ONLY",
+    "production": false
+  },
+  "build": {
+    "fingerprint": "76938d50f64bd5822fd6c52b8d42b9f30ec2a82a558c1abe652e2d59cf70fab5",
+    "manifest_files": 106,
+    "deployed": false,
+    "identical_second_build_claimed": false,
+    "warning": "existing duplicate X-Frame-Options in p31.mjs; no source change"
+  },
+  "logs_sha256": {
+    "execution-audit-targeted.log": "375eeb3585756a2e52f35600021ecba100578f485bbf15978b64451686eb7ee5",
+    "execution-audit-targeted-final.log": "6ed7c67fec9339ad07e0aa1cdf36610f5253236b85d461544c0bd395e040663a",
+    "execution-audit-full-regression.log": "93288a324333bc8e899ca898b4cf04153d0996e51caa6e2e5df9a1e160fb62ce",
+    "execution-audit-build.log": "bd3da23ec0f747884581254db2b0a2468d93fa4bb1b43bccea825c9975a6ec9b",
+    "execution-audit-review-tests.log": "a77220b2b194bdc0dcd13b2b9a70983ae69eebfcd339dc50a68fd92ed026efcd"
+  },
+  "new_actions_jobs": 0,
+  "historical_actions_jobs": 4,
+  "actual_sdk_v2": "NOT_RUN",
+  "production_changed": false,
+  "independent_new_code_review": "NOT_VERIFIED",
+  "real_owner_attested": false,
+  "external_witness_deployment_attested": false,
+  "external_audit_service_attested": false,
+  "audit_freshness_currently_verified": false,
+  "revocation_currently_verified": false,
+  "costs": "UNKNOWN",
+  "privacy": {
+    "owner_attestation_omitted": true,
+    "no_actual_private_keys_or_memory": true,
+    "no_historical_audit_row_bodies_exported_in_public_proof": true
+  },
+  "superseded_by": "eafd75c9243c12657255564cabdf3642b0ac8dbe"
+}

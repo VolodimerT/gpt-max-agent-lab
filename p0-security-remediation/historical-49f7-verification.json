@@ -1,0 +1,76 @@
+{
+  "scope": "LOCAL_SYNTHETIC_NOT_PRODUCTION",
+  "core_candidate": "49f7ba8e5b32f3b9408620c9208af4af83ee2cf7",
+  "previous_core": "e99ac907fb32d1b459b588ba9e2e9d90e8af843d",
+  "targeted": {
+    "passed": 56,
+    "failed": 0,
+    "skipped": 0,
+    "new_tests": 26,
+    "previous_P0_tests": 30
+  },
+  "full_final": {
+    "tests": 522,
+    "passed": 522,
+    "failed": 0,
+    "skipped": 0,
+    "test_concurrency": 2,
+    "runtime_limits_changed": false
+  },
+  "full_includes_targeted": true,
+  "private_source_package_tests": {
+    "passed": 56,
+    "failed": 0,
+    "scope": "explicit privacy derivative; not full release suite",
+    "initial_packaging_failure": "missing dynamic sdk-child.py; retained separately, fixed packaging only"
+  },
+  "standalone_verifier": {
+    "status": "PASS_SYNTHETIC_AUTHORIZATION_CHAIN",
+    "mode": "contract_fixture",
+    "capability_id": "1e124051abb74b2a828b02b790390891",
+    "run_id": "9f386b0e65a84f50ad7654fc48a776fd",
+    "owner_proof_sha256": "aa3b896b8d92bd955d52b6f7a6682850d433e48ff6e37ae64ca14497ebecc65e",
+    "witness_proof_sha256": "af96cda2a6e68786a1f73c3392f1be8bfe14bd3e8244124e08b831261016100f",
+    "authorization_sha256": "3d444fad66542df181bf53ec17172ee76858c6a57abfc2e46e78b017ed3976ca",
+    "core_receipt_sha256": "adb2db646c0b1f035242b4fb46fc983444684472d09bd61100264a542a93fbb7",
+    "owner_signature_verified": true,
+    "witness_signature_verified": true,
+    "SDK_execution_reported": false,
+    "SDK_execution_attested": false,
+    "real_owner_attested": false,
+    "external_witness_deployment_attested": false,
+    "revocation_currently_verified": false,
+    "audit_checkpoint_verified": false,
+    "production": false,
+    "task_transition": false
+  },
+  "build": {
+    "fingerprint": "b4da097f7f7b9801c6f0bf07464a69caefd6ab954d4f9ec4dc83afc4ada9bc30",
+    "manifest_files": 103,
+    "deployed": false,
+    "identical_second_build_claimed": false,
+    "warning": "existing duplicate X-Frame-Options in p31.mjs; no source change"
+  },
+  "logs_sha256": {
+    "authorization-targeted.log": "ce79bd2f72b762f53a4050f20ad6a0bf5baebdf8c699813e9c6b5768e55a7a84",
+    "authorization-full-regression.log": "199a495769f364b4d8e653e2d2d61bafdf8e52e658222ce7335f518c472cc116",
+    "authorization-build.log": "f4aaf0c63612069cd28f7d63b8221fd119a9c9edc70215dd1dbbd1cbbe0134e3",
+    "authorization-review-tests.log": "feffcbffbcc90592a0c015df4e29b42f5db9f5d153c37083b2bc5b070405503a",
+    "authorization-review-tests-packaging-initial.log": "7c3efc8ba00390e6ceb1081b631d47ffa723d6a078247f090467b61322dad869"
+  },
+  "new_actions_jobs": 0,
+  "historical_actions_jobs": 4,
+  "actual_sdk_v2": "NOT_RUN",
+  "production_changed": false,
+  "independent_new_code_review": "NOT_VERIFIED",
+  "real_owner_attested": false,
+  "external_witness_deployment_attested": false,
+  "revocation_currently_verified": false,
+  "audit_checkpoint_verified": false,
+  "costs": "UNKNOWN",
+  "privacy": {
+    "owner_attestation_omitted": true,
+    "no_actual_private_keys_or_memory": true
+  },
+  "superseded_by": "b2a40653b86983bc3bfa0b0829eea250abbbe9f5"
+}

@@ -1,0 +1,81 @@
+{
+  "scope": "LOCAL_SYNTHETIC_NOT_PRODUCTION",
+  "core_candidate": "eafd75c9243c12657255564cabdf3642b0ac8dbe",
+  "baseline_core": "b2a40653b86983bc3bfa0b0829eea250abbbe9f5",
+  "baseline": {
+    "tests": 9,
+    "passed": 2,
+    "failed": 7,
+    "meaning": "new expectations reproduce wrong409/missing retry metadata; no production fault injection"
+  },
+  "first_targeted": {
+    "passed": 39,
+    "failed": 0
+  },
+  "fixture_error_targeted": {
+    "passed": 41,
+    "failed": 1,
+    "cause": "new MCP test omitted application/json header; fixture fixed, protection unchanged"
+  },
+  "premature_full": {
+    "status": "INTERRUPTED_EXIT130",
+    "reason": "started before final targeted result inspected; retained, not PASS"
+  },
+  "targeted_final": {
+    "passed": 43,
+    "failed": 0,
+    "skipped": 0,
+    "new_tests": 13,
+    "prior_P0": 30
+  },
+  "full_intermediate": {
+    "passed": 558,
+    "failed": 0,
+    "then_changed": "audit fallback retry metadata loss reproduced and fixed"
+  },
+  "audit_fallback_baseline": {
+    "failed": 1,
+    "passed": 0
+  },
+  "full_final": {
+    "tests": 559,
+    "passed": 559,
+    "failed": 0,
+    "skipped": 0,
+    "concurrency": 2,
+    "includes_targeted": true,
+    "runtime_limits_changed": false
+  },
+  "privacy_derivative_new_tests": {
+    "passed": 13,
+    "failed": 0,
+    "scope": "new source-write suite only; not full559 reproduction archive"
+  },
+  "build": {
+    "fingerprint": "c54bdec82c571d7fa10159fc1efad7b4d3fc369e029bd8684485e282e080bc9b",
+    "manifest_files": 109,
+    "scope": "existing Worker build manifest excludes experimental/; host files separately pinned",
+    "deployed": false,
+    "identical_second_build_claimed": false
+  },
+  "logs_sha256": {
+    "source-write-outcome-baseline.log": "119283ddd8bbd69e77f0cda6781c8b6627cdc98370150ba1b256526169f8d0d7",
+    "source-write-outcome-targeted.log": "130fea376fa7762eddafffdc4811150b8026366d983332e5e00c903209daaefa",
+    "source-write-outcome-targeted-fixture-error.log": "b39ccd1f512fa8f47ed0f7fa2051fe2ba6476c87061714b2902041f7370f3963",
+    "source-write-outcome-full-interrupted.log": "77192e82b6a38056ac987f91d9d410ece4093adbea38a1db7015f6f34783bee8",
+    "source-write-outcome-targeted-final.log": "78ed185f6e3e00b2f583b89db6d1ce6ded715d1d6c909b937a38631103685a4b",
+    "source-write-outcome-full-final.log": "dd2a96e019cf07376cad4e5e17ccb2874fc295f0373f0898dd25b8a77c968c85",
+    "source-write-outcome-build-final.log": "320fb780716072849e1c31cbf3ea3718fb00941408cfd383af61372b4d3590d6",
+    "source-write-outcome-review-tests.log": "4c24324028e8064978e2afa406ab21768ac07b4dd9437de439127589e0c8d5c7",
+    "source-write-outcome-audit-baseline.log": "5c993f613829a6ddffda7dda8100f0a1aeccb1cbe9f4fb4fc220766e5663584d",
+    "source-write-outcome-full-intermediate-558.log": "9f8088ce4f3a3f68b44c05c4a50739000c54a0d7010abcb32d33b82f088ef424",
+    "source-write-outcome-build-intermediate-558.log": "2d893b42e32fbb63f383ee1caf541bdf90150e98c7b7775739cc04228212fc25"
+  },
+  "SDK_v2": "NOT_RUN",
+  "new_actions_jobs": 0,
+  "costs": "UNKNOWN",
+  "production_changed": false,
+  "independent_review": "NOT_VERIFIED",
+  "sdk_harness": "still pinned b2; requires reviewed repack;32suite historical not rerun",
+  "workflow_registered": false
+}

@@ -1,0 +1,7 @@
+{
+  "core": "e99ac907fb32d1b459b588ba9e2e9d90e8af843d",
+  "synthetic_only": true,
+  "revocation_initially_denies": true,
+  "ordinary_sql_update_revives_revoked_approval": true,
+  "no_sdk_or_provider_calls": true
+}
