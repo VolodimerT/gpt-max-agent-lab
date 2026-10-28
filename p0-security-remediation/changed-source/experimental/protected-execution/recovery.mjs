@@ -75,7 +75,8 @@ export function recoveryPolicyAuthority(db,actor,project,env,anchor){
  must(anchor instanceof RecoveryAnchor,'recovery_anchor_required');const base=policyAuthority(db,actor,project,env);
  const read=async id=>{const pin=await anchor.assert(db),s=await base(id);must(s.policy.epoch===pin.epoch,'recovery_policy_reapproval_required');await anchor.assert(db);return s;};
  read.continuityProtected=anchor.witness instanceof ContinuityWitness;
- read.startFence=async(c,run,lease)=>{const pin=await anchor.assert(db);if(anchor.witness)await anchor.witness.spend(c,run,lease,pin);anchor.spend(c,run,lease);const r=await authorityFence(db,actor,project,{recoveryPin:pin}).start(c,run,lease);await anchor.assert(db);return r;};
+ read.continuityWitnessKey=()=>anchor.witness?.publicKey;
+ read.startFence=async(c,run,lease)=>{const pin=await anchor.assert(db),witness_evidence=anchor.witness?await anchor.witness.spend(c,run,lease,pin):null;anchor.spend(c,run,lease);const r=await authorityFence(db,actor,project,{recoveryPin:pin}).start(c,run,lease);await anchor.assert(db);return {...r,...(witness_evidence?{witness_evidence}:{})};};
  read.resultFence=async(c,run,lease,result)=>{const pin=await anchor.assert(db);anchor.result(c,run,lease,result);const r=await authorityFence(db,actor,project,{recoveryPin:pin}).result(c,run,lease,result);await anchor.assert(db);return r;};return read;
 }
 function hostSnapshot(store){return {entries:store.db.prepare('SELECT * FROM entries ORDER BY id').all(),events:store.db.prepare('SELECT * FROM events ORDER BY seq').all()};}

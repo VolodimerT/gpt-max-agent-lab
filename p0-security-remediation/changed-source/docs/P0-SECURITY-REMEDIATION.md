@@ -1,5 +1,7 @@
 # P0 security remediation — isolated candidate, NOT deployed
 
+CURRENT continuation: `AUTHORIZATION-PROVENANCE.md` records a reproduced owner-ledger revocation reversal on e99ac907, its protected state/proof/start fix, and receipt-bound public owner/witness evidence. The same Draft PR is updated; historical source and test evidence remain preserved. No physical owner, external deployment or actual SDK execution is newly attested.
+
 Source base: Core `2df6394bebd4e514df80e531f772be5929f2a891`. Historical audit: Claude, Library `libfile_15fee241d8a4819181ba5431dee0b924`, all169 lines read, findings1–10 and REMOVE considered. MODIFY, not REBUILD. Exact stable Site31 source `7a6ba76696ac004afb61d6319f7b6e4c84f68e4e` was recovered from Git; all75 manifest file hashes matched fingerprint `549b2f31f13a9159b8b105b5b60ed5139bfc1a2a62b2b7ae69202dc196273cfd`. This proves the local source correspondence, not an independent live-host or Android attestation. No production deployment/migration/data/account change.
 
 ## Findings matrix

@@ -1,0 +1,14 @@
+{
+  "core_public_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAsSUt/WNO57kVsjJr9iLf8KTwP5tsOgfwd/f/7Q9sYC4=\n-----END PUBLIC KEY-----\n",
+  "broker_public_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAe1X9XgTpIBqGo8H9TSn0AE4q5u0hSdQvXAVdlK1Yhdo=\n-----END PUBLIC KEY-----\n",
+  "owner_public_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAM/t2t+AbnbnFupbABsDcCGplV2mWCyhuf4XLVaVbJ0Y=\n-----END PUBLIC KEY-----\n",
+  "witness_public_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAr/o1W+kJGt//yWirGYX3lvuo6amyjxS/43CHMmQbUhQ=\n-----END PUBLIC KEY-----\n",
+  "owner_key_id": "independent-owner-v1",
+  "authority_pin": {
+    "project_id": "11111111111111111111111111111111",
+    "actor_id": "synthetic-grant-owner",
+    "store_id": "4dd99a670ccb483a9eea421c4e45fcbd",
+    "generation": 1,
+    "epoch": "1e41f4e43ced40bb89fd8587a090c9dc"
+  }
+}
