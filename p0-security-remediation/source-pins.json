@@ -1,0 +1,23 @@
+{
+  "base_core": "2df6394bebd4e514df80e531f772be5929f2a891",
+  "candidate_core": "11dc6be08e6777cc85a03a9e5287993281e3dbf9",
+  "delta_sha256": "a7b4dc3533fa9478aca9eb851cea47a38da5cd8bf3356390ad0cd684ae1ffc1e",
+  "changed_files": {
+    "docs/P0-SECURITY-REMEDIATION.md": "7423d2eb5b866352fbc4adae6ba81daa3f8ab4ee4c3fbd1f478b3a26bdb6f1e8",
+    "docs/SDK-BROKER-V2-CANDIDATE.md": "942197c1ef52aff6f4515b1c3b95ddc9a6368dbb81b3374d1074ee6b96f4da5a",
+    "drizzle/0004_security_audit.sql": "596bdea8d06055ee2c4991e0e203586bdff69238fde88894faa60b6cda024f57",
+    "experimental/protected-execution/audit-integrity.mjs": "55eaabd0b8377b05649ba95ca86b5c7ae384fad53dc6c7deb7ea1f4f58e5b059",
+    "experimental/protected-execution/continuity-witness.mjs": "9f7b14ad0768426a07aea28ffc7aea84053301ad507a92df31d98fd34a0ce894",
+    "experimental/protected-execution/core.mjs": "5f188a636a646dd9addbaad194aa3aa3d3d7ef8e265a8d47208681a5bc64f676",
+    "experimental/protected-execution/owner-confirmation.mjs": "e5c9e4d497147fd3965f9e85b5ae9cfd4c352d71343bcf2bd95417d8d70c94ad",
+    "experimental/protected-execution/recovery.mjs": "cd87eefe6c24ebd3c3ecfccf901ebca5caf5e4a178ae69023706011210d9f47d",
+    "test/security-p0.test.mjs": "856fc2cf695dd5d5ec2946014a02ab494230f819ae730dd94066a0ab94661114",
+    "worker/data-guard.mjs": "bb2dcbdcbb57cd4671b13f15afd6cdb42092e5e7866051b09daf71c8e404b077",
+    "worker/index.js": "02700224e0dad5dca87fd3428db2efa5d15613f24fb0df99086b29a018b8e543",
+    "worker/p31.mjs": "185ec92ddadd64af97c6ef378adb46f93bb21c5f7de57dae3a4068178943679c",
+    "worker/source-rules.mjs": "fd003609a3a03e711f844e16e1266a4603d8743fc90c940815320627bc304350",
+    "worker/sources.mjs": "a2ace762f5b28c36cb4902ac4c6bbff9f2b520dfc0074bed5b52922b143d0859",
+    "worker/write-failure.mjs": "c6639a5e68c039dd6ef59553c3fba9f2547097c7984780582b167e5f9505bebb"
+  },
+  "private_review_zip_sha256": "ef20e4d441831cdf8382c9dca4c36704aa0be30b9d0f48d5e094134e3ebe307a"
+}

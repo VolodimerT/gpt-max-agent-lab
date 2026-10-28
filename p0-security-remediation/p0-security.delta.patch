@@ -1,0 +1,561 @@
+diff --git a/docs/P0-SECURITY-REMEDIATION.md b/docs/P0-SECURITY-REMEDIATION.md
+new file mode 100644
+index 0000000..192e00c
+--- /dev/null
++++ b/docs/P0-SECURITY-REMEDIATION.md
+@@ -0,0 +1,59 @@
++# P0 security remediation — isolated candidate, NOT deployed
++
++Source base: Core `2df6394bebd4e514df80e531f772be5929f2a891`. Historical audit: Claude, Library `libfile_15fee241d8a4819181ba5431dee0b924`, all169 lines read, findings1–10 and REMOVE considered. MODIFY, not REBUILD. Exact stable Site31 source `7a6ba76696ac004afb61d6319f7b6e4c84f68e4e` was recovered from Git; all75 manifest file hashes matched fingerprint `549b2f31f13a9159b8b105b5b60ed5139bfc1a2a62b2b7ae69202dc196273cfd`. This proves the local source correspondence, not an independent live-host or Android attestation. No production deployment/migration/data/account change.
++
++## Findings matrix
++
++Statuses describe this candidate only. FIXED_NOW never means production fixed; deployment remains forbidden. Existing test evidence is local synthetic, and new tests are written by the same implementation agent. No independent review of these new changes has occurred.
++
++| ID | Historical location | Current evidence/location | Risk and status | Fix/test | Residual limit |
++|---|---|---|---|---|---|
++|1|index.js:77,p31.mjs:133|Site31 index.js owner()/approvalUI and current worker/p31.mjs; execution-grants.mjs|CONFIRMED_ACTIVE for same-session approval; DESIGN_GAP for independent physical owner factor|New owner-confirmation.mjs detached public-key verifier; Core SDK issue/current mandatory gate; adversarial wrong signer/digest/expiry/denial/replay/stale/revocation/key-change tests|Synthetic UI navigation reproduces self-approval under owner identity. Existing supervised memory UI still shares identity. No real passkey, independent device, enrollment or account change. Broker/Core keys cannot substitute owner key. Physical key isolation is NOT_VERIFIED.|
++|2|PR5/PR6 source previously absent|authority-fence.mjs,core.mjs,broker.mjs,recovery.mjs|FIXED_ALREADY for ordinary one-use/start replay/local rollback; DESIGN_GAP for global rollback of every trust store|Retained anchor consumes before D1 and SQLite; unknown start burns right; existing race/crash/restore tests retained. New continuity-witness.mjs verifies nonce-bound signed responses and separate atomic consume; integration loses witness response and rolls local hosts/anchor back without a second start|D1 and SQLite are not one transaction. External witness server is simulated, not deployed. Witness loss/stale generation/unknown response fails closed. Rollback of witness too remains unprotected. Exactly-once external effects NOT_PROVEN.|
++|3|gpt_p2_audit/db/p31-triggers.sql|Exact Site31 and current audit schema allow UPDATE/DELETE; safe local mutation reproduced|FIXED_NOW for candidate SQL-writer immutability and verification of externally pinned prefixes; DESIGN_GAP for continuously deployed anchoring|0004_security_audit.sql blocks UPDATE/DELETE; audit-integrity.mjs hashes canonical ordered rows into a chain and verifies separate signed checkpoint/digest; tests remove triggers as DDL-admin and tamper/delete rows|Triggers do not stop DDL/admin. Checkpoint signer/key/digest retention must be outside DB/executor. Unanchored tail is explicitly unprotected. No production PKI or automated key rotation/recovery.|
++|4|index.js:77,158|Current owner() checks platform user-id/email; audit-count rate limiter remains|NOT_VERIFIED for actual platform bypass; DESIGN_GAP for independent origin identity and atomic rate limiting|Missing/wrong headers already covered by existing native tests; execution owner key gate is separate from browser headers|Unit handlers accept synthetic platform headers by design; no real ingress bypass probe or auth change. Read rate limiter is advisory and non-atomic. Deferred P1, not treated as proven production remote exploit.|
++|5|initial Lab ci/verify_result.py and smoke|Current SDK source-byte transport, host signatures, independent readback verifier; real fourth transport run only|FIXED_ALREADY for honest provenance labels/signature separation; DESIGN_GAP for OS isolation|Existing independent format/source/run/log verifier separates SDK report, host signature and production transition|ScriptedModel does not prove live LLM, OS egress sandbox or malicious-host protection. New v2 SDK actual execution remains NOT_RUN.|
++|6|p31.mjs secretLike, immutable history|Exact Site31/current filter misses AWS-shaped token; local proposal and history export leak reproduced|FIXED_NOW for expanded heuristic admission/read/export/restore blocks; DESIGN_GAP for erasing existing archives|worker/data-guard.mjs handles known AWS/Slack/Google/JWT/PEM/legacy classes, bounded encoding/whitespace normalization and context entropy; p31/source/snapshot admission and export guards; positive public-data tests|Arbitrary unknown/encoded secret detection is not complete. No tombstone claims physical deletion. Existing secret-bearing histories are blocked, not silently redacted. Rotation/quarantine/clean rebuild runbook below.|
++|7|p31.mjs commit catch|Current generic approval_stale_reused_or_audit_failure reproduced by source inspection|FIXED_NOW for memory commit/approval path|write-failure.mjs maps named trigger denials to409/new approval and unknown DB outcome to503/status-only/no auto-write retry; actual Worker insert failure test|No automatic write retry is safe for an unknown response. Source-import legacy catch codes remain outside this focused memory change. Backend readback outage still blocks reconciliation.|
++|8|untrusted_data markup|Core signed exact scope/engine/material/budget; Broker validates independently of memory text|FIXED_ALREADY for fixed synthetic tool scope; NOT_VERIFIED for arbitrary future tools|New negative tests sign broadened contracts for shell/http_post/memory_save/approve_self even with test Core key: all denied before tool call. Existing SDK source/input bounds remain|No claim of universal prompt-injection resistance or user task execution. Current operation is only a fixed public hash.|
++|9|same-agent tests/aggregate PASS counts|Claude independent historical audit; new author-written synthetic tests and local full regression|DESIGN_GAP for independent review of this candidate|Adversarial tests, baseline proof and private source review package prepared; counts separated from independent assurance|PASS count is not coverage or security percentage. External Claude/red-team review of exact new source still required.|
++|10|duplicate layers/archive ceremony|Worker/legacy fallback, cumulative source history, mTLS fixtures|DESIGN_GAP delivery complexity; REMOVE deferred where guarantees/rollback would be lost|One focused delta on exact Core base and one draft PR; concise CURRENT pointers to this matrix. No extra runtime/service created|Do not delete retained rollback source, rewrite old evidence or remove mTLS tests in a security patch. Unix-socket consolidation and legacy retirement require a separate migration plan.|
++
++## Authority/recovery scenarios
++
++1. Concurrent grant use: Core SQLite identity/request CAS plus atomic D1 execution fence; existing twelve-connection claim race and authority tests. One start authorization, not an exactly-once external side effect claim.
++2. Lost start reply: RUNNING or externally spent right never yields execute=true again. Unknown broker outcome reconciles status only.
++3. Crash between anchor/D1/SQLite: ordering spends first; gaps sacrifice availability and deny retry. Existing abrupt process-exit and fence/restore cases preserved.
++4. Duplicate result: exact signed result hash/run/lease recovery returns the same receipt; changed result rejected. A historical receipt is not a newly authorized task execution.
++5. Old backup: restore only into isolated empty stores; generation/epoch changes; retained anchor not restored and spent identities remain spent.
++6. One-ledger rollback: other authority/anchor fences reject inconsistent or already spent identity.
++7. All local ledgers rolled back: new optional external witness must consume identity atomically before local consume. SDK-profile Core now requires this configured protection plus independent owner decision. Signed responses bind a fresh random nonce, request hash, observed time and exact project/actor/store/generation/epoch. Service outage/timeout/old generation/unknown acknowledgment denies; no fallback. Witness service ownership/availability/durable storage must be established separately. Restoring/advancing a generation requires an independent witness operator transition, not automatic trust of restored local state.
++8. Revocation after start: heartbeat/current authority and owner-verifier state reject continuation/result; cooperative child cancellation supported. Effects that already escaped a future external tool cannot be undone by revocation. Such tools are not present.
++
++## Independent owner protocol boundary
++
++The new module is a detached Ed25519 decision verifier using a separately configured public key and durable nonce decision store. No private owner signing key, browser signing endpoint or registration route exists in runtime code. Intent binds actor/project/task/policy identifiers and revisions, approval receipt, scope, engine, expiry, epoch, handoff, source snapshot and SDK source profile. The decision is one-use and expires in<=60seconds; signed denial consumes the nonce. Rejected, expired, revoked or mismatched decisions cannot issue/claim a capability. Key pin changes invalidate previous consumed decisions. Losing a response/host state is fail-closed, not an invitation to sign/retry automatically.
++
++This verifies possession of a separate signing key, NOT the natural person's identity or physical action. Same-machine tests generate distinct temporary keys solely as fixtures. A deployable passkey path must separately enroll an owner-held authenticator, require user verification, bind the exact intent digest to the challenge, and verify expected origin/RP ID, challenge, signature and flags; no same-session checkbox is an independent factor. Normative reference: https://www.w3.org/TR/webauthn-3/ sections7.2/13.4.3. A passkey without trusted display of task/scope does not independently prove informed approval of the text. Implementation/dependency review and real-device acceptance remain BLOCKED; user accounts are untouched.
++
++## Audit key, retention and recovery boundary
++
++0004 is a NEW candidate migration; old migrations/evidence are unchanged, production not migrated. Triggers stop ordinary SQL UPDATE/DELETE, not privileged DDL. The checkpoint module exposes preparation and verification only; signing happens outside the DB/executor. Verification requires a caller-supplied trusted public key, key ID, generation and externally retained envelope digest. A DB writer cannot bless new bytes by merely recomputing SHA256. Old checkpoints rejected against the external digest; old keys/generations rejected by explicit trust pins. Only covered prefix integrity is claimed. A continuously available signer/witness, operational rotation, safe recovery of its latest checkpoint and protection from joint rollback still require independent infrastructure and review. Never store its private signing key or trusted latest digest in the DB backup it authenticates.
++
++## Secret incident procedure — no automatic production operation
++
++1. Stop execution/export and restrict access to the affected store and old backup locations. Revoke exposed credentials and provider sessions first; issue replacements through the provider/owner. Never copy token bytes into audit logs or reports.
++2. Inventory affected revision/proposal/snapshot/archive hashes under owner-controlled incident handling. Guards now reject recognized secret-bearing admissions, reads and history/backup/restore exports rather than returning a misleading sanitized original.
++3. A tombstone denies future logical access only; it cannot erase bytes from old files, immutable copies, third-party snapshots or already exported data. No physical deletion is claimed here. Destroying old backups requires explicit owner retention/legal decisions outside this mission.
++4. Prepare a clean isolated reconstruction from non-secret content, with a NEW epoch/generation and new approvals/key trust. Redaction changes hashes and breaks old signatures/provenance; never rewrite/resign history as if it were the original. Preserve restricted incident metadata and original evidence hashes, not secret bodies. Validate the reconstruction and obtain owner approval before replacing any live store. There is deliberately no bypass flag to export a known secret.
++5. Protect remaining quarantined copies with owner-only access/encryption and documented expiration, and rotate again if any copy is exposed. Filtering is heuristic; a clean scan is not proof of absence.
++
++## PR10 compatibility / execution HOLD
++
++PR10 already merged as d01f189a; registered Labmain e4996fe contains immutable old runtime. It does not contain these P0 fixes and must NOT be run as their validation. Do not edit existing source pins or registered workflow in place. Preserve four successful historical runs; fifth remains NOT_RUN. Future SDK test requires a newly reviewed package from this exact candidate, new source hashes, an independent owner proof and continuity witness provisioning/validation, plus a fresh separately authorized workflow/job and quota>=10included minutes with paid overages blocked. This draft grants no merge, registration, dispatch, production deploy, key/account setup or provider calls.
++
++## Readiness axes
++
++Functional: limited supervised production remains operational; synthetic engine supports fixed scoped transport and local signed fixture cycles, with new SDK issuance blocked until independent gates are configured. Real v2 SDK and real user-task execution unverified.
++
++Independently confirmed security: exact historical Claude audit and independently fetched source identities exist; new remediation has author-run adversarial tests only. External review, real owner-device verification, OS sandbox/egress, production PKI, rotation and globally retained trust infrastructure remain incomplete. No percentage is computed from PASS counts.
+diff --git a/docs/SDK-BROKER-V2-CANDIDATE.md b/docs/SDK-BROKER-V2-CANDIDATE.md
+index 7800383..7bfa887 100644
+--- a/docs/SDK-BROKER-V2-CANDIDATE.md
++++ b/docs/SDK-BROKER-V2-CANDIDATE.md
+@@ -1,5 +1,7 @@
+ # SDK Broker v2 — isolated default-off candidate
+ 
++CURRENT SECURITY HOLD (2026-10-28): the P0 candidate requires independent owner confirmation and a separately retained continuity witness before pinned SDK issuance. Historical PR10 source pins and registered workflow remain immutable but are SUPERSEDED FOR SECURITY ACTIVATION. Do not dispatch the old workflow as proof of these fixes. Prepare a newly reviewed runtime/harness and exact owner gate only after independent P0 review; no workflow change or Actions job is authorized here. See `P0-SECURITY-REMEDIATION.md`.
++
+ Base Core `96f89d992dcb0f65f69758a08d7e94030b06030f`. The prior actual SDK transport run40558397092/job122380526821 at Lab ee380f3a remains immutable historical calibration. It is not replayed or rebound to this changed host source. This candidate is NOT activated/deployed and has no new SDK/Actions/provider execution.
+ 
+ ## Concrete change
+diff --git a/drizzle/0004_security_audit.sql b/drizzle/0004_security_audit.sql
+new file mode 100644
+index 0000000..46c79bf
+--- /dev/null
++++ b/drizzle/0004_security_audit.sql
+@@ -0,0 +1,4 @@
++-- Candidate migration only; not applied to production. DDL-capable admins can remove triggers.
++CREATE TRIGGER gpt_audit_no_update BEFORE UPDATE ON gpt_p2_audit BEGIN SELECT RAISE(ABORT,'immutable_audit'); END;
++--> statement-breakpoint
++CREATE TRIGGER gpt_audit_no_delete BEFORE DELETE ON gpt_p2_audit BEGIN SELECT RAISE(ABORT,'immutable_audit'); END;
+diff --git a/experimental/protected-execution/audit-integrity.mjs b/experimental/protected-execution/audit-integrity.mjs
+new file mode 100644
+index 0000000..bf99faf
+--- /dev/null
++++ b/experimental/protected-execution/audit-integrity.mjs
+@@ -0,0 +1,16 @@
++// Signed snapshot-chain/checkpoint prototype. Signing key and expected checkpoint digest live OUTSIDE DB/executor.
++// Protects records covered by an independently retained checkpoint, not uncheckpointed tail/availability.
++import {canonical,sha,must,exact,checked} from './contract.mjs';
++export const AUDIT_DOMAIN='GPTMAX_AUDIT_CHECKPOINT_V1';
++export async function auditRows(db,actor,project){return (await db.prepare('SELECT * FROM gpt_p2_audit WHERE actor_id=? AND project_id=? ORDER BY created_at,request_id').bind(actor,project).all()).results;}
++export function auditChain(rows){let head='0'.repeat(64);const ids=new Set();for(const r of rows){exact(r,['request_id','actor_id','project_id','event','outcome','created_at']);must(!ids.has(r.request_id),'audit_duplicate');ids.add(r.request_id);head=sha(head+'\n'+canonical(r));}return head;}
++export async function prepareAuditCheckpoint(db,actor,project,{keyId,generation,previousCheckpoint='0'.repeat(64),clock=Date.now}={}){
++ must(typeof keyId==='string'&&Number.isSafeInteger(generation)&&generation>=1&&/^[a-f0-9]{64}$/.test(previousCheckpoint),'audit_checkpoint_config');
++ const rows=await auditRows(db,actor,project);return {format:'gptmax.audit-checkpoint.v1',actor_id:actor,project_id:project,key_id:keyId,generation,previous_checkpoint_sha256:previousCheckpoint,count:rows.length,head:auditChain(rows),created_at:clock()};
++}
++export async function verifyAuditCheckpoint(db,actor,project,envelope,{publicKey,expectedSha256,keyId,generation,clock=Date.now,maxAgeMs=60000}={}){
++ must(publicKey?.type==='public'&&/^[a-f0-9]{64}$/.test(expectedSha256)&&sha(envelope)===expectedSha256,'external_audit_anchor_required');
++ const p=checked(envelope,publicKey,AUDIT_DOMAIN);exact(p,['format','actor_id','project_id','key_id','generation','previous_checkpoint_sha256','count','head','created_at']);
++ must(p.format==='gptmax.audit-checkpoint.v1'&&p.actor_id===actor&&p.project_id===project&&p.key_id===keyId&&p.generation===generation&&Number.isSafeInteger(p.count)&&p.count>=0&&Number.isSafeInteger(p.created_at)&&clock()>=p.created_at&&clock()-p.created_at<=maxAgeMs,'audit_checkpoint_scope_or_stale');
++ const rows=await auditRows(db,actor,project);must(rows.length>=p.count&&auditChain(rows.slice(0,p.count))===p.head,'audit_checkpoint_mismatch');return {status:'PASS_EXTERNALLY_PINNED_AUDIT_PREFIX',anchored_rows:p.count,unanchored_rows:rows.length-p.count,admin_immutable:false};
++}
+diff --git a/experimental/protected-execution/continuity-witness.mjs b/experimental/protected-execution/continuity-witness.mjs
+new file mode 100644
+index 0000000..21599c0
+--- /dev/null
++++ b/experimental/protected-execution/continuity-witness.mjs
+@@ -0,0 +1,17 @@
++// Client protocol for a separately administered monotonic witness. No service/deployment is created.
++// Server must atomically reject an already-spent execution identity across generations.
++import {canonical,sha,uid,must,exact,checked} from './contract.mjs';
++export const WITNESS_DOMAIN='GPTMAX_CONTINUITY_WITNESS_V1';
++export class ContinuityWitness {
++ constructor({publicKey,request,clock=Date.now,timeoutMs=1000}){must(publicKey?.type==='public'&&publicKey.asymmetricKeyType==='ed25519'&&typeof request==='function'&&timeoutMs>=10&&timeoutMs<=5000,'witness_config');Object.assign(this,{publicKey,request,clock,timeoutMs});}
++ async call(operation,pin,binding=null){
++  const q={format:'gptmax.witness-request.v1',operation,nonce:uid(),pin:{project_id:pin.project_id,actor_id:pin.actor_id,store_id:pin.store_id,generation:pin.generation,epoch:pin.epoch},binding};
++  let timer;try{
++   const envelope=await Promise.race([this.request(structuredClone(q)),new Promise((_,no)=>timer=setTimeout(()=>no(Error('witness_unavailable')),this.timeoutMs))]);
++   const p=checked(envelope,this.publicKey,WITNESS_DOMAIN);exact(p,['format','request_sha256','nonce','accepted','observed_at']);
++   must(p.format==='gptmax.witness-response.v1'&&p.request_sha256===sha(q)&&p.nonce===q.nonce&&p.accepted===true&&Number.isSafeInteger(p.observed_at)&&Math.abs(this.clock()-p.observed_at)<=5000,'witness_binding_or_stale');return true;
++  }finally{clearTimeout(timer);}
++ }
++ assertPin(pin){return this.call('assert_generation',pin);}
++ spend(c,run,lease,pin){return this.call('consume_execution',pin,{identity:sha([c.project_id,c.handoff.execution_identity]),capability_sha256:sha(c),run_id:run,lease_id:lease});}
++}
+diff --git a/experimental/protected-execution/core.mjs b/experimental/protected-execution/core.mjs
+index 282296d..5e954e3 100644
+--- a/experimental/protected-execution/core.mjs
++++ b/experimental/protected-execution/core.mjs
+@@ -1,23 +1,29 @@
+ import {Store} from './store.mjs';
++import {OwnerConfirmation,ownerIntent} from './owner-confirmation.mjs';
+ import {canonical,sha,uid,must,deny,signed,checked,validateCapability,validateResult,CAP_DOMAIN,RESULT_DOMAIN,RECEIPT_DOMAIN} from './contract.mjs';
+ import {validateExecutionProfile,validateExecutionResult,capDomain,resultDomain,receiptDomain,sdkReceiptPayload} from './contract.mjs';
+ const terminal=new Set(['FINISHED','CANCELLED','TIMED_OUT','INDETERMINATE','DENIED']);
+ export class Core {
+- constructor({path,authority,actor,project,enabled=false,capabilityKey,brokerResultKey,brokerPeer,clock=Date.now,leaseMs=2000,sdkV2Enabled=false,sdkProfile=null}){
++ constructor({path,authority,actor,project,enabled=false,capabilityKey,brokerResultKey,brokerPeer,clock=Date.now,leaseMs=2000,sdkV2Enabled=false,sdkProfile=null,ownerConfirmation=null}){
+   this.sdkProfile=sdkV2Enabled===true?structuredClone(validateExecutionProfile(sdkProfile)):null;
+-  this.store=new Store(path);Object.assign(this,{authority,actor,project,enabled,capabilityKey,brokerResultKey,brokerPeer,clock,leaseMs});
++  this.store=new Store(path);Object.assign(this,{authority,actor,project,enabled,capabilityKey,brokerResultKey,brokerPeer,clock,leaseMs,ownerConfirmation});
+   must(leaseMs>=50&&leaseMs<=5000,'invalid_lease');
+  }
+  close(){this.store.close();}
+  gate(){must(this.enabled===true,'execution_disabled');}
++ sdkOwnerGate(){if(this.sdkProfile?.mode==='pinned_sdk_scripted'){must(this.ownerConfirmation instanceof OwnerConfirmation,'independent_owner_confirmation_required');this.ownerConfirmation.assertDistinctKeys(this.capabilityKey,this.brokerResultKey);must(this.authority.continuityProtected===true,'independent_continuity_witness_required');}}
++ async approvalChallenge({project_id,policy_id}){this.gate();this.sdkOwnerGate();must(this.ownerConfirmation instanceof OwnerConfirmation&&project_id===this.project,'independent_owner_confirmation_required');const s=await this.authority(policy_id);return this.ownerConfirmation.challenge(ownerIntent(s,this.sdkProfile));}
+  async current(c){
++  this.sdkOwnerGate();
+   this.gate();validateCapability(c);must(this.sdkProfile?c.format==='gptmax.execution-capability.v2'&&canonical(c.execution_profile)===canonical(this.sdkProfile):c.format==='gptmax.execution-capability.v1','core_execution_profile_denied');must(c.actor_id===this.actor&&c.project_id===this.project&&c.broker_peer===this.brokerPeer,'core_scope');
+   const s=await this.authority(c.policy_id),d=s.policy;
+   must(s.actor_id===c.actor_id&&s.project_id===c.project_id&&s.revision===c.core_revision&&d.epoch===c.core_epoch&&d.state==='approved'&&Date.parse(d.expires_at)>this.clock(),'policy_stale');
+   must(canonical(s.policy_pin)===canonical(c.policy_pin)&&canonical(s.receipt)===canonical(c.approval_receipt)&&d.task_id===c.task_id&&canonical(d.task_pin)===canonical(c.task_pin)&&canonical(d.handoff)===canonical(c.handoff)&&canonical(d.engine)===canonical(c.engine)&&canonical(d.scope)===canonical(c.scope),'policy_binding');
++  if(this.sdkProfile?.mode==='pinned_sdk_scripted')this.ownerConfirmation.assertCapability(c,ownerIntent(s,this.sdkProfile));
+   must(this.clock()>=c.issued_at&&this.clock()<c.expires_at,'capability_expired');return s;
+  }
+- async issue({project_id,policy_id,idempotency_key}){
++ async issue({project_id,policy_id,idempotency_key,owner_assertion=null}){
++  this.sdkOwnerGate();
+   this.gate();must(project_id===this.project&&typeof idempotency_key==='string'&&/^[A-Za-z0-9_-]{16,100}$/.test(idempotency_key),'issue_scope');
+   const s=await this.authority(policy_id),d=s.policy,now=this.clock();
+   must(s.actor_id===this.actor&&s.project_id===this.project&&d.grant_id===policy_id,'issue_scope');
+@@ -26,6 +32,7 @@ export class Core {
+   if(prior){must(prior.request_hash===requestHash,'idempotency_conflict');await this.current(prior.capability.payload);return prior.capability;}
+   const c={format:'gptmax.execution-capability.v1',capability_id:uid(),issuer:'synthetic-core',audience:'synthetic-broker',broker_peer:this.brokerPeer,core_epoch:d.epoch,project_id,actor_id:this.actor,core_revision:s.revision,policy_id,policy_pin:s.policy_pin,approval_receipt:s.receipt,task_id:d.task_id,task_pin:d.task_pin,handoff:d.handoff,engine:d.engine,scope:d.scope,issued_at:now,expires_at:Math.min(now+60000,Date.parse(d.expires_at)),max_uses:1};
+   if(this.sdkProfile){c.format='gptmax.execution-capability.v2';c.execution_profile=structuredClone(this.sdkProfile);}
++  if(this.sdkProfile?.mode==='pinned_sdk_scripted'){const proof=this.ownerConfirmation.consume(owner_assertion,ownerIntent(s,this.sdkProfile),c.capability_id);c.expires_at=Math.min(c.expires_at,proof.expires_at);}
+   await this.current(c);const envelope=signed(c,this.capabilityKey,capDomain(c));
+   return this.store.transaction(()=>{
+    const p=this.store.byRequest(idempotency_key);if(p){must(p.request_hash===requestHash,'idempotency_conflict');return p.capability;}
+diff --git a/experimental/protected-execution/owner-confirmation.mjs b/experimental/protected-execution/owner-confirmation.mjs
+new file mode 100644
+index 0000000..bbd60e7
+--- /dev/null
++++ b/experimental/protected-execution/owner-confirmation.mjs
+@@ -0,0 +1,32 @@
++// Detached-owner protocol prototype. Verifier only: no signing key, enrollment, UI or browser endpoint.
++// Key provisioning on an independent device is a deployment requirement, not established by tests.
++import {DatabaseSync} from 'node:sqlite';
++import {createPublicKey} from 'node:crypto';
++import {canonical,sha,uid,must,exact,signed,checked} from './contract.mjs';
++export const OWNER_DOMAIN='GPTMAX_INDEPENDENT_OWNER_DECISION_V1';
++export function ownerIntent(s,profile){return {actor_id:s.actor_id,project_id:s.project_id,core_revision:s.revision,core_epoch:s.policy.epoch,policy_id:s.policy.grant_id,policy_pin:s.policy_pin,approval_receipt:s.receipt,task_id:s.policy.task_id,task_pin:s.policy.task_pin,handoff:s.policy.handoff,engine:s.policy.engine,scope:s.policy.scope,policy_expires_at:s.policy.expires_at,snapshot_hash:s.snapshot_hash,execution_profile:profile};}
++export class OwnerConfirmation {
++ constructor(path,publicKey,{clock=Date.now,keyId='independent-owner-v1'}={}){
++  must(publicKey?.type==='public'&&publicKey.asymmetricKeyType==='ed25519','independent_public_key_required');Object.assign(this,{publicKey,clock,keyId});
++  this.db=new DatabaseSync(path);this.db.exec(`PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;CREATE TABLE IF NOT EXISTS decisions(nonce TEXT PRIMARY KEY,intent TEXT NOT NULL,expires INTEGER NOT NULL,state TEXT NOT NULL,capability_id TEXT UNIQUE,decision_hash TEXT,key_pin TEXT NOT NULL);`);
++ }
++ close(){this.db.close();}
++ challenge(intent,{ttl=60000}={}){
++  must(ttl>0&&ttl<=60000,'owner_ttl');const now=this.clock(),expires=Math.min(now+ttl,Date.parse(intent.policy_expires_at));must(expires>now,'owner_policy_expired');
++  const nonce=uid(),challenge={format:'gptmax.owner-challenge.v1',key_id:this.keyId,nonce,intent_sha256:sha(intent),issued_at:now,expires_at:expires};
++  this.db.prepare('INSERT INTO decisions VALUES(?,?,?,?,NULL,NULL,?)').run(nonce,canonical(intent),expires,'PENDING',sha(this.publicKey.export({type:'spki',format:'pem'})));return challenge;
++ }
++ assertDistinctKeys(...keys){const own=this.publicKey.export({type:'spki',format:'der'});for(const k of keys){const pub=k?.type==='public'?k:createPublicKey(k);must(!own.equals(pub.export({type:'spki',format:'der'})),'owner_key_must_be_independent');}}
++ consume(envelope,intent,capabilityId){
++  must(envelope?.payload&&typeof envelope.signature==='string','independent_owner_assertion_required');
++  const p=checked(envelope,this.publicKey,OWNER_DOMAIN);exact(p,['format','key_id','nonce','intent_sha256','issued_at','expires_at','decision']);
++  const row=this.db.prepare('SELECT * FROM decisions WHERE nonce=?').get(p.nonce),now=this.clock();
++  must(p.format==='gptmax.owner-decision.v1'&&p.key_id===this.keyId&&row?.state==='PENDING'&&row.key_pin===sha(this.publicKey.export({type:'spki',format:'pem'}))&&row.intent===canonical(intent)&&p.intent_sha256===sha(intent)&&p.expires_at===row.expires&&Number.isSafeInteger(p.issued_at)&&now>=p.issued_at&&now-p.issued_at<=60000&&now<p.expires_at&&p.expires_at-p.issued_at<=60000,'owner_decision_binding_or_expiry');
++  // A signed denial burns its challenge; a decision with unknown outcome is never automatically retried.
++  must(['approve','deny'].includes(p.decision),'owner_decision');
++  const r=this.db.prepare("UPDATE decisions SET state=?,capability_id=?,decision_hash=? WHERE nonce=? AND state='PENDING'").run(p.decision==='approve'?'CONSUMED':'DENIED',capabilityId,sha(envelope),p.nonce);
++  must(r.changes===1&&p.decision==='approve','owner_denied_or_consumed');return {expires_at:p.expires_at,decision_hash:sha(envelope)};
++ }
++ assertCapability(capability,intent){const row=this.db.prepare('SELECT * FROM decisions WHERE capability_id=?').get(capability.capability_id);must(row?.state==='CONSUMED'&&row.key_pin===sha(this.publicKey.export({type:'spki',format:'pem'}))&&row.intent===canonical(intent)&&this.clock()<row.expires,'independent_owner_confirmation_required');return true;}
++ revoke(nonce){this.db.prepare("UPDATE decisions SET state='REVOKED' WHERE nonce=?").run(nonce);}
++}
+diff --git a/experimental/protected-execution/recovery.mjs b/experimental/protected-execution/recovery.mjs
+index e45a04c..157cd3d 100644
+--- a/experimental/protected-execution/recovery.mjs
++++ b/experimental/protected-execution/recovery.mjs
+@@ -5,6 +5,7 @@ import {canonical,sha,uid,must,exact,signed,checked,isId,isHash,validateCapabili
+ import {policyAuthority} from './core-policy.mjs';
+ import {capDomain,resultDomain,receiptDomain,validateExecutionResult,validateSdkReceipt} from './contract.mjs';
+ import {authorityFence,installSyntheticAuthorityFence} from './authority-fence.mjs';
++import {ContinuityWitness} from './continuity-witness.mjs';
+ import {exportHistory,restoreHistory} from '../../worker/p31.mjs';
+ const DOMAIN='GPTMAX_SYNTHETIC_RECOVERY_BACKUP_V1';
+ const liveStates=new Set(['CLAIMED','RUNNING','DISPATCHING','QUEUED','AWAITING_RECEIPT']);
+@@ -12,8 +13,8 @@ const fixture=(actor,project,flag)=>must(flag===true&&actor==='synthetic-grant-o
+ const row=(db,sql,...args)=>db.prepare(sql).bind(...args);
+ const stateSQL=`CREATE TABLE IF NOT EXISTS gpt_synthetic_recovery_state(project_id TEXT PRIMARY KEY,actor_id TEXT NOT NULL,store_id TEXT NOT NULL,generation INTEGER NOT NULL,epoch TEXT NOT NULL,backup_hash TEXT)`;
+ export class RecoveryAnchor {
+- constructor(path,actor,project,{syntheticFixture=false}={}){
+-  fixture(actor,project,syntheticFixture);Object.assign(this,{actor,project});this.db=new DatabaseSync(path,{timeout:5000});
++ constructor(path,actor,project,{syntheticFixture=false,witness=null}={}){
++  fixture(actor,project,syntheticFixture);must(witness===null||witness instanceof ContinuityWitness,'witness_required_type');Object.assign(this,{actor,project,witness});this.db=new DatabaseSync(path,{timeout:5000});
+   this.db.exec(`PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;
+    CREATE TABLE IF NOT EXISTS state(id INTEGER PRIMARY KEY CHECK(id=1),body TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS spent(identity TEXT PRIMARY KEY,body TEXT NOT NULL);
+@@ -45,6 +46,7 @@ export class RecoveryAnchor {
+  }
+  async assert(db){
+   const s=this.get();must(s?.status==='ACTIVE'&&s.actor_id===this.actor&&s.project_id===this.project,'recovery_not_active');
++  if(this.witness)await this.witness.assertPin(s);
+   const p=await row(db,'SELECT r.*,e.epoch AS live_epoch FROM gpt_synthetic_recovery_state r JOIN gpt_p31_epochs e ON e.project_id=r.project_id WHERE r.project_id=?',this.project).first();
+   must(p&&p.actor_id===this.actor&&p.store_id===s.store_id&&p.generation===s.generation&&p.epoch===s.epoch&&p.live_epoch===s.epoch,'recovery_generation_mismatch');
+   must(canonical(this.get())===canonical(s),'recovery_changed_during_read');return s;
+@@ -72,7 +74,8 @@ export class RecoveryAnchor {
+ export function recoveryPolicyAuthority(db,actor,project,env,anchor){
+  must(anchor instanceof RecoveryAnchor,'recovery_anchor_required');const base=policyAuthority(db,actor,project,env);
+  const read=async id=>{const pin=await anchor.assert(db),s=await base(id);must(s.policy.epoch===pin.epoch,'recovery_policy_reapproval_required');await anchor.assert(db);return s;};
+- read.startFence=async(c,run,lease)=>{const pin=await anchor.assert(db);anchor.spend(c,run,lease);const r=await authorityFence(db,actor,project,{recoveryPin:pin}).start(c,run,lease);await anchor.assert(db);return r;};
++ read.continuityProtected=anchor.witness instanceof ContinuityWitness;
++ read.startFence=async(c,run,lease)=>{const pin=await anchor.assert(db);if(anchor.witness)await anchor.witness.spend(c,run,lease,pin);anchor.spend(c,run,lease);const r=await authorityFence(db,actor,project,{recoveryPin:pin}).start(c,run,lease);await anchor.assert(db);return r;};
+  read.resultFence=async(c,run,lease,result)=>{const pin=await anchor.assert(db);anchor.result(c,run,lease,result);const r=await authorityFence(db,actor,project,{recoveryPin:pin}).result(c,run,lease,result);await anchor.assert(db);return r;};return read;
+ }
+ function hostSnapshot(store){return {entries:store.db.prepare('SELECT * FROM entries ORDER BY id').all(),events:store.db.prepare('SELECT * FROM events ORDER BY seq').all()};}
+diff --git a/test/security-p0.test.mjs b/test/security-p0.test.mjs
+new file mode 100644
+index 0000000..6cf5171
+--- /dev/null
++++ b/test/security-p0.test.mjs
+@@ -0,0 +1,88 @@
++// Synthetic adversarial proofs only. No SDK/LLM, real owner credential, production data or account changes.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {generateKeyPairSync} from 'node:crypto';
++import {readFile} from 'node:fs/promises';
++import {join} from 'node:path';
++import {secretLike} from '../worker/data-guard.mjs';
++import {commitFailure} from '../worker/write-failure.mjs';
++import {writeTool,exportHistory,restoreHistory} from '../worker/p31.mjs';
++import {sourceInput} from '../worker/source-rules.mjs';
++import {sourceTool} from '../worker/sources.mjs';
++import {grantFixture,pid,actor} from './fixtures/execution-grant-fixture.mjs';
++import {unit,temp,cleanup,PEER} from './protected-broker/fixture.mjs';
++import {recoveryFixture} from './protected-broker/recovery-fixture.mjs';
++import {Core} from '../experimental/protected-execution/core.mjs';
++import {Broker} from '../experimental/protected-execution/broker.mjs';
++import {RecoveryAnchor,recoveryPolicyAuthority} from '../experimental/protected-execution/recovery.mjs';
++import {OwnerConfirmation,OWNER_DOMAIN} from '../experimental/protected-execution/owner-confirmation.mjs';
++import {ContinuityWitness,WITNESS_DOMAIN} from '../experimental/protected-execution/continuity-witness.mjs';
++import {prepareAuditCheckpoint,verifyAuditCheckpoint,AUDIT_DOMAIN} from '../experimental/protected-execution/audit-integrity.mjs';
++import {sha,uid,signed,CAP_DOMAIN,scope} from '../experimental/protected-execution/contract.mjs';
++const pair=()=>generateKeyPairSync('ed25519');
++const sdkProfile={format:'gptmax.sdk-execution-profile.v2',mode:'pinned_sdk_scripted',source:{runner_sha256:'71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3',python_sha256:'1'.repeat(64),requirements_sha256:'92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9',sdk_commit:'0dc4cf152bff1f50bdc0e41f28808563406545b2'}};
++async function ownerFixture(fn){const root=temp(),key=pair(),gate=new OwnerConfirmation(join(root,'owner.db'),key.publicKey),f=unit({sdkV2Enabled:true,sdkProfile:sdkProfile,ownerConfirmation:gate});f.cfg.authority.continuityProtected=true;const challenge=()=>f.core.approvalChallenge({project_id:pid,policy_id:f.current.policy.grant_id});const decision=(q,change={},signer=key.privateKey)=>signed({...q,format:'gptmax.owner-decision.v1',decision:'approve',...change},signer,OWNER_DOMAIN);try{await fn({root,key,gate,f,challenge,decision});}finally{f.dispose();gate.close();cleanup(root);}}
++test('browser session alone can approve a synthetic policy but new SDK issuance is fail-closed',async()=>{
++ await grantFixture(async g=>{const p=await g.prepare(g.issue());await g.approve(p);assert.equal((await g.policies()).grants[0].policy_current,true);});
++ const f=unit({sdkV2Enabled:true,sdkProfile});try{await assert.rejects(f.issue(),/independent_owner_confirmation_required/);}finally{f.dispose();}
++});
++test('separate owner key signs exact digest; agent/Core signing key cannot approve itself',async()=>ownerFixture(async({f,challenge,decision})=>{
++ const q=await challenge();await assert.rejects(f.issue({owner_assertion:decision(q,{},f.keys.privateKey)}),/bad_signature/);const c=await f.issue({owner_assertion:decision(q)});assert.equal(c.payload.execution_profile.mode,'pinned_sdk_scripted');assert.ok(c.payload.expires_at<=q.expires_at);assert.equal(f.core.status(c.payload.capability_id).state,'ISSUED');
++}));
++for(const [name,mutate]of [ ['digest',q=>q.intent_sha256='0'.repeat(64)],['expiry',q=>q.expires_at+=1],['nonce',q=>q.nonce=uid()],['deny',q=>q.decision='deny'],['future assertion',q=>q.issued_at=Date.now()+10000] ])test('owner gate refuses '+name,async()=>ownerFixture(async({f,challenge,decision})=>{const q=await challenge(),copy=structuredClone(q);mutate(copy);const change=Object.fromEntries(Object.entries(copy).filter(([k,v])=>v!==q[k]));await assert.rejects(f.issue({owner_assertion:decision(q,change)}));assert.equal(f.core.store.all().length,0);}));
++test('approval replay after verifier restart, expiry and explicit revocation are denied',async()=>ownerFixture(async({root,key,gate,f,challenge,decision})=>{
++ const q=await challenge(),envelope=decision(q),c=await f.issue({owner_assertion:envelope}),again=new OwnerConfirmation(join(root,'owner.db'),key.publicKey);
++ try{assert.throws(()=>again.consume(envelope,JSON.parse(gate.db.prepare('SELECT intent FROM decisions WHERE nonce=?').get(q.nonce).intent),uid()),/binding_or_expiry/);}finally{again.close();}
++ gate.revoke(q.nonce);await assert.rejects(f.core.operation('claim',{capability_id:c.payload.capability_id,run_id:uid(),capability_hash:sha(c)},PEER),/independent_owner_confirmation_required/);
++}));
++test('owner timeout and stale policy cannot consume a challenge for new authority',async()=>ownerFixture(async({f,gate,challenge,decision})=>{const q=await challenge();f.current={...f.current,revision:f.current.revision+1};await assert.rejects(f.issue({owner_assertion:decision(q)}),/binding_or_expiry/);const next=await challenge();gate.clock=()=>next.expires_at;await assert.rejects(f.issue({owner_assertion:decision(next)}),/binding_or_expiry/);}));
++test('SDK requires a separately configured witness and rejects owner key shared with Core',async()=>ownerFixture(async({f,gate})=>{f.cfg.authority.continuityProtected=false;await assert.rejects(f.issue(),/independent_continuity_witness_required/);f.cfg.authority.continuityProtected=true;gate.publicKey=f.keys.publicKey;await assert.rejects(f.issue(),/owner_key_must_be_independent/);}));
++test('changing the independently configured owner public key invalidates old consumed approvals',async()=>ownerFixture(async({f,gate,challenge,decision})=>{const q=await challenge(),c=await f.issue({owner_assertion:decision(q)});gate.publicKey=pair().publicKey;await assert.rejects(f.core.current(c.payload),/independent_owner_confirmation_required/);}));
++function witnessServer(pin){const key=pair(),spent=new Set();let drop=false;const request=async q=>{let accepted=JSON.stringify(q.pin)===JSON.stringify({project_id:pin.project_id,actor_id:pin.actor_id,store_id:pin.store_id,generation:pin.generation,epoch:pin.epoch});if(q.operation==='consume_execution'&&accepted){accepted=!spent.has(q.binding.identity);if(accepted)spent.add(q.binding.identity);if(drop){drop=false;throw Error('synthetic_lost_ack');}}return signed({format:'gptmax.witness-response.v1',request_sha256:sha(q),nonce:q.nonce,accepted,observed_at:Date.now()},key.privateKey,WITNESS_DOMAIN);};return {key,spent,request,dropNext:()=>drop=true};}
++test('externally retained consume survives loss of acknowledgement and rollback of all local host ledgers',async()=>{
++ await recoveryFixture(async r=>{
++  const pin=r.anchor.get(),server=witnessServer(pin),witness=new ContinuityWitness({publicKey:server.key.publicKey,request:server.request});r.anchor.witness=witness;
++  const c=await r.issue(),run=uid(),lease=await r.f.core.operation('claim',{capability_id:c.payload.capability_id,run_id:run,capability_hash:sha(c)},PEER);server.dropNext();
++  await assert.rejects(r.f.core.operation('start',{capability_id:c.payload.capability_id,run_id:run,lease_id:lease.lease_id},PEER),/lost_ack/);assert.equal(server.spent.size,1);assert.equal(r.anchor.db.prepare('SELECT count(*) AS n FROM spent').get().n,0);
++  // Simulated privileged rollback: fresh unspent local anchor/hosts with the original identity/generation.
++  const rolled=new RecoveryAnchor(join(r.root,'rolled-anchor.sqlite'),actor,pid,{syntheticFixture:true,witness});rolled.put(pin);
++  const authority=recoveryPolicyAuthority(r.g.db,actor,pid,r.g.env,rolled),core=new Core({...r.f.cfg,path:join(r.root,'rolled-core.sqlite'),authority});let calls=0;
++  const broker=new Broker({path:join(r.root,'rolled-broker.sqlite'),enabled:true,project:pid,peer:PEER,capabilityKey:r.f.keys.publicKey,resultKey:r.f.result.privateKey,coreClient:(p,a)=>core.operation(p.slice(1),a,PEER),tool:async()=>{calls++;throw Error('must_not_run');}});
++  try{const again=await core.issue({project_id:pid,policy_id:r.proposal.grant_id,idempotency_key:'p0_rollback_after_unknown_start'});assert.equal((await broker.submit({capability:again,run_id:uid(),idempotency_key:'p0_rolled_submit_once'})).state,'DENIED');assert.equal(calls,0);assert.equal(server.spent.size,1);}finally{broker.close();core.close();rolled.close();}
++ });
++});
++test('witness rejects old generation and unavailable service, not a local fallback',async()=>{
++ await recoveryFixture(async r=>{const pin=r.anchor.get(),s=witnessServer({...pin,generation:pin.generation+1});r.anchor.witness=new ContinuityWitness({publicKey:s.key.publicKey,request:s.request});await assert.rejects(r.anchor.assert(r.g.db),/binding_or_stale/);r.anchor.witness=new ContinuityWitness({publicKey:s.key.publicKey,request:async()=>new Promise(()=>{}),timeoutMs:10});await assert.rejects(r.anchor.assert(r.g.db),/witness_unavailable/);});
++});
++test('fresh nonce blocks replay of a previously signed witness response',async()=>{const pin={project_id:pid,actor_id:actor,store_id:uid(),generation:1,epoch:uid()},s=witnessServer(pin);let saved;const w=new ContinuityWitness({publicKey:s.key.publicKey,request:async q=>saved??=await s.request(q)});await w.assertPin(pin);await assert.rejects(w.assertPin(pin),/binding_or_stale/);});
++test('audit candidate migration blocks DB-writer UPDATE/DELETE; external pin catches DDL-admin forgery',async()=>{
++ await grantFixture(async g=>{
++  const sql=await readFile(new URL('../drizzle/0004_security_audit.sql',import.meta.url),'utf8');await g.db.batch(sql.split('--> statement-breakpoint').filter(x=>x.trim()).map(x=>g.db.prepare(x)));
++  const row=await g.db.prepare('SELECT * FROM gpt_p2_audit WHERE project_id=? LIMIT 1').bind(pid).first();
++  await assert.rejects(g.db.prepare("UPDATE gpt_p2_audit SET outcome='forged' WHERE request_id=?").bind(row.request_id).run(),/immutable_audit/);await assert.rejects(g.db.prepare('DELETE FROM gpt_p2_audit WHERE request_id=?').bind(row.request_id).run(),/immutable_audit/);
++  const key=pair(),payload=await prepareAuditCheckpoint(g.db,actor,pid,{keyId:'owner-offline-1',generation:1}),checkpoint=signed(payload,key.privateKey,AUDIT_DOMAIN),trust={publicKey:key.publicKey,expectedSha256:sha(checkpoint),keyId:'owner-offline-1',generation:1};assert.equal((await verifyAuditCheckpoint(g.db,actor,pid,checkpoint,trust)).status,'PASS_EXTERNALLY_PINNED_AUDIT_PREFIX');
++  await g.db.prepare('DROP TRIGGER gpt_audit_no_update').run();await g.db.prepare("UPDATE gpt_p2_audit SET outcome='forged' WHERE request_id=?").bind(row.request_id).run();await assert.rejects(verifyAuditCheckpoint(g.db,actor,pid,checkpoint,trust),/checkpoint_mismatch/);
++  await g.db.prepare('DROP TRIGGER gpt_audit_no_delete').run();await g.db.prepare('DELETE FROM gpt_p2_audit WHERE request_id=?').bind(row.request_id).run();await assert.rejects(verifyAuditCheckpoint(g.db,actor,pid,checkpoint,trust),/checkpoint_mismatch/);
++ });
++});
++test('audit checkpoint rollback, wrong key/generation and expired checkpoint fail closed',async()=>grantFixture(async g=>{const key=pair(),p=await prepareAuditCheckpoint(g.db,actor,pid,{keyId:'independent',generation:2}),e=signed(p,key.privateKey,AUDIT_DOMAIN),trust={publicKey:key.publicKey,expectedSha256:sha(e),keyId:'independent',generation:2};for(const x of [{expectedSha256:'0'.repeat(64)},{publicKey:pair().publicKey},{generation:3},{clock:()=>p.created_at+60001}])await assert.rejects(verifyAuditCheckpoint(g.db,actor,pid,e,{...trust,...x}));}));
++const syntheticTokens={AWS:'AKIA'+'X'.repeat(16),temporaryAWS:'ASIA'+'Z'.repeat(16),Slack:'xoxb-'+('0'.repeat(12)+'-').repeat(2)+'A'.repeat(24),Google:'AIza'+'X'.repeat(35),JWT:'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJzeW50aGV0aWMifQ.'+'A'.repeat(30),PEM:'-----BEGIN PRIVATE KEY----- synthetic -----END PRIVATE KEY-----',generic:'api_key='+'A'.repeat(25)};
++for(const name of Object.keys(syntheticTokens))test('credential guard blocks synthetic '+name+' in raw/encoded/split representations',()=>{const token=syntheticTokens[name];for(const s of [token,Buffer.from(token).toString('base64'),encodeURIComponent(token),token.slice(0,5)+'\u200b \n'+token.slice(5)])assert.equal(secretLike(s),true,name);});
++test('public source pins, signatures, innocuous prose and public PEM remain admissible',()=>{assert.equal(secretLike({source_hash:'a'.repeat(64),body:'Documentation: secrets require rotation.',signature:Buffer.alloc(64,3).toString('base64url'),public_key:pair().publicKey.export({type:'spki',format:'pem'})}),false);});
++test('guard rejects synthetic credential BEFORE immutable proposal insertion and source admission',async()=>grantFixture(async g=>{const before=(await g.db.prepare('SELECT count(*) AS n FROM gpt_p31_proposals').first()).n;await assert.rejects(writeTool(g.db,actor,{phase:'prepare',project_id:pid,base_revision:12,title:'Synthetic',body:syntheticTokens.AWS,source_ids:[],idempotency_key:'p0_secret_guard_request'},g.uid(),g.snapshot,g.env),/invalid_or_secret/);assert.equal((await g.db.prepare('SELECT count(*) AS n FROM gpt_p31_proposals').first()).n,before);assert.throws(()=>sourceInput({title:'Synthetic',url:'https://fixture.invalid/public',content:syntheticTokens.Slack,version:'v1',captured_at:'2026-10-28T00:00:00Z'},new Set(['https://fixture.invalid/public'])),/secret_like/);}));
++test('legacy synthetic credential in immutable proposal blocks history, backup and restore export paths',async()=>recoveryFixture(async r=>{
++ const record=JSON.stringify({title:'Synthetic legacy record',body:syntheticTokens.AWS,source_ids:[],source_pins:[],valid_until:null,created_at:new Date().toISOString()});
++ await r.g.db.prepare('INSERT INTO gpt_p31_proposals VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(uid(),actor,pid,uid(),13,0,record,sha(record),sha('synthetic'),uid(),new Date().toISOString(),new Date(Date.now()+60000).toISOString(),null).run();
++ await assert.rejects(exportHistory(r.g.db,actor,pid),/history_secret_export_blocked/);await assert.rejects(r.backup(),/history_secret_export_blocked/);await assert.rejects(restoreHistory(r.g.db,{payload:{credential:syntheticTokens.AWS}},'0'.repeat(64)),/history_secret_restore_blocked/);
++}));
++test('commit failures distinguish permanent denial and unknown outcome without leaking DB text',()=>{assert.deepEqual(commitFailure(Error('source_revision_changed')),{code:'source_revision_changed',status:409,retry_policy:'new_proposal_and_owner_approval'});assert.equal(commitFailure(Error('commit_approval_or_stale_revision')).status,409);const x=commitFailure(Error('synthetic confidential DB transport error'));assert.equal(x.status,503);assert.equal(x.retry_policy,'status_readback_only_no_automatic_write_retry');assert.ok(!JSON.stringify(x).includes('confidential'));});
++test('legacy source read remains available for public bytes and refuses recognized stored credentials',async()=>grantFixture(async g=>{
++ const sql=await readFile(new URL('../drizzle/0002_source_import.sql',import.meta.url),'utf8');await g.db.batch(sql.split('--> statement-breakpoint').filter(x=>x.trim()).map(x=>g.db.prepare(x)));
++ for(const body of ['Synthetic public source',syntheticTokens.AWS]){const id=uid(),record=JSON.stringify({content:body});await g.db.prepare('INSERT INTO gpt_p31_source_revisions VALUES(?,?,?,?,?)').bind(pid,id,1,record,sha(record)).run();const read=()=>sourceTool(g.db,actor,'source_read',{project_id:pid,source_id:id,source_revision:1,project_revision:12},g.uid(),g.env);if(body===syntheticTokens.AWS)await assert.rejects(read(),/stored_secret_access_blocked/);else assert.equal((await read()).source.content,body);}
++}));
++test('actual Worker commit path labels unknown DB outcome as status-only reconciliation',async()=>grantFixture(async g=>{
++ const p=await writeTool(g.db,actor,{phase:'prepare',project_id:pid,base_revision:12,title:'Synthetic safe',body:'Public synthetic text',source_ids:[],idempotency_key:'p0_commit_error_prepare'},g.uid(),g.snapshot,g.env),v=await g.view({...p,approval_url:p.approval_url.replace('&save=1','')});assert.equal((await g.confirm(v)).status,200);
++ const db={prepare(sql){const st=g.db.prepare(sql);return new Proxy(st,{get(target,key){if(key==='bind')return (...a)=>{const bound=st.bind(...a);if(sql.startsWith('INSERT INTO gpt_p31_changes'))return {run:async()=>{throw Error('synthetic_transport_unknown');}};return bound;};const value=Reflect.get(target,key);return typeof value==='function'?value.bind(target):value;}});}};
++ await assert.rejects(writeTool(db,actor,{phase:'commit',project_id:pid,proposal_id:p.proposal_id,idempotency_key:'p0_commit_unknown_outcome'},g.uid(),g.snapshot,g.env),e=>e.message==='commit_outcome_unknown'&&e.status===503&&e.retry_policy==='status_readback_only_no_automatic_write_retry');
++}));
++test('signed prompt-injection tool escalation never enters Broker executor',async()=>{const f=unit();let calls=0;const b=new Broker({path:join(f.root,'injection.sqlite'),enabled:true,project:pid,peer:PEER,capabilityKey:f.keys.publicKey,resultKey:f.result.privateKey,coreClient:(p,a)=>f.core.operation(p.slice(1),a,PEER),tool:async()=>{calls++;}});try{const c=await f.issue();for(const operation of ['shell','http_post','memory_save','approve_self']){const p=structuredClone(c.payload);p.scope.allowed_operations=[operation];assert.throws(()=>b.accept({capability:signed(p,f.keys.privateKey,CAP_DOMAIN),run_id:uid(),idempotency_key:'synthetic_injection_request'}));}assert.equal(calls,0);}finally{b.close();f.dispose();}});
+diff --git a/worker/data-guard.mjs b/worker/data-guard.mjs
+new file mode 100644
+index 0000000..0141a51
+--- /dev/null
++++ b/worker/data-guard.mjs
+@@ -0,0 +1,24 @@
++// Bounded heuristic admission/export guard, not proof that arbitrary text contains no secret.
++const known=/(?:-----BEGIN\s*[A-Z ]*PRIVATE\s*KEY-----|\b(?:sk|ghp|github_pat)[-_][A-Za-z0-9_-]{20,}|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|\bxox[baprs]-[A-Za-z0-9-]{10,}|\bAIza[A-Za-z0-9_-]{30,}|\bsk_(?:live|test)_[A-Za-z0-9]{16,}|\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}|\bAuthorization\s*:\s*Bearer\s+\S{12,}|["']?\b(?:api[_-]?key|access[_-]?token|password|client[_-]?secret|secret[_-]?access[_-]?key)["']?\s*[:=]\s*["']?[^\s"',}]{8,})/i;
++const entropy=s=>{const counts=new Map();for(const c of s)counts.set(c,(counts.get(c)||0)+1);return [...counts.values()].reduce((h,n)=>h-n/s.length*Math.log2(n/s.length),0);};
++function direct(s){
++ if(known.test(s)||known.test(s.replace(/[\s\u200b-\u200d\ufeff]/gu,'')))return true;
++ // Entropy is context-bound: ordinary SHA/source pins and public signatures are not credentials.
++ for(const m of s.matchAll(/\b(?:credential|secret|token)\s*[:=]\s*["']?([A-Za-z0-9_+/=-]{20,512})/gi))if(entropy(m[1])>=3.5)return true;
++ return false;
++}
++export function secretLike(value){
++ const raw=typeof value==='string'?value:JSON.stringify(value);if(typeof raw!=='string')return false;
++ if(raw.length>4194304)return true;
++ let s=raw.replace(/\\u([0-9a-f]{4})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)));
++ for(let depth=0;depth<2;depth++){
++  if(direct(s))return true;
++  try{const d=decodeURIComponent(s);if(d!==s&&direct(d))return true;}catch{}
++  let decoded='';let count=0;
++  for(const m of s.matchAll(/[A-Za-z0-9_+/-]{20,8192}={0,2}/g)){
++   if(++count>2048)return true;
++   try{const b=m[0].replaceAll('-','+').replaceAll('_','/');const d=atob(b);if(direct(d))return true;decoded+=' '+d;}catch{}
++  }
++  s=decoded;if(!s)break;
++ }return false;
++}
+diff --git a/worker/index.js b/worker/index.js
+index 7acc221..28c8a99 100644
+--- a/worker/index.js
++++ b/worker/index.js
+@@ -1,4 +1,5 @@
+ import {sourceFormArguments,sourceWorkspacePage,unchangedSourcePage} from './source-ui.mjs';
++import {secretLike} from './data-guard.mjs';
+ import {automationPage,automationFormArguments,manualCheckKey} from './automation-ui.mjs';
+ import {agentPage,taskFormArguments} from './agent-ui.mjs';
+ import {executionPreviewEnabled,executionPreviewArguments,executionPreview} from './execution-policy.mjs';
+@@ -43,6 +44,7 @@ export async function sha(v){
+ class Refused extends Error{constructor(code,status=403){super(code);this.status=status;}}
+ const validDate=(v,nullable=false)=>nullable&&v===null || typeof v==='string'&&/^\d{4}-\d\d-\d\dT.*(?:Z|[+-]\d\d:\d\d)$/.test(v)&&Number.isFinite(Date.parse(v));
+ export async function verifySnapshot(record,allowed,pin){
++ if(secretLike(record))throw new Refused('snapshot_secret_like_input',400);
+  if(!exact(record,['schema_version','snapshot_id','source_commit','exported_at','counts','hashes','payload'])||
+  record.schema_version!==1||!/^[a-f0-9]{40}$/.test(record.source_commit)||!validDate(record.exported_at)||
+  !exact(record.payload,Object.keys(fields)))throw new Refused('invalid_snapshot',400);
+@@ -426,7 +428,7 @@ export default{async fetch(req,env){
+   const code=e instanceof Refused||e instanceof WriteRefused||e instanceof CheckReceiptError?e.message:e instanceof SyntaxError?'invalid_json':'backend_or_input_unavailable';
+   const status=e instanceof Refused||e instanceof WriteRefused||e instanceof CheckReceiptError?e.status:e instanceof SyntaxError?400:503;
+   try{if(!env.DB)throw Error();await audit(env.DB,id,actor,project,event,code);}catch{return json({error:'audit_unavailable',request_id:id},503,id);}
+-  const data={error:code,request_id:id};
++  const data={error:code,request_id:id,...(e.retry_policy?{retry_policy:e.retry_policy}:{})};
+   if(url.pathname==='/mcp'&&(event.startsWith('automation_check.')||['work_review','project_status','memory_search','memory_save','critic_review','project_next_steps','source_import','source_read','project_context','critic_max','research_review','agent_tasks','agent_handoff','agent_task','automation_save','automation_preview','automation_check','automation_runs','release_status','acceptance_check'].includes(event)))return json({jsonrpc:'2.0',id:rpcId,result:{content:[{type:'text',text:JSON.stringify(data)}],structuredContent:data,isError:true}},200,id);
+   return json(data,status,id);
+  }
+diff --git a/worker/p31.mjs b/worker/p31.mjs
+index b946cad..f9eabe7 100644
+--- a/worker/p31.mjs
++++ b/worker/p31.mjs
+@@ -3,6 +3,8 @@ import {managedPrepareAuthority,isManagedBody} from './managed-guard.mjs';
+ import {autoDecision,formPin,shell,saveRedirect,uiReceipt,uiReplay} from './ui-save.mjs';
+ // Controlled-memory extension of the verified e4d0000 Sites source. No external calls.
+ import {rankedSearch} from './search.mjs';
++import {secretLike} from './data-guard.mjs';
++import {commitFailure} from './write-failure.mjs';
+ const demo='bb62aec4c10d4835baceeaa594fbd588';
+ const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+ const id=v=>typeof v==='string'&&/^[a-f0-9]{32}$/.test(v);
+@@ -17,7 +19,6 @@ function writeScope(env,pid,canary=false){
+  if(!(canary&&env.GPT_MAX_APPROVAL_PREFLIGHT==='true')&&!writeEnabled(env))refuse('writes_disabled');
+  if(pid===demo||!(env.GPT_MAX_WRITE_PROJECTS||'').split(',').includes(pid))refuse('write_project_denied');
+ }
+-const secretLike=s=>/(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:sk|ghp|github_pat)[-_][A-Za-z0-9_-]{20,}|\bAuthorization\s*:\s*Bearer\s+\S{12,}|\b(?:api[_-]?key|access[_-]?token|password)\s*[:=]\s*[^\s]{12,})/i.test(s);
+ function plain(s,max){if(typeof s!=='string'||!s.trim()||[...s].length>max||secretLike(s))refuse('invalid_or_secret_like_input',400);return s;}
+ function only(args,allowed){if(!object(args)||Object.keys(args).some(k=>!allowed.includes(k)))refuse('invalid_arguments',400);}
+ function key(s){if(typeof s!=='string'||!/^[A-Za-z0-9_-]{16,100}$/.test(s))refuse('invalid_idempotency_key',400);return s;}
+@@ -31,6 +32,7 @@ async function state(db,actor,pid){const s=await query(db,'SELECT * FROM gpt_p31
+ async function exists(db){return !!await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='gpt_p31_state'").first();}
+ async function log(db,request,actor,pid,event,outcome='ok'){await query(db,'INSERT INTO gpt_p2_audit VALUES(?,?,?,?,?,?)',request,actor,pid,event,outcome,now()).run();}
+ export async function initialise(db,actor,pid,snapshot,request){
++ if(secretLike(snapshot))refuse('snapshot_secret_like_input',400);
+  if(!await exists(db))refuse('p31_migration_required',503);
+  const old=await query(db,'SELECT * FROM gpt_p31_state WHERE project_id=?',pid).first();
+  if(old){if(old.owner_id!==actor||old.seed_snapshot_id!==snapshot.snapshot_id)refuse('bootstrap_owner_or_snapshot_mismatch');return old;}
+@@ -46,8 +48,9 @@ export async function initialise(db,actor,pid,snapshot,request){
+  try{await db.batch(commands);}catch(e){const raced=await query(db,'SELECT * FROM gpt_p31_state WHERE project_id=?',pid).first();if(!raced||raced.owner_id!==actor||raced.seed_snapshot_id!==snapshot.snapshot_id)throw e;}
+  return state(db,actor,pid);
+ }
+-async function memory(db,pid,mid,revision){const row=await query(db,'SELECT * FROM gpt_p31_memory_revisions WHERE project_id=? AND memory_id=? AND revision=?',pid,mid,revision).first();if(!row)refuse('memory_revision_unavailable',409);if(await hash(row.record)!==row.content_hash)refuse('revision_integrity',503);return {...row,data:JSON.parse(row.record)};}
++async function memory(db,pid,mid,revision){const row=await query(db,'SELECT * FROM gpt_p31_memory_revisions WHERE project_id=? AND memory_id=? AND revision=?',pid,mid,revision).first();if(!row)refuse('memory_revision_unavailable',409);if(await hash(row.record)!==row.content_hash)refuse('revision_integrity',503);if(secretLike(row.record))refuse('stored_secret_access_blocked',403);return {...row,data:JSON.parse(row.record)};}
+ async function proposalView(db,p){
++ if(secretLike(p.record))refuse('proposal_secret_access_blocked',403);
+  let before=null;if(p.base_memory_revision)before=(await memory(db,p.project_id,p.memory_id,p.base_memory_revision)).data;
+  return {phase:'prepared',proposal_id:p.id,project_id:p.project_id,memory_id:p.memory_id,source_ids:JSON.parse(p.record).source_ids,diff:{before,after:JSON.parse(p.record)},content_hash:p.content_hash,base_revision:p.base_revision,base_memory_revision:p.base_memory_revision,expires_at:p.expires_at,approval_url:'/write/approve?proposal_id='+p.id+(JSON.parse(p.record).preflight?'':'&save=1'),approval_mode:JSON.parse(p.record).preflight?'test_only':'confirm_and_save',receipt_url:'/write/receipt?proposal_id='+p.id,approval_required:true,searchable:false};
+ }
+@@ -88,15 +91,16 @@ async function commit(db,actor,args,request,approvalStatement=null,env={}){
+  if(prior){if(prior.proposal_id!==args.proposal_id)refuse('idempotency_conflict',409);return receipt(prior,true);}
+  const p=await query(db,'SELECT * FROM gpt_p31_proposals WHERE id=? AND actor_id=? AND project_id=?',args.proposal_id,actor,args.project_id).first();if(!p)refuse('proposal_denied');
+  if(p.content_hash!==await hash(p.record))refuse('proposal_integrity',409);
++ if(secretLike(p.record))refuse('proposal_secret_access_blocked',403);
+  if(JSON.parse(p.record).preflight)refuse('preflight_cannot_commit');
+  if(Date.parse(p.expires_at)<=Date.now())refuse('proposal_expired',409);
+  await (await import('./managed.mjs')).validateManagedCommit(db,actor,p,env);
+  const c={id:uid(),proposal_id:p.id,actor_id:actor,project_id:p.project_id,memory_id:p.memory_id,content_hash:p.content_hash,base_revision:p.base_revision,revision:p.base_revision+1,memory_revision:p.base_memory_revision+1,idempotency_key:args.idempotency_key,request_id:request,created_at:now()};
+  try{const statement=query(db,'INSERT INTO gpt_p31_changes VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',...Object.values(c));if(approvalStatement)await db.batch([approvalStatement,statement]);else await statement.run();}
+- catch{
++ catch(error){
+   const raced=await query(db,'SELECT * FROM gpt_p31_changes WHERE actor_id=? AND project_id=? AND idempotency_key=?',actor,args.project_id,args.idempotency_key).first();
+   if(raced&&raced.proposal_id===p.id)return receipt(raced,true);
+-  refuse('approval_stale_reused_or_audit_failure',409);
++  const failure=commitFailure(error);throw Object.assign(new WriteRefused(failure.code,failure.status),{retry_policy:failure.retry_policy});
+  }
+  return {...receipt(c),audit_written:true};
+ }
+@@ -107,7 +111,8 @@ export async function frozen(db,actor,pid,revision){
+  const rows=await query(db,'SELECT m.* FROM gpt_p31_memory_revisions m WHERE project_id=? AND project_revision<=? AND NOT EXISTS(SELECT 1 FROM gpt_p31_memory_revisions n WHERE n.project_id=m.project_id AND n.memory_id=m.memory_id AND n.project_revision>m.project_revision AND n.project_revision<=?) ORDER BY m.memory_id',pid,revision,revision).all();
+  const memories=[];
+  for(const row of rows.results){if(await hash(row.record)!==row.content_hash)refuse('revision_integrity',503);const data=JSON.parse(row.record),sources=[];
+-  for(const pin of data.source_pins){const source=await query(db,'SELECT * FROM gpt_p31_source_revisions WHERE project_id=? AND source_id=? AND revision=?',pid,pin.id,pin.revision).first();if(!source||source.content_hash!==pin.hash||await hash(source.record)!==pin.hash)refuse('source_revision_integrity',503);sources.push({...JSON.parse(source.record),revision:pin.revision,source_revision:pin.hash});}
++  if(secretLike(data))refuse('stored_secret_access_blocked',403);
++  for(const pin of data.source_pins){const source=await query(db,'SELECT * FROM gpt_p31_source_revisions WHERE project_id=? AND source_id=? AND revision=?',pid,pin.id,pin.revision).first();if(!source||source.content_hash!==pin.hash||await hash(source.record)!==pin.hash)refuse('source_revision_integrity',503);if(secretLike(source.record))refuse('stored_secret_access_blocked',403);sources.push({...JSON.parse(source.record),revision:pin.revision,source_revision:pin.hash});}
+   memories.push({...data,id:row.memory_id,memory_id:row.memory_id,revision:row.revision,version:row.revision,content_hash:row.content_hash,project_revision:row.project_revision,updated_at:row.created_at,project_id:pid,sources,untrusted_data:true});
+  }
+  return {project_id:pid,revision,source_revision:{seed_snapshot_id:s.seed_snapshot_id,project_revision:revision},provenance:{mode:'authorised_revision',live:false,fixed_revision:revision,seed_snapshot_id:s.seed_snapshot_id},memories};
+@@ -176,7 +181,7 @@ export async function approvalUI(req,env,actor,request,legacyLoad){
+  const epoch=auto?boundEpoch:await query(env.DB,'SELECT epoch FROM gpt_p31_epochs WHERE project_id=?',c.project_id).first();
+  const approval=query(env.DB,'INSERT INTO gpt_p31_approvals VALUES(?,?,?,?,?,?,?,?,?,?,NULL,?)',uid(),c.proposal_id,actor,c.project_id,c.content_hash,c.base_revision,epoch.epoch,c.session_hash,now(),c.expires_at,request);
+  if(auto){if(JSON.parse(proposed.record).preflight)refuse('preflight_cannot_commit');const saved=await commit(env.DB,actor,{phase:'commit',project_id:c.project_id,proposal_id:c.proposal_id,idempotency_key:'ui_memory_'+c.proposal_id},uid(),approval,env);if(saved.replayed)return uiReplay(env.DB,'memory_save',c.project_id,actor,request,'/write',c.proposal_id,uiHeaders);return saveRedirect('/write',c.proposal_id,request,{...uiHeaders,'Set-Cookie':'__Host-gptmax-approval=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0'});}
+- try{await approval.run();}catch{refuse('approval_stale_reused_or_audit_failure',409);}
++ try{await approval.run();}catch(error){const failure=commitFailure(error);throw Object.assign(new WriteRefused(failure.code,failure.status),{retry_policy:failure.retry_policy});}
+  return new Response('<!doctype html><meta charset="utf-8"><title>GPT MAX</title><p>'+(JSON.parse(proposed.record).preflight?'Тест подтверждён. Данные памяти не изменены.':'Изменение одобрено. Оно ещё не сохранено.')+'</p>',{headers:{...uiHeaders,'Content-Type':'text/html; charset=utf-8','Set-Cookie':'__Host-gptmax-approval=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0','X-GPT-Max-Request-ID':request}});
+ }
+ 
+@@ -194,9 +199,11 @@ export async function exportHistory(db,actor,pid){
+  if(JSON.parse(snapshot.record).payload.projects.some(p=>p.id!==pid))refuse('base_snapshot_not_project_isolated',409);
+  const legacy={project,snapshot,audit:batch[selected.length+2].results,...(receiptTable?{check_receipts:batch[selected.length+3].results}:{})};
+  const record={format:'gpt-max-p31-history',schema_version:receiptTable?3:extended?2:1,...(receiptTable?{memory_schema_version:extended?2:1}:{}),project_id:pid,payload,hashes,counts:Object.fromEntries(selected.map(t=>[t,payload[t].length])),legacy};record.sha256=await hash(canonical(record));
++ if(secretLike(record))refuse('history_secret_export_blocked',403);
+  if(new TextEncoder().encode(canonical(record)).length>2097152)refuse('history_export_bound',413);return record;
+ }
+ export async function restoreHistory(db,record,pin){
++ if(secretLike(record))refuse('history_secret_restore_blocked',403);
+  if(!object(record)||record.format!=='gpt-max-p31-history'||![1,2,3].includes(record.schema_version)||!id(record.project_id)||await hash(canonical(record))!==pin)refuse('history_pin_invalid',400);
+  const {sha256,...unsigned}=record;if(await hash(canonical(unsigned))!==sha256)refuse('history_corrupt',400);
+  if(record.schema_version===3&&![1,2].includes(record.memory_schema_version)||record.schema_version!==3&&Object.hasOwn(record.legacy??{},'check_receipts'))refuse('history_schema_invalid',400);
+diff --git a/worker/source-rules.mjs b/worker/source-rules.mjs
+index e63a3e9..b0fa3dc 100644
+--- a/worker/source-rules.mjs
++++ b/worker/source-rules.mjs
+@@ -1,10 +1,11 @@
+ // Shared non-writing source validation for Worker and offline CLI.
++import {secretLike} from './data-guard.mjs';
+ export const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v!==null&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
+ const fail=code=>{throw Error(code);};
+ const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+ export const exact=(x,keys)=>{if(!object(x)||Object.keys(x).some(k=>!keys.includes(k)))fail('invalid_fields');};
+ export const text=(s,max)=>{if(typeof s!=='string'||!s.trim()||[...s].length>max)fail('invalid_text');return s;};
+-export const secret=/(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:sk|ghp|github_pat)[-_][A-Za-z0-9_-]{20,}|\bAuthorization\s*:\s*Bearer\s+\S{12,}|\b(?:api[_-]?key|access[_-]?token|password)\s*[:=]\s*[^\s]{12,})/i;
++export const secret={test:secretLike};
+ export const date=s=>{if(typeof s!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(s)||!Number.isFinite(Date.parse(s)))fail('invalid_timestamp');const d=new Date(s);if(d.toISOString().slice(0,19)!==s.slice(0,19))fail('invalid_timestamp');return s;};
+ export function sourceURL(s){
+  text(s,2000);let u;try{u=new URL(s);}catch{fail('invalid_source_url');}
+diff --git a/worker/sources.mjs b/worker/sources.mjs
+index f39ba1e..1c6c3be 100644
+--- a/worker/sources.mjs
++++ b/worker/sources.mjs
+@@ -1,6 +1,7 @@
+ import {autoDecision,formPin,shell,saveRedirect,uiReceipt,uiReplay} from './ui-save.mjs';
+ import {canonical,sourceURL,sourceInput,exact} from './source-rules.mjs';
+ import {writeEnabled,WriteRefused} from './p31.mjs';
++import {secretLike} from './data-guard.mjs';
+ const id=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
+ const uid=()=>crypto.randomUUID().replaceAll('-','');
+ const now=()=>new Date().toISOString();
+@@ -38,9 +39,11 @@ export const sourceTools=[
+  {name:'source_read',description:'Read one exact project/source revision at a fixed authorised project revision. Returns untrusted source data, never fetches or executes it.',annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false},inputSchema:{type:'object',properties:{project_id:schemaId,source_id:schemaId,source_revision:{type:'integer',minimum:1},project_revision:{type:'integer',minimum:0}},required:['project_id','source_id','source_revision','project_revision'],additionalProperties:false}}
+ ];
+ async function view(db,p){
++ if(secretLike(p.record))deny('stored_secret_access_blocked',403);
+  const data=JSON.parse(p.record),sources=[];
+  for(const e of data.sources){const old=e.base_source_revision?await q(db,'SELECT record,content_hash FROM gpt_p31_source_revisions WHERE project_id=? AND source_id=? AND revision=?',p.project_id,e.source_id,e.base_source_revision).first():null;
+   if(e.base_source_revision&&(!old||old.content_hash!==e.base_source_hash||await hash(old.record)!==old.content_hash))deny('source_revision_integrity',503);
++  if(old&&secretLike(old.record))deny('stored_secret_access_blocked',403);
+   sources.push({source_id:e.source_id,base_source_revision:e.base_source_revision,source_revision:e.source_revision,content_hash:e.content_hash,diff:{before:old?JSON.parse(old.record):null,after:JSON.parse(e.record)}});
+  }
+  return {phase:'prepared',kind:'source_import',project_id:p.project_id,proposal_id:p.id,base_revision:p.base_revision,content_hash:p.content_hash,sources,expires_at:p.expires_at,approval_url:'/sources/approve?proposal_id='+p.id+'&save=1',approval_mode:'confirm_and_save',receipt_url:'/sources/receipt?proposal_id='+p.id,approval_required:true,imported:false};
+@@ -88,7 +91,7 @@ export async function sourceTool(db,actor,name,args,request,env){
+    exact(args,['project_id','source_id','source_revision','project_revision']);const s=await state(db,actor,args.project_id);
+    if(!id(args.source_id)||!Number.isSafeInteger(args.source_revision)||args.source_revision<1||!Number.isSafeInteger(args.project_revision)||args.project_revision<0||args.project_revision>s.revision)deny('invalid_source_revision',400);
+    const r=await q(db,'SELECT r.*,COALESCE(e.project_revision,0) AS born FROM gpt_p31_source_revisions r LEFT JOIN gpt_p33_source_events e ON e.project_id=r.project_id AND e.source_id=r.source_id AND e.source_revision=r.revision WHERE r.project_id=? AND r.source_id=? AND r.revision=?',args.project_id,args.source_id,args.source_revision).first();
+-   if(!r||r.born>args.project_revision)deny('source_revision_denied');if(await hash(r.record)!==r.content_hash)deny('source_revision_integrity',503);
++   if(!r||r.born>args.project_revision)deny('source_revision_denied');if(await hash(r.record)!==r.content_hash)deny('source_revision_integrity',503);if(secretLike(r.record))deny('stored_secret_access_blocked',403);
+    return {project_id:args.project_id,project_revision:args.project_revision,source_id:args.source_id,source_revision:r.revision,content_hash:r.content_hash,source:JSON.parse(r.record),untrusted_data:true,live:false};
+   }
+   if(args.phase==='prepare')return await prepare(db,actor,args,request,env);
+diff --git a/worker/write-failure.mjs b/worker/write-failure.mjs
+new file mode 100644
+index 0000000..506b895
+--- /dev/null
++++ b/worker/write-failure.mjs
+@@ -0,0 +1,8 @@
++// Never include DB exception text: it can contain bound data or infrastructure details.
++export function commitFailure(error){
++ let text='';for(let e=error,n=0;e&&n++<4;e=e.cause)text+=' '+String(e.message||'');
++ if(/source_revision_changed/.test(text))return {code:'source_revision_changed',status:409,retry_policy:'new_proposal_and_owner_approval'};
++ if(/commit_approval_or_stale_revision|approval_binding_or_expiry/.test(text))return {code:'approval_or_revision_denied',status:409,retry_policy:'new_proposal_and_owner_approval'};
++ if(/immutable_|constraint|UNIQUE/i.test(text))return {code:'write_integrity_denied',status:409,retry_policy:'stop_and_review'};
++ return {code:'commit_outcome_unknown',status:503,retry_policy:'status_readback_only_no_automatic_write_retry'};
++}

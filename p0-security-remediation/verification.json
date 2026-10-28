@@ -1,0 +1,50 @@
+{
+  "scope": "LOCAL_SYNTHETIC_NOT_PRODUCTION",
+  "core_candidate": "11dc6be08e6777cc85a03a9e5287993281e3dbf9",
+  "targeted": {
+    "passed": 30,
+    "failed": 0,
+    "skipped": 0
+  },
+  "full_initial": {
+    "passed": 495,
+    "failed": 1,
+    "tests": 496,
+    "failure": "mTLS expected FINISHED got AWAITING_RECEIPT"
+  },
+  "focused_mtls_after_failure": {
+    "passed": 1,
+    "failed": 0
+  },
+  "full_final": {
+    "passed": 496,
+    "failed": 0,
+    "skipped": 0,
+    "test_concurrency": 4,
+    "runtime_limits_changed": false
+  },
+  "full_count_includes_new_targeted": true,
+  "private_source_package_tests": {
+    "passed": 30,
+    "failed": 0,
+    "scope": "privacy derivative with fail-closed attestation stub; not full release suite"
+  },
+  "build": {
+    "passes": 1,
+    "fingerprint": "17366d51b9549c2bc3f88588b50e4aac82e27634c37280cd2e0cd28fb44baaf0",
+    "manifest_files": 101,
+    "deployed": false
+  },
+  "source_recovery": {
+    "site31_manifest_files": 75,
+    "all_match": true
+  },
+  "new_actions_jobs": 0,
+  "actual_sdk_v2": "NOT_RUN",
+  "production_changed": false,
+  "independent_new_code_review": "NOT_VERIFIED",
+  "privacy": {
+    "real_owner_attestation_omitted": true,
+    "no_actual_private_keys_or_memory": true
+  }
+}
