@@ -1,0 +1,14 @@
+{
+  "status": "PASS_OLD_BACKUP_NO_AUTHORITY_RESURRECTION",
+  "capability_id": "3fb9003c49c84c998e33ffd08ebfb9cb",
+  "old_epoch": "563594a9a2ba4031ba0060f63439749c",
+  "new_epoch": "77709a9e93dd4ea5afc77ef4bacbf911",
+  "generation": 2,
+  "anchor_spent_count": 1,
+  "host_history_restored": true,
+  "immutable_core_history_equal": true,
+  "real_owner_approval": false,
+  "SDK_executed": false,
+  "LLM_executed": false,
+  "production": false
+}
