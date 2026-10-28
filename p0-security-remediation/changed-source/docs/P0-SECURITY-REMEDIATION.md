@@ -1,5 +1,7 @@
 # P0 security remediation — isolated candidate, NOT deployed
 
+CURRENT source-write continuation: [SOURCE-WRITE-OUTCOME.md](SOURCE-WRITE-OUTCOME.md) records finding7 reproduction and phase-specific503/status-only handling for unknown source writes/readback failures, preserving known409 denials and atomic owner approval. Worker/shared source changed; the separate SDK harness is still pinned to historical b2 and requires a reviewed repack. No SDK/production activation.
+
 # CURRENT continuation — receipt-bound audit evidence
 
 See [EXECUTION-AUDIT-PROVENANCE.md](EXECUTION-AUDIT-PROVENANCE.md). The existing signed-prefix prototype now has a separately verified public receipt-marker binding without exporting historical audit row bodies. This closes a local evidence DESIGN_GAP only: external signer deployment/current trust/independent review remain NOT_VERIFIED, production and old SDK workflow remain unchanged/SECURITY_HOLD. Historical source checkpoints/test counts below retain their original scope.

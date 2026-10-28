@@ -90,11 +90,13 @@ index 0000000..dd7a377
 +The base `verify-authorization.mjs` correctly continues to return `audit_checkpoint_verified=false`; only the extended wrapper validates the extra checkpoint proof. Runtime/SDK source pins, receipt and Python request formats, execution flags and old workflow bytes are unchanged. The old PR10 workflow remains SECURITY_HOLD. A future reviewed harness must use independently provisioned trust and live authority/checkpoint checks, then obtain exact owner consent and fresh included-minute/blocked-overage evidence before any fifth job. No merge/registration/dispatch/deploy/account action is authorized by this prototype.
 diff --git a/docs/P0-SECURITY-REMEDIATION.md b/docs/P0-SECURITY-REMEDIATION.md
 new file mode 100644
-index 0000000..5795453
+index 0000000..2068d6f
 --- /dev/null
 +++ b/docs/P0-SECURITY-REMEDIATION.md
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,67 @@
 +# P0 security remediation — isolated candidate, NOT deployed
++
++CURRENT source-write continuation: [SOURCE-WRITE-OUTCOME.md](SOURCE-WRITE-OUTCOME.md) records finding7 reproduction and phase-specific503/status-only handling for unknown source writes/readback failures, preserving known409 denials and atomic owner approval. Worker/shared source changed; the separate SDK harness is still pinned to historical b2 and requires a reviewed repack. No SDK/production activation.
 +
 +# CURRENT continuation — receipt-bound audit evidence
 +
@@ -171,6 +173,25 @@ index 7800383..7bfa887 100644
  Base Core `96f89d992dcb0f65f69758a08d7e94030b06030f`. The prior actual SDK transport run40558397092/job122380526821 at Lab ee380f3a remains immutable historical calibration. It is not replayed or rebound to this changed host source. This candidate is NOT activated/deployed and has no new SDK/Actions/provider execution.
  
  ## Concrete change
+diff --git a/docs/SOURCE-WRITE-OUTCOME.md b/docs/SOURCE-WRITE-OUTCOME.md
+new file mode 100644
+index 0000000..7be8349
+--- /dev/null
++++ b/docs/SOURCE-WRITE-OUTCOME.md
+@@ -0,0 +1,13 @@
++# Source import: known denial versus unknown write outcome
++
++Continuation of Claude finding7. On Core b2a4065 source prepare/commit/approval catches returned409 for a transport failure with no confirmed outcome; reconciliation/receipt read failures could also lose the no-write-retry policy. Isolated synthetic D1 reproduction produced2/9 passing and7 failing new expectations before remediation. No production fault was injected.
++
++The candidate reuses commitFailure to distinguish known SQL/approval/integrity denials from unknown transport outcomes. Known source head/stale-approval failures remain409 with a review/reapproval policy. An unknown prepare/commit/approval outcome returns the corresponding source_*_outcome_unknown code with domain status503 and status_readback_only_no_automatic_write_retry. DB exception text is never included. Missing/unavailable reconciliation or post-write receipt read remains unknown, never an invitation to create another proposal or repeat the write.
++
++Reconciliation is read-only. A durable exact proposal/change is returned after a lost acknowledgement without repeating INSERT. Conflicting idempotency bindings remain409. Approval-only unknown acknowledgement is conservative503 even when approval persisted; it is not a successful grant acknowledgement. Replaying its consumed form is denied. One-click approval+commit remains the existing atomic D1 batch; no scope, session, epoch, CSRF or approval binding is weakened. MCP retains its existing HTTP200 tool-error envelope when operational audit is available; browser refusal uses HTTP503. A subsequent audit outage preserves the existing HTTP503 audit_unavailable fallback and now also preserves the already computed safe retry_policy, never DB exception text. A focused baseline reproduced its prior metadata loss before the one-line propagation fix. Permanent failures keep409.
++
++This does not add a new status endpoint, automatic recovery, distributed transaction or exactly-once external-effects guarantee. Prepare may fail before the caller learns a proposal ID, and status reads may be unavailable: stop and obtain an authorised read-only operator review, never automatically resubmit or issue a new import. A genuine known rollback/denial may use the existing reviewed retry/approval path; an unknown result may not.
++
++Tests cover unknown writes, durable lost-ack reconciliation, unavailable readback, post-commit receipt outage/deduplication, approval-only/one-click UI and actual MCP error fields, using temporary synthetic owner sessions/D1 only. Full Core regression is necessary because Worker sources/shared classification changed. Test keys/data and same-author tests are not independent owner attestation or external security review. Production is unchanged.
++
++Compatibility: SDK harness sdk-broker-p0-preparation remains pinned to historical Core b2a4065 and its unchanged source manifest. It does not include this fix and must not be presented as a harness for the new candidate. No silent runtime/source-pin replacement: a future reviewed repack is required. Old PR10 and new SDK harness remain on SECURITY_HOLD; no merge, workflow registration, job, provider/LLM, account change or production deployment is authorised.
 diff --git a/drizzle/0004_security_audit.sql b/drizzle/0004_security_audit.sql
 new file mode 100644
 index 0000000..e13c71c
@@ -713,6 +734,33 @@ index 0000000..d429716
 +test('a valid audit checkpoint for one receipt cannot be attached to a second authentic run',async()=>wireFixture(async({core,broker,transport,call,args,trust:otherTrust})=>{
 + assert.equal((await submit(call,args)).state,'FINISHED');assert.equal(transport.spawned,1);const e=structuredClone(base);e.authorization=authorizationEvidence(core,broker,args.capability.payload.capability_id);assert.throws(()=>verifyExecutionAuditEvidence(e,{...trust,authorization:otherTrust}),/receipt_binding/);
 +}));
+diff --git a/test/fixtures/source-write-outcome-fixture.mjs b/test/fixtures/source-write-outcome-fixture.mjs
+new file mode 100644
+index 0000000..59716ea
+--- /dev/null
++++ b/test/fixtures/source-write-outcome-fixture.mjs
+@@ -0,0 +1,21 @@
++// Local synthetic owner/UI and DB faults only; no production session or data.
++import assert from 'node:assert/strict';
++import {readFile} from 'node:fs/promises';
++import {grantFixture,pid,actor,identity} from './execution-grant-fixture.mjs';
++import {sourceTool} from '../../worker/sources.mjs';
++export {pid,actor};
++export async function withSource(fn){await grantFixture(async g=>{
++ const sql=await readFile(new URL('../../drizzle/0002_source_import.sql',import.meta.url),'utf8');await g.db.batch(sql.split('--> statement-breakpoint').filter(s=>s.trim()).map(s=>g.db.prepare(s)));
++ const env={...g.env,GPT_MAX_SOURCE_ALLOWLIST:JSON.stringify({[pid]:['https://example.test/synthetic-source']})};
++ const args={phase:'prepare',project_id:pid,base_revision:12,sources:[{title:'Synthetic public source',url:'https://example.test/synthetic-source',content:'Public source-write outcome fixture.',captured_at:'2026-10-28T00:00:00Z',version:'fixture-v1',valid_until:null}],idempotency_key:'synthetic_source_prepare_once'};
++ const prepare=(db=g.db,extra={})=>sourceTool(db,actor,'source_import',{...args,...extra},g.uid(),{...env,DB:db});
++ const commit=(p,db=g.db,key='synthetic_source_commit_once')=>sourceTool(db,actor,'source_import',{phase:'commit',project_id:pid,proposal_id:p.proposal_id,idempotency_key:key},g.uid(),{...env,DB:db});
++ async function review(p,auto=false){const path=p.approval_url.replace('&save=1',auto?'&save=1':''),r=await g.request(path,{},env),html=await r.text();assert.equal(r.status,200);const form=Object.fromEntries([...html.matchAll(/name="([^"]+)" value="([^"]*)"/g)].map(x=>[x[1],x[2]]));return {form,cookie:r.headers.get('set-cookie').split(';')[0]};}
++ const confirm=(v,db=g.db)=>g.request('/sources/approve',{method:'POST',headers:{...identity,...g.navigation,cookie:v.cookie},body:new URLSearchParams(v.form)},{...env,DB:db});
++ await fn({g,env,args,prepare,commit,review,confirm});
++});}
++export function faultDB(db,table,{after=false,readbackFails=false,receiptFails=false,acknowledged=false,auditFails=false,message='synthetic_transport_unknown'}={}){
++ const entries=new WeakMap(),stats={writes:0};
++ function wrap(raw,sql){const proxy=new Proxy(raw,{get(t,k){if(k==='bind')return (...a)=>wrap(raw.bind(...a),sql);if(k==='run')return async()=>{if(auditFails&&stats.writes&&sql.startsWith('INSERT INTO gpt_p2_audit'))throw Error('synthetic_audit_unavailable');if(sql.startsWith('INSERT INTO '+table)){stats.writes++;let result;if(after||acknowledged)result=await raw.run();if(acknowledged)return result;throw Error(message);}return raw.run();};if(k==='first')return async(...a)=>{if(stats.writes&&((readbackFails&&sql.startsWith('SELECT * FROM '+table))||(receiptFails&&sql.startsWith('SELECT record FROM gpt_p33_source_proposals'))))throw Error('synthetic_readback_unavailable');return raw.first(...a);};const v=Reflect.get(t,k);return typeof v==='function'?v.bind(t):v;}});entries.set(proxy,{raw,sql});return proxy;}
++ return {stats,prepare:sql=>wrap(db.prepare(sql),sql),async batch(stmts){const list=stmts.map(s=>entries.get(s)||{raw:s,sql:''});if(list.some(s=>s.sql.startsWith('INSERT INTO '+table))){stats.writes++;let result;if(after||acknowledged)result=await db.batch(list.map(s=>s.raw));if(acknowledged)return result;throw Error(message);}return db.batch(list.map(s=>s.raw));}};
++}
 diff --git a/test/protected-broker/authorization-fixture.mjs b/test/protected-broker/authorization-fixture.mjs
 new file mode 100644
 index 0000000..f9135ce
@@ -852,6 +900,30 @@ index 0000000..6a45129
 + await assert.rejects(writeTool(db,actor,{phase:'commit',project_id:pid,proposal_id:p.proposal_id,idempotency_key:'p0_commit_unknown_outcome'},g.uid(),g.snapshot,g.env),e=>e.message==='commit_outcome_unknown'&&e.status===503&&e.retry_policy==='status_readback_only_no_automatic_write_retry');
 +}));
 +test('signed prompt-injection tool escalation never enters Broker executor',async()=>{const f=unit();let calls=0;const b=new Broker({path:join(f.root,'injection.sqlite'),enabled:true,project:pid,peer:PEER,capabilityKey:f.keys.publicKey,resultKey:f.result.privateKey,coreClient:(p,a)=>f.core.operation(p.slice(1),a,PEER),tool:async()=>{calls++;}});try{const c=await f.issue();for(const operation of ['shell','http_post','memory_save','approve_self']){const p=structuredClone(c.payload);p.scope.allowed_operations=[operation];assert.throws(()=>b.accept({capability:signed(p,f.keys.privateKey,CAP_DOMAIN),run_id:uid(),idempotency_key:'synthetic_injection_request'}));}assert.equal(calls,0);}finally{b.close();f.dispose();}});
+diff --git a/test/source-write-outcome.test.mjs b/test/source-write-outcome.test.mjs
+new file mode 100644
+index 0000000..6c1716f
+--- /dev/null
++++ b/test/source-write-outcome.test.mjs
+@@ -0,0 +1,18 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {withSource,faultDB} from './fixtures/source-write-outcome-fixture.mjs';
++const unknown=phase=>e=>e.status===503&&e.message==='source_'+phase+'_outcome_unknown'&&e.retry_policy==='status_readback_only_no_automatic_write_retry'&&!JSON.stringify(e).includes('synthetic_transport');
++test('source prepare unknown write is503/status-only without automatic retry',async()=>withSource(async({g,prepare})=>{const db=faultDB(g.db,'gpt_p33_source_proposals');await assert.rejects(prepare(db),unknown('prepare'));assert.equal(db.stats.writes,1);}));
++test('source commit unknown write is503/status-only without automatic retry',async()=>withSource(async({g,prepare,commit,review,confirm})=>{const p=await prepare();assert.equal((await confirm(await review(p))).status,200);const db=faultDB(g.db,'gpt_p33_source_changes');await assert.rejects(commit(p,db),unknown('commit'));assert.equal(db.stats.writes,1);}));
++test('lost prepare acknowledgement reconciles durable proposal without another write',async()=>withSource(async({g,prepare})=>{const db=faultDB(g.db,'gpt_p33_source_proposals',{after:true});const p=await prepare(db);assert.equal(p.phase,'prepared');assert.equal((await prepare(db)).proposal_id,p.proposal_id);assert.equal(db.stats.writes,1);}));
++test('lost commit acknowledgement reconciles the one durable receipt',async()=>withSource(async({g,prepare,commit,review,confirm})=>{const p=await prepare();assert.equal((await confirm(await review(p))).status,200);const db=faultDB(g.db,'gpt_p33_source_changes',{after:true});const r=await commit(p,db);assert.equal(r.phase,'committed');assert.equal(r.replayed,true);assert.equal((await commit(p,db)).change_id,r.change_id);assert.equal(db.stats.writes,1);}));
++for(const phase of ['prepare','commit'])test('unknown '+phase+' with unavailable readback stays503/status-only',async()=>withSource(async({g,prepare,commit,review,confirm})=>{let p;if(phase==='commit'){p=await prepare();assert.equal((await confirm(await review(p))).status,200);}const db=faultDB(g.db,phase==='prepare'?'gpt_p33_source_proposals':'gpt_p33_source_changes',{after:true,readbackFails:true});await assert.rejects(phase==='prepare'?prepare(db):commit(p,db),unknown(phase));assert.equal(db.stats.writes,1);}));
++test('approval-only UI unknown write returns503 with safe retry metadata',async()=>withSource(async({g,prepare,review,confirm})=>{const p=await prepare(),v=await review(p),db=faultDB(g.db,'gpt_p33_source_approvals'),r=await confirm(v,db);assert.equal(r.status,503);const data=await r.json();assert.equal(data.error,'source_approval_outcome_unknown');assert.equal(data.retry_policy,'status_readback_only_no_automatic_write_retry');assert.equal(db.stats.writes,1);}));
++test('one-click UI unknown commit returns503 instead of stale approval denial',async()=>withSource(async({g,prepare,review,confirm})=>{const p=await prepare(),v=await review(p,true),db=faultDB(g.db,'gpt_p33_source_changes'),r=await confirm(v,db);assert.equal(r.status,503);assert.equal((await r.json()).retry_policy,'status_readback_only_no_automatic_write_retry');assert.equal(db.stats.writes,1);}));
++test('actual missing approval trigger remains409 permanent denial',async()=>withSource(async({prepare,commit})=>{const p=await prepare();await assert.rejects(commit(p),e=>e.status===409&&e.message==='source_approval_stale_reused_or_audit_failure'&&e.retry_policy==='new_proposal_and_owner_approval');}));
++
++test('successful commit with unavailable receipt read remains status-only, dedup never writes twice',async()=>withSource(async({g,prepare,commit,review,confirm})=>{const p=await prepare();assert.equal((await confirm(await review(p))).status,200);const db=faultDB(g.db,'gpt_p33_source_changes',{acknowledged:true,receiptFails:true});await assert.rejects(commit(p,db),unknown('commit'));await assert.rejects(commit(p,db),unknown('commit'));assert.equal(db.stats.writes,1);assert.equal((await commit(p)).phase,'committed');}));
++test('lost approval acknowledgement leaves one durable approval and denies form replay',async()=>withSource(async({g,prepare,review,confirm})=>{const p=await prepare(),v=await review(p),db=faultDB(g.db,'gpt_p33_source_approvals',{after:true});assert.equal((await confirm(v,db)).status,503);assert.equal((await g.db.prepare('SELECT count(*) n FROM gpt_p33_source_approvals').first()).n,1);assert.equal((await confirm(v,db)).status,403);assert.equal(db.stats.writes,1);}));
++test('MCP keeps tool-error protocol and exposes safe no-write-retry policy',async()=>withSource(async({g,env,prepare,review,confirm})=>{const p=await prepare();assert.equal((await confirm(await review(p))).status,200);const db=faultDB(g.db,'gpt_p33_source_changes'),r=await g.request('/mcp',{method:'POST',headers:{'oai-authenticated-user-id':'synthetic-grant-owner','oai-authenticated-user-email':'owner@example.test','content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'source_import',arguments:{phase:'commit',project_id:env.GPT_MAX_WRITE_PROJECTS,proposal_id:p.proposal_id,idempotency_key:'synthetic_mcp_unknown_commit'}}})},{...env,DB:db});assert.equal(r.status,200);const body=await r.json();assert.equal(body.result.isError,true);assert.equal(body.result.structuredContent.error,'source_commit_outcome_unknown');assert.equal(body.result.structuredContent.retry_policy,'status_readback_only_no_automatic_write_retry');assert.ok(!JSON.stringify(body).includes('synthetic_transport'));assert.equal(db.stats.writes,1);}));
++
++test('audit outage after unknown commit preserves no-write-retry policy in503 fallback',async()=>withSource(async({g,env,prepare,review,confirm})=>{const p=await prepare();assert.equal((await confirm(await review(p))).status,200);const db=faultDB(g.db,'gpt_p33_source_changes',{auditFails:true}),r=await g.request('/mcp',{method:'POST',headers:{'oai-authenticated-user-id':'synthetic-grant-owner','oai-authenticated-user-email':'owner@example.test','content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'source_import',arguments:{phase:'commit',project_id:env.GPT_MAX_WRITE_PROJECTS,proposal_id:p.proposal_id,idempotency_key:'synthetic_audit_outage_commit'}}})},{...env,DB:db});assert.equal(r.status,503);const body=await r.json();assert.equal(body.error,'audit_unavailable');assert.equal(body.retry_policy,'status_readback_only_no_automatic_write_retry');assert.ok(!JSON.stringify(body).includes('synthetic_transport'));assert.equal(db.stats.writes,1);}));
 diff --git a/worker/data-guard.mjs b/worker/data-guard.mjs
 new file mode 100644
 index 0000000..0141a51
@@ -883,7 +955,7 @@ index 0000000..0141a51
 + }return false;
 +}
 diff --git a/worker/index.js b/worker/index.js
-index 7acc221..28c8a99 100644
+index 7acc221..ec7d3fc 100644
 --- a/worker/index.js
 +++ b/worker/index.js
 @@ -1,4 +1,5 @@
@@ -900,11 +972,13 @@ index 7acc221..28c8a99 100644
   if(!exact(record,['schema_version','snapshot_id','source_commit','exported_at','counts','hashes','payload'])||
   record.schema_version!==1||!/^[a-f0-9]{40}$/.test(record.source_commit)||!validDate(record.exported_at)||
   !exact(record.payload,Object.keys(fields)))throw new Refused('invalid_snapshot',400);
-@@ -426,7 +428,7 @@ export default{async fetch(req,env){
+@@ -425,8 +427,8 @@ export default{async fetch(req,env){
+  }catch(e){
    const code=e instanceof Refused||e instanceof WriteRefused||e instanceof CheckReceiptError?e.message:e instanceof SyntaxError?'invalid_json':'backend_or_input_unavailable';
    const status=e instanceof Refused||e instanceof WriteRefused||e instanceof CheckReceiptError?e.status:e instanceof SyntaxError?400:503;
-   try{if(!env.DB)throw Error();await audit(env.DB,id,actor,project,event,code);}catch{return json({error:'audit_unavailable',request_id:id},503,id);}
+-  try{if(!env.DB)throw Error();await audit(env.DB,id,actor,project,event,code);}catch{return json({error:'audit_unavailable',request_id:id},503,id);}
 -  const data={error:code,request_id:id};
++  try{if(!env.DB)throw Error();await audit(env.DB,id,actor,project,event,code);}catch{return json({error:'audit_unavailable',request_id:id,...(e.retry_policy?{retry_policy:e.retry_policy}:{})},503,id);}
 +  const data={error:code,request_id:id,...(e.retry_policy?{retry_policy:e.retry_policy}:{})};
    if(url.pathname==='/mcp'&&(event.startsWith('automation_check.')||['work_review','project_status','memory_search','memory_save','critic_review','project_next_steps','source_import','source_read','project_context','critic_max','research_review','agent_tasks','agent_handoff','agent_task','automation_save','automation_preview','automation_check','automation_runs','release_status','acceptance_check'].includes(event)))return json({jsonrpc:'2.0',id:rpcId,result:{content:[{type:'text',text:JSON.stringify(data)}],structuredContent:data,isError:true}},200,id);
    return json(data,status,id);
@@ -1017,18 +1091,28 @@ index e63a3e9..b0fa3dc 100644
  export function sourceURL(s){
   text(s,2000);let u;try{u=new URL(s);}catch{fail('invalid_source_url');}
 diff --git a/worker/sources.mjs b/worker/sources.mjs
-index f39ba1e..1c6c3be 100644
+index f39ba1e..603e1f1 100644
 --- a/worker/sources.mjs
 +++ b/worker/sources.mjs
-@@ -1,6 +1,7 @@
+@@ -1,12 +1,17 @@
  import {autoDecision,formPin,shell,saveRedirect,uiReceipt,uiReplay} from './ui-save.mjs';
  import {canonical,sourceURL,sourceInput,exact} from './source-rules.mjs';
  import {writeEnabled,WriteRefused} from './p31.mjs';
 +import {secretLike} from './data-guard.mjs';
++import {commitFailure} from './write-failure.mjs';
  const id=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
  const uid=()=>crypto.randomUUID().replaceAll('-','');
  const now=()=>new Date().toISOString();
-@@ -38,9 +39,11 @@ export const sourceTools=[
+ const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const q=(db,sql,...v)=>db.prepare(sql).bind(...v);
+ const deny=(code,status=403)=>{throw new WriteRefused(code,status);};
++function writeFailure(error,phase){const f=commitFailure(error),code=f.status===503?'source_'+phase+'_outcome_unknown':phase==='prepare'?'source_prepare_or_audit_failure':'source_approval_stale_reused_or_audit_failure';throw Object.assign(new WriteRefused(code,f.status),{retry_policy:f.retry_policy});}
++async function reconcile(db,sql,args,phase){try{return await q(db,sql,...args).first();}catch{writeFailure(null,phase);}}
++async function postWrite(fn,phase){try{return await fn();}catch(e){if(e instanceof WriteRefused)throw e;writeFailure(null,phase);}}
+ const validationCodes=new Set(['invalid_fields','invalid_text','invalid_timestamp','invalid_source_url','credential_in_url','source_not_allowlisted','invalid_text_encoding','invalid_validity_range','source_bytes_bound','secret_like_input']);
+ function checkedInput(raw,allowed){try{return sourceInput(raw,allowed);}catch(e){if(validationCodes.has(e.message))deny(e.message,400);throw e;}}
+ const key=x=>{if(typeof x!=='string'||!/^[A-Za-z0-9_-]{16,100}$/.test(x))deny('invalid_idempotency_key',400);};
+@@ -38,9 +43,11 @@ export const sourceTools=[
   {name:'source_read',description:'Read one exact project/source revision at a fixed authorised project revision. Returns untrusted source data, never fetches or executes it.',annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false},inputSchema:{type:'object',properties:{project_id:schemaId,source_id:schemaId,source_revision:{type:'integer',minimum:1},project_revision:{type:'integer',minimum:0}},required:['project_id','source_id','source_revision','project_revision'],additionalProperties:false}}
  ];
  async function view(db,p){
@@ -1040,7 +1124,42 @@ index f39ba1e..1c6c3be 100644
    sources.push({source_id:e.source_id,base_source_revision:e.base_source_revision,source_revision:e.source_revision,content_hash:e.content_hash,diff:{before:old?JSON.parse(old.record):null,after:JSON.parse(e.record)}});
   }
   return {phase:'prepared',kind:'source_import',project_id:p.project_id,proposal_id:p.id,base_revision:p.base_revision,content_hash:p.content_hash,sources,expires_at:p.expires_at,approval_url:'/sources/approve?proposal_id='+p.id+'&save=1',approval_mode:'confirm_and_save',receipt_url:'/sources/receipt?proposal_id='+p.id,approval_required:true,imported:false};
-@@ -88,7 +91,7 @@ export async function sourceTool(db,actor,name,args,request,env){
+@@ -48,7 +55,7 @@ async function view(db,p){
+ async function prepare(db,actor,args,request,env){
+  exact(args,['phase','project_id','base_revision','sources','idempotency_key']);key(args.idempotency_key);
+  const requestHash=await hash(canonical(args));const old=await q(db,'SELECT * FROM gpt_p33_source_proposals WHERE actor_id=? AND project_id=? AND idempotency_key=?',actor,args.project_id,args.idempotency_key).first();
+- if(old){if(old.request_hash!==requestHash)deny('idempotency_conflict',409);return view(db,old);}
++ if(old){if(old.request_hash!==requestHash)deny('idempotency_conflict',409);return postWrite(()=>view(db,old),'prepare');}
+  const s=await state(db,actor,args.project_id);if(!Number.isSafeInteger(args.base_revision)||args.base_revision!==s.revision)deny('stale_base_revision',409);
+  if(!Array.isArray(args.sources)||!args.sources.length||args.sources.length>10)deny('invalid_source_count',400);
+  const allowed=scope(env,args.project_id),selected=new Map();let total=0;
+@@ -66,20 +73,20 @@ async function prepare(db,actor,args,request,env){
+  if(!entries.length)return {phase:'unchanged',kind:'source_import',project_id:args.project_id,revision:s.revision,source_ids:[...selected.values()].map(e=>e.source_id),imported:false};
+  const record=canonical({format:'gpt-max-source-bundle-v1',sources:entries});
+  const p={id:uid(),actor_id:actor,project_id:args.project_id,base_revision:s.revision,record,content_hash:await hash(record),request_hash:requestHash,idempotency_key:args.idempotency_key,created_at:now(),expires_at:new Date(Date.now()+600000).toISOString()};
+- try{await db.batch([q(db,'INSERT INTO gpt_p33_source_proposals VALUES(?,?,?,?,?,?,?,?,?,?)',...Object.values(p)),q(db,'INSERT INTO gpt_p2_audit VALUES(?,?,?,?,?,?)',request,actor,args.project_id,'source_import.prepare','ok',now())]);}catch{const raced=await q(db,'SELECT * FROM gpt_p33_source_proposals WHERE actor_id=? AND project_id=? AND idempotency_key=?',actor,args.project_id,args.idempotency_key).first();if(!raced||raced.request_hash!==requestHash)deny('source_prepare_or_audit_failure',409);return view(db,raced);}
+- return {...await view(db,p),audit_written:true};
++ try{await db.batch([q(db,'INSERT INTO gpt_p33_source_proposals VALUES(?,?,?,?,?,?,?,?,?,?)',...Object.values(p)),q(db,'INSERT INTO gpt_p2_audit VALUES(?,?,?,?,?,?)',request,actor,args.project_id,'source_import.prepare','ok',now())]);}catch(error){const raced=await reconcile(db,'SELECT * FROM gpt_p33_source_proposals WHERE actor_id=? AND project_id=? AND idempotency_key=?',[actor,args.project_id,args.idempotency_key],'prepare');if(raced){if(raced.request_hash!==requestHash)deny('idempotency_conflict',409);return postWrite(()=>view(db,raced),'prepare');}writeFailure(error,'prepare');}
++ return postWrite(async()=>({...await view(db,p),audit_written:true}),'prepare');
+ }
+ async function receipt(db,c,replayed=false){const p=await q(db,'SELECT record FROM gpt_p33_source_proposals WHERE id=?',c.proposal_id).first();return {phase:'committed',kind:'source_import',proposal_id:c.proposal_id,project_id:c.project_id,revision:c.revision,content_hash:c.content_hash,sources:JSON.parse(p.record).sources.map(e=>({source_id:e.source_id,source_revision:e.source_revision,content_hash:e.content_hash})),change_id:c.id,committed_request_id:c.request_id,replayed};}
+ async function commit(db,actor,args,request,env,approvalStatement=null){
+  exact(args,['phase','project_id','proposal_id','idempotency_key']);key(args.idempotency_key);if(!id(args.proposal_id))deny('invalid_proposal_id',400);
+  await state(db,actor,args.project_id);
+- const old=await q(db,'SELECT * FROM gpt_p33_source_changes WHERE actor_id=? AND project_id=? AND idempotency_key=?',actor,args.project_id,args.idempotency_key).first();if(old){if(old.proposal_id!==args.proposal_id)deny('idempotency_conflict',409);return receipt(db,old,true);}
++ const old=await q(db,'SELECT * FROM gpt_p33_source_changes WHERE actor_id=? AND project_id=? AND idempotency_key=?',actor,args.project_id,args.idempotency_key).first();if(old){if(old.proposal_id!==args.proposal_id)deny('idempotency_conflict',409);return postWrite(()=>receipt(db,old,true),'commit');}
+  const p=await q(db,'SELECT * FROM gpt_p33_source_proposals WHERE id=? AND actor_id=? AND project_id=?',args.proposal_id,actor,args.project_id).first();if(!p)deny('source_proposal_denied');
+  if(await hash(p.record)!==p.content_hash)deny('source_proposal_integrity',409);if(Date.parse(p.expires_at)<=Date.now())deny('source_proposal_expired',409);
+  const allowed=scope(env,args.project_id);for(const e of JSON.parse(p.record).sources){const r=JSON.parse(e.record);checkedInput({title:r.title,url:r.url,content:r.content,captured_at:r.captured_at,version:r.version,valid_until:r.valid_until},allowed);if(await hash(e.record)!==e.content_hash||await hash(r.content)!==r.sha256||r.project_id!==args.project_id||r.id!==e.source_id)deny('source_proposal_integrity',409);}
+  const c={id:uid(),proposal_id:p.id,actor_id:actor,project_id:p.project_id,content_hash:p.content_hash,base_revision:p.base_revision,revision:p.base_revision+1,idempotency_key:args.idempotency_key,request_id:request,created_at:now()};
+- try{const statement=q(db,'INSERT INTO gpt_p33_source_changes VALUES(?,?,?,?,?,?,?,?,?,?)',...Object.values(c));if(approvalStatement)await db.batch([approvalStatement,statement]);else await statement.run();}catch{const raced=await q(db,'SELECT * FROM gpt_p33_source_changes WHERE actor_id=? AND project_id=? AND idempotency_key=?',actor,args.project_id,args.idempotency_key).first();if(raced&&raced.proposal_id===p.id)return receipt(db,raced,true);deny('source_approval_stale_reused_or_audit_failure',409);}
+- return {...await receipt(db,c),audit_written:true};
++ try{const statement=q(db,'INSERT INTO gpt_p33_source_changes VALUES(?,?,?,?,?,?,?,?,?,?)',...Object.values(c));if(approvalStatement)await db.batch([approvalStatement,statement]);else await statement.run();}catch(error){const raced=await reconcile(db,'SELECT * FROM gpt_p33_source_changes WHERE actor_id=? AND project_id=? AND idempotency_key=?',[actor,args.project_id,args.idempotency_key],'commit');if(raced){if(raced.proposal_id!==p.id)deny('idempotency_conflict',409);return postWrite(()=>receipt(db,raced,true),'commit');}writeFailure(error,'commit');}
++ return postWrite(async()=>({...await receipt(db,c),audit_written:true}),'commit');
+ }
+ export async function sourceTool(db,actor,name,args,request,env){
+  try{
+@@ -88,7 +95,7 @@ export async function sourceTool(db,actor,name,args,request,env){
     exact(args,['project_id','source_id','source_revision','project_revision']);const s=await state(db,actor,args.project_id);
     if(!id(args.source_id)||!Number.isSafeInteger(args.source_revision)||args.source_revision<1||!Number.isSafeInteger(args.project_revision)||args.project_revision<0||args.project_revision>s.revision)deny('invalid_source_revision',400);
     const r=await q(db,'SELECT r.*,COALESCE(e.project_revision,0) AS born FROM gpt_p31_source_revisions r LEFT JOIN gpt_p33_source_events e ON e.project_id=r.project_id AND e.source_id=r.source_id AND e.source_revision=r.revision WHERE r.project_id=? AND r.source_id=? AND r.revision=?',args.project_id,args.source_id,args.source_revision).first();
@@ -1049,15 +1168,24 @@ index f39ba1e..1c6c3be 100644
     return {project_id:args.project_id,project_revision:args.project_revision,source_id:args.source_id,source_revision:r.revision,content_hash:r.content_hash,source:JSON.parse(r.record),untrusted_data:true,live:false};
    }
    if(args.phase==='prepare')return await prepare(db,actor,args,request,env);
+@@ -170,6 +177,6 @@ export async function sourceApprovalUI(req,env,actor,request){
+  scope(env,c.project_id);await state(env.DB,actor,c.project_id);const e=auto?boundEpoch:await q(env.DB,'SELECT epoch FROM gpt_p31_epochs WHERE project_id=?',c.project_id).first();
+  const approval=q(env.DB,'INSERT INTO gpt_p33_source_approvals VALUES(?,?,?,?,?,?,?,?,?,?,NULL,?)',uid(),c.proposal_id,actor,c.project_id,c.content_hash,c.base_revision,e.epoch,c.session_hash,now(),c.expires_at,request);
+  if(auto){const saved=await commit(env.DB,actor,{phase:'commit',project_id:c.project_id,proposal_id:c.proposal_id,idempotency_key:'ui_source_'+c.proposal_id},uid(),env,approval);if(saved.replayed)return uiReplay(env.DB,'source_import',c.project_id,actor,request,'/sources',c.proposal_id,headers);return saveRedirect('/sources',c.proposal_id,request,{...headers,'Set-Cookie':'__Host-gptmax-source-approval=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0'});}
+- try{await approval.run();}catch{deny('source_approval_stale_reused_or_audit_failure',409);}
++ try{await approval.run();}catch(error){writeFailure(error,'approval');}
+  return new Response('<!doctype html><meta charset="utf-8"><p>Импорт источника одобрен. Документ ещё не сохранён.</p>',{headers:{...headers,'Set-Cookie':'__Host-gptmax-source-approval=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0','X-GPT-Max-Request-ID':request}});
+ }
 diff --git a/worker/write-failure.mjs b/worker/write-failure.mjs
 new file mode 100644
-index 0000000..506b895
+index 0000000..79780c5
 --- /dev/null
 +++ b/worker/write-failure.mjs
-@@ -0,0 +1,8 @@
+@@ -0,0 +1,9 @@
 +// Never include DB exception text: it can contain bound data or infrastructure details.
 +export function commitFailure(error){
 + let text='';for(let e=error,n=0;e&&n++<4;e=e.cause)text+=' '+String(e.message||'');
++ if(/source_head_changed/.test(text))return {code:'source_head_changed',status:409,retry_policy:'new_proposal_and_owner_approval'};
 + if(/source_revision_changed/.test(text))return {code:'source_revision_changed',status:409,retry_policy:'new_proposal_and_owner_approval'};
 + if(/commit_approval_or_stale_revision|approval_binding_or_expiry/.test(text))return {code:'approval_or_revision_denied',status:409,retry_policy:'new_proposal_and_owner_approval'};
 + if(/immutable_|constraint|UNIQUE/i.test(text))return {code:'write_integrity_denied',status:409,retry_policy:'stop_and_review'};
