@@ -1,6 +1,6 @@
 diff --git a/docs/P0-SECURITY-REMEDIATION.md b/docs/P0-SECURITY-REMEDIATION.md
 new file mode 100644
-index 0000000..192e00c
+index 0000000..d8d0cbb
 --- /dev/null
 +++ b/docs/P0-SECURITY-REMEDIATION.md
 @@ -0,0 +1,59 @@
@@ -16,7 +16,7 @@ index 0000000..192e00c
 +|---|---|---|---|---|---|
 +|1|index.js:77,p31.mjs:133|Site31 index.js owner()/approvalUI and current worker/p31.mjs; execution-grants.mjs|CONFIRMED_ACTIVE for same-session approval; DESIGN_GAP for independent physical owner factor|New owner-confirmation.mjs detached public-key verifier; Core SDK issue/current mandatory gate; adversarial wrong signer/digest/expiry/denial/replay/stale/revocation/key-change tests|Synthetic UI navigation reproduces self-approval under owner identity. Existing supervised memory UI still shares identity. No real passkey, independent device, enrollment or account change. Broker/Core keys cannot substitute owner key. Physical key isolation is NOT_VERIFIED.|
 +|2|PR5/PR6 source previously absent|authority-fence.mjs,core.mjs,broker.mjs,recovery.mjs|FIXED_ALREADY for ordinary one-use/start replay/local rollback; DESIGN_GAP for global rollback of every trust store|Retained anchor consumes before D1 and SQLite; unknown start burns right; existing race/crash/restore tests retained. New continuity-witness.mjs verifies nonce-bound signed responses and separate atomic consume; integration loses witness response and rolls local hosts/anchor back without a second start|D1 and SQLite are not one transaction. External witness server is simulated, not deployed. Witness loss/stale generation/unknown response fails closed. Rollback of witness too remains unprotected. Exactly-once external effects NOT_PROVEN.|
-+|3|gpt_p2_audit/db/p31-triggers.sql|Exact Site31 and current audit schema allow UPDATE/DELETE; safe local mutation reproduced|FIXED_NOW for candidate SQL-writer immutability and verification of externally pinned prefixes; DESIGN_GAP for continuously deployed anchoring|0004_security_audit.sql blocks UPDATE/DELETE; audit-integrity.mjs hashes canonical ordered rows into a chain and verifies separate signed checkpoint/digest; tests remove triggers as DDL-admin and tamper/delete rows|Triggers do not stop DDL/admin. Checkpoint signer/key/digest retention must be outside DB/executor. Unanchored tail is explicitly unprotected. No production PKI or automated key rotation/recovery.|
++|3|gpt_p2_audit/db/p31-triggers.sql|Exact Site31 and current audit schema allow UPDATE/DELETE; safe local mutation reproduced|FIXED_NOW for candidate SQL-writer immutability and verification of externally pinned prefixes; DESIGN_GAP for continuously deployed anchoring|0004_security_audit.sql blocks UPDATE/DELETE and duplicate-key INSERT/REPLACE; audit-integrity.mjs hashes canonical ordered rows into a chain and verifies separate signed checkpoint/digest; tests remove triggers as DDL-admin and tamper/delete rows|Triggers do not stop DDL/admin. Checkpoint signer/key/digest retention must be outside DB/executor. Unanchored tail is explicitly unprotected. No production PKI or automated key rotation/recovery.|
 +|4|index.js:77,158|Current owner() checks platform user-id/email; audit-count rate limiter remains|NOT_VERIFIED for actual platform bypass; DESIGN_GAP for independent origin identity and atomic rate limiting|Missing/wrong headers already covered by existing native tests; execution owner key gate is separate from browser headers|Unit handlers accept synthetic platform headers by design; no real ingress bypass probe or auth change. Read rate limiter is advisory and non-atomic. Deferred P1, not treated as proven production remote exploit.|
 +|5|initial Lab ci/verify_result.py and smoke|Current SDK source-byte transport, host signatures, independent readback verifier; real fourth transport run only|FIXED_ALREADY for honest provenance labels/signature separation; DESIGN_GAP for OS isolation|Existing independent format/source/run/log verifier separates SDK report, host signature and production transition|ScriptedModel does not prove live LLM, OS egress sandbox or malicious-host protection. New v2 SDK actual execution remains NOT_RUN.|
 +|6|p31.mjs secretLike, immutable history|Exact Site31/current filter misses AWS-shaped token; local proposal and history export leak reproduced|FIXED_NOW for expanded heuristic admission/read/export/restore blocks; DESIGN_GAP for erasing existing archives|worker/data-guard.mjs handles known AWS/Slack/Google/JWT/PEM/legacy classes, bounded encoding/whitespace normalization and context entropy; p31/source/snapshot admission and export guards; positive public-data tests|Arbitrary unknown/encoded secret detection is not complete. No tombstone claims physical deletion. Existing secret-bearing histories are blocked, not silently redacted. Rotation/quarantine/clean rebuild runbook below.|
@@ -44,7 +44,7 @@ index 0000000..192e00c
 +
 +## Audit key, retention and recovery boundary
 +
-+0004 is a NEW candidate migration; old migrations/evidence are unchanged, production not migrated. Triggers stop ordinary SQL UPDATE/DELETE, not privileged DDL. The checkpoint module exposes preparation and verification only; signing happens outside the DB/executor. Verification requires a caller-supplied trusted public key, key ID, generation and externally retained envelope digest. A DB writer cannot bless new bytes by merely recomputing SHA256. Old checkpoints rejected against the external digest; old keys/generations rejected by explicit trust pins. Only covered prefix integrity is claimed. A continuously available signer/witness, operational rotation, safe recovery of its latest checkpoint and protection from joint rollback still require independent infrastructure and review. Never store its private signing key or trusted latest digest in the DB backup it authenticates.
++0004 is a NEW candidate migration; old migrations/evidence are unchanged, production not migrated. Triggers stop ordinary SQL UPDATE/DELETE and duplicate-key INSERT/REPLACE, not privileged DDL. A final adversarial regression exposed the SQLite REPLACE delete-trigger bypass; BEFORE INSERT now rejects any existing request_id, including REPLACE and upsert attempts. The checkpoint module exposes preparation and verification only; signing happens outside the DB/executor. Verification requires a caller-supplied trusted public key, key ID, generation and externally retained envelope digest. A DB writer cannot bless new bytes by merely recomputing SHA256. Old checkpoints rejected against the external digest; old keys/generations rejected by explicit trust pins. Only covered prefix integrity is claimed. A continuously available signer/witness, operational rotation, safe recovery of its latest checkpoint and protection from joint rollback still require independent infrastructure and review. Never store its private signing key or trusted latest digest in the DB backup it authenticates.
 +
 +## Secret incident procedure — no automatic production operation
 +
@@ -77,14 +77,17 @@ index 7800383..7bfa887 100644
  ## Concrete change
 diff --git a/drizzle/0004_security_audit.sql b/drizzle/0004_security_audit.sql
 new file mode 100644
-index 0000000..46c79bf
+index 0000000..e13c71c
 --- /dev/null
 +++ b/drizzle/0004_security_audit.sql
-@@ -0,0 +1,4 @@
+@@ -0,0 +1,7 @@
 +-- Candidate migration only; not applied to production. DDL-capable admins can remove triggers.
 +CREATE TRIGGER gpt_audit_no_update BEFORE UPDATE ON gpt_p2_audit BEGIN SELECT RAISE(ABORT,'immutable_audit'); END;
 +--> statement-breakpoint
 +CREATE TRIGGER gpt_audit_no_delete BEFORE DELETE ON gpt_p2_audit BEGIN SELECT RAISE(ABORT,'immutable_audit'); END;
++--> statement-breakpoint
++-- REPLACE can delete a conflicting row without DELETE triggers when recursive_triggers is off.
++CREATE TRIGGER gpt_audit_no_replace BEFORE INSERT ON gpt_p2_audit WHEN EXISTS(SELECT 1 FROM gpt_p2_audit WHERE request_id=NEW.request_id) BEGIN SELECT RAISE(ABORT,'immutable_audit'); END;
 diff --git a/experimental/protected-execution/audit-integrity.mjs b/experimental/protected-execution/audit-integrity.mjs
 new file mode 100644
 index 0000000..bf99faf
@@ -256,10 +259,10 @@ index e45a04c..157cd3d 100644
  function hostSnapshot(store){return {entries:store.db.prepare('SELECT * FROM entries ORDER BY id').all(),events:store.db.prepare('SELECT * FROM events ORDER BY seq').all()};}
 diff --git a/test/security-p0.test.mjs b/test/security-p0.test.mjs
 new file mode 100644
-index 0000000..6cf5171
+index 0000000..8019d97
 --- /dev/null
 +++ b/test/security-p0.test.mjs
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,89 @@
 +// Synthetic adversarial proofs only. No SDK/LLM, real owner credential, production data or account changes.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
@@ -322,6 +325,7 @@ index 0000000..6cf5171
 +  const sql=await readFile(new URL('../drizzle/0004_security_audit.sql',import.meta.url),'utf8');await g.db.batch(sql.split('--> statement-breakpoint').filter(x=>x.trim()).map(x=>g.db.prepare(x)));
 +  const row=await g.db.prepare('SELECT * FROM gpt_p2_audit WHERE project_id=? LIMIT 1').bind(pid).first();
 +  await assert.rejects(g.db.prepare("UPDATE gpt_p2_audit SET outcome='forged' WHERE request_id=?").bind(row.request_id).run(),/immutable_audit/);await assert.rejects(g.db.prepare('DELETE FROM gpt_p2_audit WHERE request_id=?').bind(row.request_id).run(),/immutable_audit/);
++  await assert.rejects(g.db.prepare('INSERT OR REPLACE INTO gpt_p2_audit VALUES(?,?,?,?,?,?)').bind(row.request_id,row.actor_id,row.project_id,'synthetic_replace',row.outcome,row.created_at).run(),/immutable_audit/);
 +  const key=pair(),payload=await prepareAuditCheckpoint(g.db,actor,pid,{keyId:'owner-offline-1',generation:1}),checkpoint=signed(payload,key.privateKey,AUDIT_DOMAIN),trust={publicKey:key.publicKey,expectedSha256:sha(checkpoint),keyId:'owner-offline-1',generation:1};assert.equal((await verifyAuditCheckpoint(g.db,actor,pid,checkpoint,trust)).status,'PASS_EXTERNALLY_PINNED_AUDIT_PREFIX');
 +  await g.db.prepare('DROP TRIGGER gpt_audit_no_update').run();await g.db.prepare("UPDATE gpt_p2_audit SET outcome='forged' WHERE request_id=?").bind(row.request_id).run();await assert.rejects(verifyAuditCheckpoint(g.db,actor,pid,checkpoint,trust),/checkpoint_mismatch/);
 +  await g.db.prepare('DROP TRIGGER gpt_audit_no_delete').run();await g.db.prepare('DELETE FROM gpt_p2_audit WHERE request_id=?').bind(row.request_id).run();await assert.rejects(verifyAuditCheckpoint(g.db,actor,pid,checkpoint,trust),/checkpoint_mismatch/);
