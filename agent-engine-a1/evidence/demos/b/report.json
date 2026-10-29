@@ -1,0 +1,84 @@
+{
+  "conclusions": [
+    {
+      "claim": "CI is unavailable. Project CI readiness remains unverified; commit and memory data do not establish it.",
+      "supported_by": [
+        "ci"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "data": {
+        "has_prs": true,
+        "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "synthetic-project"
+      },
+      "evidence_hash": "5c3ef50b2d04136222fb36a808e7ca0af4660a4ccd5177ea6ec3161adf135b8a",
+      "operation_id": "a54f8a20f0ac49a7a3d93237ece3f30f",
+      "source": "fixture://2c0d42c27cc369c8b00e41a0be0635758a8d8440165139631c0fb63a50590b09/repository",
+      "step_id": "repo",
+      "tool": "repository_status",
+      "verification": "VERIFIED"
+    },
+    {
+      "data": {
+        "items": [
+          {
+            "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "number": 7,
+            "state": "open",
+            "title": "Fixture change"
+          }
+        ]
+      },
+      "evidence_hash": "e66c774d60f65ce4aa620d78a9030e0ddabe28aa66c922fd2f80af2ed9e4537c",
+      "operation_id": "afb2a924f6aa4ec588f8b7346ecd0dd3",
+      "source": "fixture://2c0d42c27cc369c8b00e41a0be0635758a8d8440165139631c0fb63a50590b09/pull_requests",
+      "step_id": "prs",
+      "tool": "pull_requests",
+      "verification": "VERIFIED"
+    },
+    {
+      "data": null,
+      "evidence_hash": "0ca1388951af40b06157a7e435fe6dc35860c5dc54dda4ffe5dd7616b35a8600",
+      "operation_id": "497e9132a4034b0b86d1dc77b3d93562",
+      "source": "fixture://2c0d42c27cc369c8b00e41a0be0635758a8d8440165139631c0fb63a50590b09/ci/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "step_id": "ci",
+      "tool": "ci_status",
+      "verification": "UNVERIFIED"
+    },
+    {
+      "data": {
+        "message": "Synthetic fixture commit; not a real repository result",
+        "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "evidence_hash": "78ef0011f0865850b1672470d3e2f3b561c19f421269165d406eace89fe2f7da",
+      "operation_id": "52bc67511dd042349167898bfa04881a",
+      "source": "fixture://2c0d42c27cc369c8b00e41a0be0635758a8d8440165139631c0fb63a50590b09/commits/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "step_id": "commits",
+      "tool": "commits",
+      "verification": "VERIFIED"
+    },
+    {
+      "data": "CI is a required independent source. Commit metadata cannot establish CI success.",
+      "evidence_hash": "03061990c37671a086c08dde0eb6d05cb40c51d3d09e16d34e46fdc774af3b47",
+      "operation_id": "bfa7f29f0f2d45aaa72ab12f56cd1c77",
+      "source": "fixture://2c0d42c27cc369c8b00e41a0be0635758a8d8440165139631c0fb63a50590b09/memory/review_context",
+      "step_id": "memory",
+      "tool": "project_memory",
+      "verification": "VERIFIED"
+    }
+  ],
+  "format": "gptmax.a1.report.v1",
+  "gaps": [
+    "ci"
+  ],
+  "goal": "Analyze project readiness and CI evidence",
+  "production_integration": false,
+  "provider_calls": 0,
+  "real_llm_executed": false,
+  "sdk_runtime_executed": true,
+  "status": "BLOCKED",
+  "verification": "UNVERIFIED"
+}

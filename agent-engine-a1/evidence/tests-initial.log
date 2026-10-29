@@ -1,0 +1,50 @@
+test_checkpoint_tamper_detected (test_engine.EngineTest.test_checkpoint_tamper_detected) ... ok
+test_external_transports_disabled (test_engine.EngineTest.test_external_transports_disabled) ... ok
+test_fixture_admission_never_claims_owner_approval (test_engine.EngineTest.test_fixture_admission_never_claims_owner_approval) ... ok
+test_journal_truncation_detected (test_engine.EngineTest.test_journal_truncation_detected) ... ok
+test_missing_sdk_is_blocked_not_mocked (test_engine.EngineTest.test_missing_sdk_is_blocked_not_mocked) ... ok
+test_no_admission_waits_without_tool_calls (test_engine.EngineTest.test_no_admission_waits_without_tool_calls) ... ok
+test_observation_tampering_rejected (test_engine.EngineTest.test_observation_tampering_rejected) ... ok
+test_observations_change_next_tool (test_engine.EngineTest.test_observations_change_next_tool) ... ok
+test_offline_guard_blocks_egress_and_shell (test_engine.EngineTest.test_offline_guard_blocks_egress_and_shell) ... ok
+test_plan_rejects_scope_or_dependency_mutations (test_engine.EngineTest.test_plan_rejects_scope_or_dependency_mutations) ... ok
+test_policy_rejects_expansion (test_engine.EngineTest.test_policy_rejects_expansion) ... ok
+test_scoped_file_and_commit_arguments (test_engine.EngineTest.test_scoped_file_and_commit_arguments) ... ok
+test_sdk_a_project_analysis (test_engine.EngineTest.test_sdk_a_project_analysis) ... ok
+test_sdk_b_missing_ci_adapts_and_blocks (test_engine.EngineTest.test_sdk_b_missing_ci_adapts_and_blocks) ... ok
+test_sdk_c_resume_receipts_without_reexecution (test_engine.EngineTest.test_sdk_c_resume_receipts_without_reexecution) ... ok
+test_sdk_cancel_between_steps (test_engine.EngineTest.test_sdk_cancel_between_steps) ... ok
+test_sdk_cancel_during_unknown_tool_outcome (test_engine.EngineTest.test_sdk_cancel_during_unknown_tool_outcome) ... ok
+test_sdk_death_before_receipt_recovery_no_retry (test_engine.EngineTest.test_sdk_death_before_receipt_recovery_no_retry) ... ok
+test_sdk_early_completion_text_cannot_complete (test_engine.EngineTest.test_sdk_early_completion_text_cannot_complete) ... ok
+test_sdk_evidence_hash_tamper_on_resume (test_engine.EngineTest.test_sdk_evidence_hash_tamper_on_resume) ... ok
+test_sdk_fixture_change_on_resume_blocks (test_engine.EngineTest.test_sdk_fixture_change_on_resume_blocks) ... ok
+test_sdk_goal_changes_file_selection (test_engine.EngineTest.test_sdk_goal_changes_file_selection) ... ok
+test_sdk_source_import_is_exact (test_engine.EngineTest.test_sdk_source_import_is_exact) ... ok
+test_sdk_step_budget_stops (test_engine.EngineTest.test_sdk_step_budget_stops) ... FAIL
+test_sdk_time_budget_survives_resume (test_engine.EngineTest.test_sdk_time_budget_survives_resume) ... ok
+test_sdk_turn_budget_stops (test_engine.EngineTest.test_sdk_turn_budget_stops) ... ok
+test_sdk_unknown_outcome_not_retried (test_engine.EngineTest.test_sdk_unknown_outcome_not_retried) ... ok
+test_sdk_unregistered_tool_cannot_run (test_engine.EngineTest.test_sdk_unregistered_tool_cannot_run) ... ok
+test_sdk_wrong_dependency_cannot_run (test_engine.EngineTest.test_sdk_wrong_dependency_cannot_run) ... ok
+test_secret_goal_not_persisted (test_engine.EngineTest.test_secret_goal_not_persisted) ... ok
+test_single_executor_lease (test_engine.EngineTest.test_single_executor_lease) ... ok
+test_supported_bilingual_goal_and_plan (test_engine.EngineTest.test_supported_bilingual_goal_and_plan) ... ok
+test_transition_rejects_self_completion (test_engine.EngineTest.test_transition_rejects_self_completion) ... ok
+test_unsupported_goal_blocks (test_engine.EngineTest.test_unsupported_goal_blocks) ... ok
+
+======================================================================
+FAIL: test_sdk_step_budget_stops (test_engine.EngineTest.test_sdk_step_budget_stops)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-agent-lab/agent-engine-a1/tests/test_engine.py", line 208, in test_sdk_step_budget_stops
+    self.assertEqual('BLOCKED', t['state'])
+AssertionError: 'BLOCKED' != 'FAILED'
+- BLOCKED
++ FAILED
+
+
+----------------------------------------------------------------------
+Ran 34 tests in 3.216s
+
+FAILED (failures=1)

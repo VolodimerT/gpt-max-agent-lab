@@ -1,0 +1,69 @@
+{
+  "conclusions": [
+    {
+      "claim": "CI reports success for the discovered PR head.",
+      "supported_by": [
+        "ci",
+        "prs"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "data": {
+        "has_prs": true,
+        "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "synthetic-project"
+      },
+      "evidence_hash": "40f89fca362c2c3f1f69c702c751adc16df0e14e66cebbb53eceed2ac687b004",
+      "operation_id": "11f61dfeb3b4496eaeab1f593775918a",
+      "source": "fixture://552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff/repository",
+      "step_id": "repo",
+      "tool": "repository_status",
+      "verification": "VERIFIED"
+    },
+    {
+      "data": {
+        "items": [
+          {
+            "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "number": 7,
+            "state": "open",
+            "title": "Fixture change"
+          }
+        ]
+      },
+      "evidence_hash": "892c38e43171a4b78cd2ae24ee34ea432efd45d17871c66555a771673003c9f4",
+      "operation_id": "ff0a4db7d3f443a99f8a857372b439d9",
+      "source": "fixture://552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff/pull_requests",
+      "step_id": "prs",
+      "tool": "pull_requests",
+      "verification": "VERIFIED"
+    },
+    {
+      "data": {
+        "checks": [
+          "fixture-unit",
+          "fixture-build"
+        ],
+        "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "conclusion": "success"
+      },
+      "evidence_hash": "67126ec0a73bb7e76e3b98767d68a15d92184f4bccc38dcdb21cef8e6d3fc81f",
+      "operation_id": "dad342df1dc54c1792d750f928b92fdc",
+      "source": "fixture://552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff/ci/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "step_id": "ci",
+      "tool": "ci_status",
+      "verification": "VERIFIED"
+    }
+  ],
+  "format": "gptmax.a1.report.v1",
+  "gaps": [],
+  "goal": "Проверь проект и состояние его CI",
+  "production_integration": false,
+  "provider_calls": 0,
+  "real_llm_executed": false,
+  "sdk_runtime_executed": true,
+  "status": "COMPLETED",
+  "verification": "VERIFIED"
+}

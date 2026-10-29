@@ -1,0 +1,87 @@
+{
+  "format": "gptmax.a1.verification.v1",
+  "tests": {
+    "passed": 39,
+    "failed": 0,
+    "skipped": 0,
+    "log": "evidence/tests-final.log",
+    "initial_failure_retained": "evidence/tests-initial.log"
+  },
+  "runtime_source_sha256": "d0395245e524d241084a5eb1faa7be360c97a1ddd71296da3532102897255eb2",
+  "demonstrations": {
+    "a": {
+      "state": "COMPLETED",
+      "tools": [
+        "repository_status",
+        "pull_requests",
+        "ci_status"
+      ],
+      "verification": "VERIFIED"
+    },
+    "b": {
+      "state": "BLOCKED",
+      "tools": [
+        "repository_status",
+        "pull_requests",
+        "ci_status",
+        "commits",
+        "project_memory"
+      ],
+      "verification": "UNVERIFIED"
+    },
+    "c": {
+      "state": "COMPLETED",
+      "tools": [
+        "repository_status",
+        "commits",
+        "read_file"
+      ],
+      "verification": "VERIFIED"
+    }
+  },
+  "c_first_receipt_unchanged": true,
+  "sdk_source_files_verified": 319,
+  "requirements_carried_unchanged": true,
+  "only_new_module_paths_staged": true,
+  "workflows": [
+    {
+      "path": ".github/workflows/bridge-offline.yml",
+      "sha256": "c2ef3df8cbf0f4d5faca96f1c4eba9e58a454b756b10d2e3186c06499ef23056",
+      "triggers": [
+        "workflow_dispatch"
+      ]
+    },
+    {
+      "path": ".github/workflows/sdk-broker-v2.yml",
+      "sha256": "55a7ac8557e6bbb21a95491caab3850f219ec56de4f2890d4b18d141140729d6",
+      "triggers": [
+        "workflow_dispatch"
+      ]
+    },
+    {
+      "path": ".github/workflows/sdk-offline.yml",
+      "sha256": "41a11725e8159ecf7b52e86e52e8b00a02531e3f63b5e5a794d7894c5b51ec52",
+      "triggers": [
+        "workflow_dispatch"
+      ]
+    },
+    {
+      "path": ".github/workflows/sdk-transport.yml",
+      "sha256": "da6069ed6982f3bcc633a4a7412c52602a93e71d8a95976a78b38cdbbd63d914",
+      "triggers": [
+        "workflow_dispatch"
+      ]
+    }
+  ],
+  "historical_actions_run_ids_before_publication": [
+    40558397092,
+    40460257583,
+    40457743047,
+    40419365384
+  ],
+  "full_original_core_regression": "NOT_RUN: full original Core tree unavailable; Core bytes unchanged",
+  "external_adapters": "DISABLED",
+  "owner_witness_os_sandbox_proof": "NOT_VERIFIED",
+  "production_integration": false,
+  "same_author_evidence": true
+}

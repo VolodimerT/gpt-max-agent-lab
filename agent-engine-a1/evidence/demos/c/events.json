@@ -1,0 +1,339 @@
+[
+  {
+    "sequence": 1,
+    "kind": "transition",
+    "payload": {
+      "from": null,
+      "to": "CREATED"
+    },
+    "previous_hash": null,
+    "time": 1793280403.8337526,
+    "hash": "d544f5ba6b542cc9644ab2a67efa04b5856eca8d6d5b0f037b234766e8f0c86d"
+  },
+  {
+    "sequence": 2,
+    "kind": "transition",
+    "payload": {
+      "from": "CREATED",
+      "to": "PLANNED"
+    },
+    "previous_hash": "d544f5ba6b542cc9644ab2a67efa04b5856eca8d6d5b0f037b234766e8f0c86d",
+    "time": 1793280403.835465,
+    "hash": "22fd72f4b5b95e39cbbdb00188ab6d4986a5c1640135a1ba84c4cb90f42c05a3"
+  },
+  {
+    "sequence": 3,
+    "kind": "transition",
+    "payload": {
+      "from": "PLANNED",
+      "to": "APPROVAL_REQUIRED"
+    },
+    "previous_hash": "22fd72f4b5b95e39cbbdb00188ab6d4986a5c1640135a1ba84c4cb90f42c05a3",
+    "time": 1793280403.8362958,
+    "hash": "8d69e58820a022371d774b8ace5fb7b7cc9b041ebfcb995814dcce032751dea2"
+  },
+  {
+    "sequence": 4,
+    "kind": "transition",
+    "payload": {
+      "from": "APPROVAL_REQUIRED",
+      "to": "RUNNING"
+    },
+    "previous_hash": "8d69e58820a022371d774b8ace5fb7b7cc9b041ebfcb995814dcce032751dea2",
+    "time": 1793280403.8386974,
+    "hash": "64d23e429f1be3cdf6eb66384ce20a9b987ca30956500ec27076adb0c566ecb9"
+  },
+  {
+    "sequence": 5,
+    "kind": "operation_intent",
+    "payload": {
+      "arguments": {
+        "step_id": "repo"
+      },
+      "call_id": "a1_877839eac9cc4e80ac306c879f8b6c5d",
+      "id": "eca48ab9d9c24bdabaaa09e556d51ba8",
+      "started_at": 1793280405.2803326,
+      "state": "INTENT",
+      "task_id": "demo-c",
+      "tool": "repository_status"
+    },
+    "previous_hash": "64d23e429f1be3cdf6eb66384ce20a9b987ca30956500ec27076adb0c566ecb9",
+    "time": 1793280405.2803695,
+    "hash": "6c507007d490858677d0dd560d243e00819dc299afc22a96b279263756af3146"
+  },
+  {
+    "sequence": 6,
+    "kind": "tool_observed",
+    "payload": {
+      "arguments": {
+        "step_id": "repo"
+      },
+      "operation_id": "eca48ab9d9c24bdabaaa09e556d51ba8",
+      "source": {
+        "classification": "synthetic_fixture",
+        "content_hash": "75967e4434c91397379f2b67fc062011269376f7a08eb9746da9bcde7d29af2a",
+        "fixture_hash": "8182b441b8458f640f3e3eb481c3164d2f2eb8a87006b1cf32a4c962bb9abbe7",
+        "selector": "repository",
+        "uri": "fixture://8182b441b8458f640f3e3eb481c3164d2f2eb8a87006b1cf32a4c962bb9abbe7/repository"
+      },
+      "tool": "repository_status"
+    },
+    "previous_hash": "6c507007d490858677d0dd560d243e00819dc299afc22a96b279263756af3146",
+    "time": 1793280405.2826912,
+    "hash": "bf877d44713710de802bd661d0ec7ea677cb071c221795a1691adcd8c4d04181"
+  },
+  {
+    "sequence": 7,
+    "kind": "operation_receipt",
+    "payload": {
+      "evidence_hash": "5b2dc91dc1985369058ca994cd4aaccbea68f95e6bb21a451c5103989ea5c0cc",
+      "operation_id": "eca48ab9d9c24bdabaaa09e556d51ba8",
+      "verification": "VERIFIED"
+    },
+    "previous_hash": "bf877d44713710de802bd661d0ec7ea677cb071c221795a1691adcd8c4d04181",
+    "time": 1793280405.2835722,
+    "hash": "a0bd3b1da11271e03167b49ae91ec4cf2054c4496480ff966359a257a52eb0a6"
+  },
+  {
+    "sequence": 8,
+    "kind": "transition",
+    "payload": {
+      "from": "RUNNING",
+      "to": "VERIFYING"
+    },
+    "previous_hash": "a0bd3b1da11271e03167b49ae91ec4cf2054c4496480ff966359a257a52eb0a6",
+    "time": 1793280405.2836854,
+    "hash": "560e225742d8b735c2b1533a1e8ad173d9f37c752a6b9e9bf428efdb84429968"
+  },
+  {
+    "sequence": 9,
+    "kind": "sdk_turn",
+    "payload": {
+      "model_calls": 1,
+      "sdk_runtime_executed": true,
+      "turn": 1
+    },
+    "previous_hash": "560e225742d8b735c2b1533a1e8ad173d9f37c752a6b9e9bf428efdb84429968",
+    "time": 1793280405.287768,
+    "hash": "e797ed509b30c9ab66003fa71a6431aefea37997c172e5c397086a60fb9daf72"
+  },
+  {
+    "sequence": 10,
+    "kind": "transition",
+    "payload": {
+      "from": "VERIFYING",
+      "to": "RUNNING"
+    },
+    "previous_hash": "e797ed509b30c9ab66003fa71a6431aefea37997c172e5c397086a60fb9daf72",
+    "time": 1793280406.8967683,
+    "hash": "3531bd00e16f4fc1ffde09d0ddc0e269af9978a545acd8c7cbbd588097220080"
+  },
+  {
+    "sequence": 11,
+    "kind": "operation_intent",
+    "payload": {
+      "arguments": {
+        "commit_sha": "cccccccccccccccccccccccccccccccccccccccc",
+        "step_id": "commits"
+      },
+      "call_id": "a1_185e7c1987864ed8b9b0d047402ce48a",
+      "id": "a36ffbca75f54b8a91e3af590a327779",
+      "started_at": 1793280406.9132142,
+      "state": "INTENT",
+      "task_id": "demo-c",
+      "tool": "commits"
+    },
+    "previous_hash": "3531bd00e16f4fc1ffde09d0ddc0e269af9978a545acd8c7cbbd588097220080",
+    "time": 1793280406.9132538,
+    "hash": "edd7700466026803d1cf808e37d0c507df9da61b6aae8f23679f33a6368f93ec"
+  },
+  {
+    "sequence": 12,
+    "kind": "tool_observed",
+    "payload": {
+      "arguments": {
+        "commit_sha": "cccccccccccccccccccccccccccccccccccccccc",
+        "step_id": "commits"
+      },
+      "operation_id": "a36ffbca75f54b8a91e3af590a327779",
+      "source": {
+        "classification": "synthetic_fixture",
+        "content_hash": "f4995d2c249c561e648d3f1cf26503ee6d550f4c747d013d5a9f6c2cb05b4464",
+        "fixture_hash": "8182b441b8458f640f3e3eb481c3164d2f2eb8a87006b1cf32a4c962bb9abbe7",
+        "selector": "commits/cccccccccccccccccccccccccccccccccccccccc",
+        "uri": "fixture://8182b441b8458f640f3e3eb481c3164d2f2eb8a87006b1cf32a4c962bb9abbe7/commits/cccccccccccccccccccccccccccccccccccccccc"
+      },
+      "tool": "commits"
+    },
+    "previous_hash": "edd7700466026803d1cf808e37d0c507df9da61b6aae8f23679f33a6368f93ec",
+    "time": 1793280406.9146166,
+    "hash": "c13e66da380b115c75ea389e4badc29bea90138317002dd31328851f959cffb9"
+  },
+  {
+    "sequence": 13,
+    "kind": "operation_receipt",
+    "payload": {
+      "evidence_hash": "0863e13222173c0c9078eea1d9c5829b5a3b517c5e1a8ad3b650b3dea920f1dc",
+      "operation_id": "a36ffbca75f54b8a91e3af590a327779",
+      "verification": "VERIFIED"
+    },
+    "previous_hash": "c13e66da380b115c75ea389e4badc29bea90138317002dd31328851f959cffb9",
+    "time": 1793280406.9157104,
+    "hash": "5083448cd59236667ac957d74afbb2bde3a51b54cb22a81ef17846e0166e6d9e"
+  },
+  {
+    "sequence": 14,
+    "kind": "transition",
+    "payload": {
+      "from": "RUNNING",
+      "to": "VERIFYING"
+    },
+    "previous_hash": "5083448cd59236667ac957d74afbb2bde3a51b54cb22a81ef17846e0166e6d9e",
+    "time": 1793280406.9158936,
+    "hash": "937787e334125cc298fe2dd55f378160567b919acb315dad1afceac9768671d4"
+  },
+  {
+    "sequence": 15,
+    "kind": "sdk_turn",
+    "payload": {
+      "model_calls": 1,
+      "sdk_runtime_executed": true,
+      "turn": 2
+    },
+    "previous_hash": "937787e334125cc298fe2dd55f378160567b919acb315dad1afceac9768671d4",
+    "time": 1793280406.918757,
+    "hash": "185b18bb7fe11d69cf819bdc725f86492187c5a7ccb475e7cd6bb417e79a541f"
+  },
+  {
+    "sequence": 16,
+    "kind": "transition",
+    "payload": {
+      "from": "VERIFYING",
+      "to": "RUNNING"
+    },
+    "previous_hash": "185b18bb7fe11d69cf819bdc725f86492187c5a7ccb475e7cd6bb417e79a541f",
+    "time": 1793280406.9199038,
+    "hash": "fae0a3fafcf8a7662f69471eda7aa55f3e20ac277a710f05e40df4d8d0bf40d3"
+  },
+  {
+    "sequence": 17,
+    "kind": "operation_intent",
+    "payload": {
+      "arguments": {
+        "path": "README.md",
+        "step_id": "file"
+      },
+      "call_id": "a1_1e10a71411d84905b12c9164a8c2fc9e",
+      "id": "bc961154221048e99461f69ece6fea13",
+      "started_at": 1793280406.9395845,
+      "state": "INTENT",
+      "task_id": "demo-c",
+      "tool": "read_file"
+    },
+    "previous_hash": "fae0a3fafcf8a7662f69471eda7aa55f3e20ac277a710f05e40df4d8d0bf40d3",
+    "time": 1793280406.939604,
+    "hash": "77352865f7f6f7204c4f792ecb77a14f2fe723b258ea6e87f4d303bdb3bf6cbe"
+  },
+  {
+    "sequence": 18,
+    "kind": "tool_observed",
+    "payload": {
+      "arguments": {
+        "path": "README.md",
+        "step_id": "file"
+      },
+      "operation_id": "bc961154221048e99461f69ece6fea13",
+      "source": {
+        "classification": "synthetic_fixture",
+        "content_hash": "37c7fe1353220712b8d07bd3bd0a0068306fe1fa5bf9ec0a69ea49548b93ef90",
+        "fixture_hash": "8182b441b8458f640f3e3eb481c3164d2f2eb8a87006b1cf32a4c962bb9abbe7",
+        "selector": "files/README.md",
+        "uri": "fixture://8182b441b8458f640f3e3eb481c3164d2f2eb8a87006b1cf32a4c962bb9abbe7/files/README.md"
+      },
+      "tool": "read_file"
+    },
+    "previous_hash": "77352865f7f6f7204c4f792ecb77a14f2fe723b258ea6e87f4d303bdb3bf6cbe",
+    "time": 1793280406.9416018,
+    "hash": "6dc66889aa1adfda13b57eeb21177ae4c31d044ef6710e0aedaa8dd029d9c4de"
+  },
+  {
+    "sequence": 19,
+    "kind": "operation_receipt",
+    "payload": {
+      "evidence_hash": "f527483db81f4c536a92ed86d881600406787acfcda3a83f5b3c2ffe5f4863f2",
+      "operation_id": "bc961154221048e99461f69ece6fea13",
+      "verification": "VERIFIED"
+    },
+    "previous_hash": "6dc66889aa1adfda13b57eeb21177ae4c31d044ef6710e0aedaa8dd029d9c4de",
+    "time": 1793280406.943426,
+    "hash": "c2dd7fb475b5c288ea0fdcae467745801a68595a8082bc21bcef98b8c68fee7a"
+  },
+  {
+    "sequence": 20,
+    "kind": "transition",
+    "payload": {
+      "from": "RUNNING",
+      "to": "VERIFYING"
+    },
+    "previous_hash": "c2dd7fb475b5c288ea0fdcae467745801a68595a8082bc21bcef98b8c68fee7a",
+    "time": 1793280406.9436874,
+    "hash": "513e682a46065cba95dd88aaaf14fc6a9e19baff13c5fc91d7ad7a0d2ecce505"
+  },
+  {
+    "sequence": 21,
+    "kind": "sdk_turn",
+    "payload": {
+      "model_calls": 1,
+      "sdk_runtime_executed": true,
+      "turn": 3
+    },
+    "previous_hash": "513e682a46065cba95dd88aaaf14fc6a9e19baff13c5fc91d7ad7a0d2ecce505",
+    "time": 1793280406.947366,
+    "hash": "d3b6b694b8eeaab6c6fb0aba55ba7e42146093b710b87b99bef5cacd9108fa2b"
+  },
+  {
+    "sequence": 22,
+    "kind": "transition",
+    "payload": {
+      "from": "VERIFYING",
+      "to": "RUNNING"
+    },
+    "previous_hash": "d3b6b694b8eeaab6c6fb0aba55ba7e42146093b710b87b99bef5cacd9108fa2b",
+    "time": 1793280406.9487932,
+    "hash": "82b80e0c818e975b2c54ad3f36ef8fe724b1bafe792e2f1a1076bb428a480e8b"
+  },
+  {
+    "sequence": 23,
+    "kind": "sdk_turn",
+    "payload": {
+      "model_calls": 1,
+      "sdk_runtime_executed": true,
+      "turn": 4
+    },
+    "previous_hash": "82b80e0c818e975b2c54ad3f36ef8fe724b1bafe792e2f1a1076bb428a480e8b",
+    "time": 1793280406.9650128,
+    "hash": "5b01e5b483e69cbe55b8b6261755f42824cd73c51d987c0e18d78ece10730526"
+  },
+  {
+    "sequence": 24,
+    "kind": "transition",
+    "payload": {
+      "from": "RUNNING",
+      "to": "VERIFYING"
+    },
+    "previous_hash": "5b01e5b483e69cbe55b8b6261755f42824cd73c51d987c0e18d78ece10730526",
+    "time": 1793280406.966256,
+    "hash": "9305376b378b32c0b71b7d0f0ca80ee6bb733994a4727207e4ae97a0dcaabbde"
+  },
+  {
+    "sequence": 25,
+    "kind": "transition",
+    "payload": {
+      "from": "VERIFYING",
+      "to": "COMPLETED"
+    },
+    "previous_hash": "9305376b378b32c0b71b7d0f0ca80ee6bb733994a4727207e4ae97a0dcaabbde",
+    "time": 1793280406.9686263,
+    "hash": "59fe4e8178d2972c2acce3c0ae2a1e151fd4b400f688531c583eb59a6ea1ee15"
+  }
+]

@@ -1,0 +1,482 @@
+{
+  "active_since": null,
+  "admission": {
+    "fixture_hash": "552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff",
+    "format": "gptmax.a1.fixture-admission.v1",
+    "plan_hash": "e61d4c4245753b2d268150fe819029f7ba33f762f2a73321793127fbe025712b",
+    "policy_hash": "bdff7db2692805c4e04575086209eb72c62ae9e827f3cbd6348832442f6b24b8",
+    "production_authorized": false,
+    "real_owner_approval": false,
+    "source_hash": "d0395245e524d241084a5eb1faa7be360c97a1ddd71296da3532102897255eb2",
+    "task_id": "demo-a"
+  },
+  "cancel_requested": false,
+  "elapsed_seconds": 1.5505797863006592,
+  "fixture_hash": "552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff",
+  "goal": "Проверь проект и состояние его CI",
+  "id": "demo-a",
+  "journal_head": "421d60b7c3f8925a930446cf8223478b7a4af918c02d014e93fc6749daa5035b",
+  "plan": {
+    "documentation": false,
+    "format": "gptmax.a1.plan.v1",
+    "goal": "Проверь проект и состояние его CI",
+    "intent": "project_review",
+    "policy_hash": "bdff7db2692805c4e04575086209eb72c62ae9e827f3cbd6348832442f6b24b8",
+    "steps": [
+      {
+        "allowed_tools": [
+          "repository_status"
+        ],
+        "dependencies": [],
+        "expected_evidence": {
+          "predicate": "fixture_exact_and_schema",
+          "source_required": true
+        },
+        "goal": "repository identity and head",
+        "inputs": {
+          "bindings": "fixture repository",
+          "project_id": "11111111111111111111111111111111"
+        },
+        "limits": {
+          "max_operations": 1,
+          "unknown_outcome": "stop_no_retry"
+        },
+        "step_id": "repo",
+        "stop_conditions": [
+          "cancelled",
+          "deadline",
+          "scope_denied",
+          "indeterminate"
+        ],
+        "when": "always"
+      },
+      {
+        "allowed_tools": [
+          "pull_requests"
+        ],
+        "dependencies": [
+          "repo"
+        ],
+        "expected_evidence": {
+          "predicate": "fixture_exact_and_schema",
+          "source_required": true
+        },
+        "goal": "PR head commits and status",
+        "inputs": {
+          "bindings": "repo.has_prs",
+          "project_id": "11111111111111111111111111111111"
+        },
+        "limits": {
+          "max_operations": 1,
+          "unknown_outcome": "stop_no_retry"
+        },
+        "step_id": "prs",
+        "stop_conditions": [
+          "cancelled",
+          "deadline",
+          "scope_denied",
+          "indeterminate"
+        ],
+        "when": "has_prs"
+      },
+      {
+        "allowed_tools": [
+          "ci_status"
+        ],
+        "dependencies": [
+          "prs"
+        ],
+        "expected_evidence": {
+          "predicate": "fixture_exact_and_schema",
+          "source_required": true
+        },
+        "goal": "CI status for discovered PR head",
+        "inputs": {
+          "bindings": "prs.items[0].head",
+          "project_id": "11111111111111111111111111111111"
+        },
+        "limits": {
+          "max_operations": 1,
+          "unknown_outcome": "stop_no_retry"
+        },
+        "step_id": "ci",
+        "stop_conditions": [
+          "cancelled",
+          "deadline",
+          "scope_denied",
+          "indeterminate"
+        ],
+        "when": "has_prs"
+      },
+      {
+        "allowed_tools": [
+          "commits"
+        ],
+        "dependencies": [
+          "repo"
+        ],
+        "expected_evidence": {
+          "predicate": "fixture_exact_and_schema",
+          "source_required": true
+        },
+        "goal": "commit metadata for discovered head",
+        "inputs": {
+          "bindings": "repo.head",
+          "project_id": "11111111111111111111111111111111"
+        },
+        "limits": {
+          "max_operations": 1,
+          "unknown_outcome": "stop_no_retry"
+        },
+        "step_id": "commits",
+        "stop_conditions": [
+          "cancelled",
+          "deadline",
+          "scope_denied",
+          "indeterminate"
+        ],
+        "when": "no_prs_or_ci_unavailable"
+      },
+      {
+        "allowed_tools": [
+          "project_memory"
+        ],
+        "dependencies": [
+          "repo"
+        ],
+        "expected_evidence": {
+          "predicate": "fixture_exact_and_schema",
+          "source_required": true
+        },
+        "goal": "recorded context; never substitutes for CI",
+        "inputs": {
+          "bindings": "review_context",
+          "project_id": "11111111111111111111111111111111"
+        },
+        "limits": {
+          "max_operations": 1,
+          "unknown_outcome": "stop_no_retry"
+        },
+        "step_id": "memory",
+        "stop_conditions": [
+          "cancelled",
+          "deadline",
+          "scope_denied",
+          "indeterminate"
+        ],
+        "when": "ci_unavailable"
+      },
+      {
+        "allowed_tools": [
+          "read_file"
+        ],
+        "dependencies": [
+          "repo"
+        ],
+        "expected_evidence": {
+          "predicate": "fixture_exact_and_schema",
+          "source_required": true
+        },
+        "goal": "scoped README content",
+        "inputs": {
+          "bindings": "README.md",
+          "project_id": "11111111111111111111111111111111"
+        },
+        "limits": {
+          "max_operations": 1,
+          "unknown_outcome": "stop_no_retry"
+        },
+        "step_id": "file",
+        "stop_conditions": [
+          "cancelled",
+          "deadline",
+          "scope_denied",
+          "indeterminate"
+        ],
+        "when": "documentation_or_no_prs"
+      }
+    ],
+    "version": 1
+  },
+  "plan_revisions": [],
+  "policy": {
+    "allowed_tools": [
+      "repository_status",
+      "pull_requests",
+      "ci_status",
+      "commits",
+      "project_memory",
+      "read_file"
+    ],
+    "max_seconds": 30,
+    "max_steps": 12,
+    "max_turns": 24,
+    "mode": "local_readonly_fixture",
+    "project_id": "11111111111111111111111111111111"
+  },
+  "report": {
+    "conclusions": [
+      {
+        "claim": "CI reports success for the discovered PR head.",
+        "supported_by": [
+          "ci",
+          "prs"
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "data": {
+          "has_prs": true,
+          "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "name": "synthetic-project"
+        },
+        "evidence_hash": "40f89fca362c2c3f1f69c702c751adc16df0e14e66cebbb53eceed2ac687b004",
+        "operation_id": "11f61dfeb3b4496eaeab1f593775918a",
+        "source": "fixture://552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff/repository",
+        "step_id": "repo",
+        "tool": "repository_status",
+        "verification": "VERIFIED"
+      },
+      {
+        "data": {
+          "items": [
+            {
+              "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "number": 7,
+              "state": "open",
+              "title": "Fixture change"
+            }
+          ]
+        },
+        "evidence_hash": "892c38e43171a4b78cd2ae24ee34ea432efd45d17871c66555a771673003c9f4",
+        "operation_id": "ff0a4db7d3f443a99f8a857372b439d9",
+        "source": "fixture://552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff/pull_requests",
+        "step_id": "prs",
+        "tool": "pull_requests",
+        "verification": "VERIFIED"
+      },
+      {
+        "data": {
+          "checks": [
+            "fixture-unit",
+            "fixture-build"
+          ],
+          "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "conclusion": "success"
+        },
+        "evidence_hash": "67126ec0a73bb7e76e3b98767d68a15d92184f4bccc38dcdb21cef8e6d3fc81f",
+        "operation_id": "dad342df1dc54c1792d750f928b92fdc",
+        "source": "fixture://552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff/ci/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "step_id": "ci",
+        "tool": "ci_status",
+        "verification": "VERIFIED"
+      }
+    ],
+    "format": "gptmax.a1.report.v1",
+    "gaps": [],
+    "goal": "Проверь проект и состояние его CI",
+    "production_integration": false,
+    "provider_calls": 0,
+    "real_llm_executed": false,
+    "sdk_runtime_executed": true,
+    "status": "COMPLETED",
+    "verification": "VERIFIED"
+  },
+  "sdk_history": [
+    {
+      "content": "{\"goal\":\"Проверь проект и состояние его CI\",\"plan\":{\"documentation\":false,\"format\":\"gptmax.a1.plan.v1\",\"goal\":\"Проверь проект и состояние его CI\",\"intent\":\"project_review\",\"policy_hash\":\"bdff7db2692805c4e04575086209eb72c62ae9e827f3cbd6348832442f6b24b8\",\"steps\":[{\"allowed_tools\":[\"repository_status\"],\"dependencies\":[],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"repository identity and head\",\"inputs\":{\"bindings\":\"fixture repository\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"repo\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"always\"},{\"allowed_tools\":[\"pull_requests\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"PR head commits and status\",\"inputs\":{\"bindings\":\"repo.has_prs\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"prs\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"has_prs\"},{\"allowed_tools\":[\"ci_status\"],\"dependencies\":[\"prs\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"CI status for discovered PR head\",\"inputs\":{\"bindings\":\"prs.items[0].head\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"ci\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"has_prs\"},{\"allowed_tools\":[\"commits\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"commit metadata for discovered head\",\"inputs\":{\"bindings\":\"repo.head\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"commits\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"no_prs_or_ci_unavailable\"},{\"allowed_tools\":[\"project_memory\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"recorded context; never substitutes for CI\",\"inputs\":{\"bindings\":\"review_context\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"memory\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"ci_unavailable\"},{\"allowed_tools\":[\"read_file\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"scoped README content\",\"inputs\":{\"bindings\":\"README.md\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"file\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"documentation_or_no_prs\"}],\"version\":1}}",
+      "role": "user"
+    },
+    {
+      "arguments": "{\"step_id\":\"repo\"}",
+      "call_id": "a1_b6e74cedf2b4429aafe97cae5869fd05",
+      "name": "repository_status",
+      "type": "function_call"
+    },
+    {
+      "call_id": "a1_b6e74cedf2b4429aafe97cae5869fd05",
+      "output": "{\"arguments\":{\"step_id\":\"repo\"},\"data\":{\"has_prs\":true,\"head\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"name\":\"synthetic-project\"},\"source\":{\"classification\":\"synthetic_fixture\",\"content_hash\":\"397589bc6670076491edaea35e7361bae5f9c2540dc1f30f729dd6facd20f06c\",\"fixture_hash\":\"552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff\",\"selector\":\"repository\",\"uri\":\"fixture://552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff/repository\"},\"status\":\"ok\",\"tool\":\"repository_status\"}",
+      "type": "function_call_output"
+    },
+    {
+      "arguments": "{\"step_id\":\"prs\"}",
+      "call_id": "a1_7d530e735d6f4d12bf590e546081b769",
+      "name": "pull_requests",
+      "type": "function_call"
+    },
+    {
+      "call_id": "a1_7d530e735d6f4d12bf590e546081b769",
+      "output": "{\"arguments\":{\"step_id\":\"prs\"},\"data\":{\"items\":[{\"head\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"number\":7,\"state\":\"open\",\"title\":\"Fixture change\"}]},\"source\":{\"classification\":\"synthetic_fixture\",\"content_hash\":\"d43c2e55866de03a06e2917213f7f0d5c985bfbe76a6f7ef571490c0ebf6a207\",\"fixture_hash\":\"552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff\",\"selector\":\"pull_requests\",\"uri\":\"fixture://552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff/pull_requests\"},\"status\":\"ok\",\"tool\":\"pull_requests\"}",
+      "type": "function_call_output"
+    },
+    {
+      "arguments": "{\"commit_sha\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"step_id\":\"ci\"}",
+      "call_id": "a1_c1fecbb3c46d48688cdfa8e59a958f46",
+      "name": "ci_status",
+      "type": "function_call"
+    },
+    {
+      "call_id": "a1_c1fecbb3c46d48688cdfa8e59a958f46",
+      "output": "{\"arguments\":{\"commit_sha\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"step_id\":\"ci\"},\"data\":{\"checks\":[\"fixture-unit\",\"fixture-build\"],\"commit_sha\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"conclusion\":\"success\"},\"source\":{\"classification\":\"synthetic_fixture\",\"content_hash\":\"740b10380711885e82c6255d1b78edb001cbea77226fed1bca304450c4b05b87\",\"fixture_hash\":\"552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff\",\"selector\":\"ci/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"uri\":\"fixture://552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff/ci/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},\"status\":\"ok\",\"tool\":\"ci_status\"}",
+      "type": "function_call_output"
+    },
+    {
+      "content": [
+        {
+          "annotations": [],
+          "logprobs": [],
+          "text": "Evidence collection finished; deterministic verifier decides the result.",
+          "type": "output_text"
+        }
+      ],
+      "id": "scripted-message",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
+    }
+  ],
+  "sdk_model_calls": [
+    {
+      "input": [
+        {
+          "content": "{\"goal\":\"Проверь проект и состояние его CI\",\"plan\":{\"documentation\":false,\"format\":\"gptmax.a1.plan.v1\",\"goal\":\"Проверь проект и состояние его CI\",\"intent\":\"project_review\",\"policy_hash\":\"bdff7db2692805c4e04575086209eb72c62ae9e827f3cbd6348832442f6b24b8\",\"steps\":[{\"allowed_tools\":[\"repository_status\"],\"dependencies\":[],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"repository identity and head\",\"inputs\":{\"bindings\":\"fixture repository\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"repo\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"always\"},{\"allowed_tools\":[\"pull_requests\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"PR head commits and status\",\"inputs\":{\"bindings\":\"repo.has_prs\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"prs\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"has_prs\"},{\"allowed_tools\":[\"ci_status\"],\"dependencies\":[\"prs\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"CI status for discovered PR head\",\"inputs\":{\"bindings\":\"prs.items[0].head\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"ci\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"has_prs\"},{\"allowed_tools\":[\"commits\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"commit metadata for discovered head\",\"inputs\":{\"bindings\":\"repo.head\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"commits\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"no_prs_or_ci_unavailable\"},{\"allowed_tools\":[\"project_memory\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"recorded context; never substitutes for CI\",\"inputs\":{\"bindings\":\"review_context\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"memory\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"ci_unavailable\"},{\"allowed_tools\":[\"read_file\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"scoped README content\",\"inputs\":{\"bindings\":\"README.md\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"file\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"documentation_or_no_prs\"}],\"version\":1}}",
+          "role": "user"
+        }
+      ],
+      "streamed": false,
+      "tools": [
+        "repository_status",
+        "pull_requests",
+        "ci_status",
+        "commits",
+        "project_memory",
+        "read_file"
+      ],
+      "turn": 1
+    },
+    {
+      "input": [
+        {
+          "content": "{\"goal\":\"Проверь проект и состояние его CI\",\"plan\":{\"documentation\":false,\"format\":\"gptmax.a1.plan.v1\",\"goal\":\"Проверь проект и состояние его CI\",\"intent\":\"project_review\",\"policy_hash\":\"bdff7db2692805c4e04575086209eb72c62ae9e827f3cbd6348832442f6b24b8\",\"steps\":[{\"allowed_tools\":[\"repository_status\"],\"dependencies\":[],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"repository identity and head\",\"inputs\":{\"bindings\":\"fixture repository\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"repo\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"always\"},{\"allowed_tools\":[\"pull_requests\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"PR head commits and status\",\"inputs\":{\"bindings\":\"repo.has_prs\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"prs\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"has_prs\"},{\"allowed_tools\":[\"ci_status\"],\"dependencies\":[\"prs\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"CI status for discovered PR head\",\"inputs\":{\"bindings\":\"prs.items[0].head\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"ci\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"has_prs\"},{\"allowed_tools\":[\"commits\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"commit metadata for discovered head\",\"inputs\":{\"bindings\":\"repo.head\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"commits\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"no_prs_or_ci_unavailable\"},{\"allowed_tools\":[\"project_memory\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"recorded context; never substitutes for CI\",\"inputs\":{\"bindings\":\"review_context\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"memory\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"ci_unavailable\"},{\"allowed_tools\":[\"read_file\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"scoped README content\",\"inputs\":{\"bindings\":\"README.md\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"file\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"documentation_or_no_prs\"}],\"version\":1}}",
+          "role": "user"
+        },
+        {
+          "arguments": "{\"step_id\":\"repo\"}",
+          "call_id": "a1_b6e74cedf2b4429aafe97cae5869fd05",
+          "name": "repository_status",
+          "type": "function_call"
+        },
+        {
+          "call_id": "a1_b6e74cedf2b4429aafe97cae5869fd05",
+          "output": "{\"arguments\":{\"step_id\":\"repo\"},\"data\":{\"has_prs\":true,\"head\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"name\":\"synthetic-project\"},\"source\":{\"classification\":\"synthetic_fixture\",\"content_hash\":\"397589bc6670076491edaea35e7361bae5f9c2540dc1f30f729dd6facd20f06c\",\"fixture_hash\":\"552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff\",\"selector\":\"repository\",\"uri\":\"fixture://552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff/repository\"},\"status\":\"ok\",\"tool\":\"repository_status\"}",
+          "type": "function_call_output"
+        }
+      ],
+      "streamed": false,
+      "tools": [
+        "repository_status",
+        "pull_requests",
+        "ci_status",
+        "commits",
+        "project_memory",
+        "read_file"
+      ],
+      "turn": 2
+    },
+    {
+      "input": [
+        {
+          "content": "{\"goal\":\"Проверь проект и состояние его CI\",\"plan\":{\"documentation\":false,\"format\":\"gptmax.a1.plan.v1\",\"goal\":\"Проверь проект и состояние его CI\",\"intent\":\"project_review\",\"policy_hash\":\"bdff7db2692805c4e04575086209eb72c62ae9e827f3cbd6348832442f6b24b8\",\"steps\":[{\"allowed_tools\":[\"repository_status\"],\"dependencies\":[],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"repository identity and head\",\"inputs\":{\"bindings\":\"fixture repository\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"repo\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"always\"},{\"allowed_tools\":[\"pull_requests\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"PR head commits and status\",\"inputs\":{\"bindings\":\"repo.has_prs\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"prs\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"has_prs\"},{\"allowed_tools\":[\"ci_status\"],\"dependencies\":[\"prs\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"CI status for discovered PR head\",\"inputs\":{\"bindings\":\"prs.items[0].head\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"ci\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"has_prs\"},{\"allowed_tools\":[\"commits\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"commit metadata for discovered head\",\"inputs\":{\"bindings\":\"repo.head\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"commits\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"no_prs_or_ci_unavailable\"},{\"allowed_tools\":[\"project_memory\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"recorded context; never substitutes for CI\",\"inputs\":{\"bindings\":\"review_context\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"memory\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"ci_unavailable\"},{\"allowed_tools\":[\"read_file\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"scoped README content\",\"inputs\":{\"bindings\":\"README.md\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"file\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"documentation_or_no_prs\"}],\"version\":1}}",
+          "role": "user"
+        },
+        {
+          "arguments": "{\"step_id\":\"repo\"}",
+          "call_id": "a1_b6e74cedf2b4429aafe97cae5869fd05",
+          "name": "repository_status",
+          "type": "function_call"
+        },
+        {
+          "call_id": "a1_b6e74cedf2b4429aafe97cae5869fd05",
+          "output": "{\"arguments\":{\"step_id\":\"repo\"},\"data\":{\"has_prs\":true,\"head\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"name\":\"synthetic-project\"},\"source\":{\"classification\":\"synthetic_fixture\",\"content_hash\":\"397589bc6670076491edaea35e7361bae5f9c2540dc1f30f729dd6facd20f06c\",\"fixture_hash\":\"552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff\",\"selector\":\"repository\",\"uri\":\"fixture://552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff/repository\"},\"status\":\"ok\",\"tool\":\"repository_status\"}",
+          "type": "function_call_output"
+        },
+        {
+          "arguments": "{\"step_id\":\"prs\"}",
+          "call_id": "a1_7d530e735d6f4d12bf590e546081b769",
+          "name": "pull_requests",
+          "type": "function_call"
+        },
+        {
+          "call_id": "a1_7d530e735d6f4d12bf590e546081b769",
+          "output": "{\"arguments\":{\"step_id\":\"prs\"},\"data\":{\"items\":[{\"head\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"number\":7,\"state\":\"open\",\"title\":\"Fixture change\"}]},\"source\":{\"classification\":\"synthetic_fixture\",\"content_hash\":\"d43c2e55866de03a06e2917213f7f0d5c985bfbe76a6f7ef571490c0ebf6a207\",\"fixture_hash\":\"552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff\",\"selector\":\"pull_requests\",\"uri\":\"fixture://552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff/pull_requests\"},\"status\":\"ok\",\"tool\":\"pull_requests\"}",
+          "type": "function_call_output"
+        }
+      ],
+      "streamed": false,
+      "tools": [
+        "repository_status",
+        "pull_requests",
+        "ci_status",
+        "commits",
+        "project_memory",
+        "read_file"
+      ],
+      "turn": 3
+    },
+    {
+      "input": [
+        {
+          "content": "{\"goal\":\"Проверь проект и состояние его CI\",\"plan\":{\"documentation\":false,\"format\":\"gptmax.a1.plan.v1\",\"goal\":\"Проверь проект и состояние его CI\",\"intent\":\"project_review\",\"policy_hash\":\"bdff7db2692805c4e04575086209eb72c62ae9e827f3cbd6348832442f6b24b8\",\"steps\":[{\"allowed_tools\":[\"repository_status\"],\"dependencies\":[],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"repository identity and head\",\"inputs\":{\"bindings\":\"fixture repository\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"repo\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"always\"},{\"allowed_tools\":[\"pull_requests\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"PR head commits and status\",\"inputs\":{\"bindings\":\"repo.has_prs\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"prs\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"has_prs\"},{\"allowed_tools\":[\"ci_status\"],\"dependencies\":[\"prs\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"CI status for discovered PR head\",\"inputs\":{\"bindings\":\"prs.items[0].head\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"ci\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"has_prs\"},{\"allowed_tools\":[\"commits\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"commit metadata for discovered head\",\"inputs\":{\"bindings\":\"repo.head\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"commits\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"no_prs_or_ci_unavailable\"},{\"allowed_tools\":[\"project_memory\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"recorded context; never substitutes for CI\",\"inputs\":{\"bindings\":\"review_context\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"memory\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"ci_unavailable\"},{\"allowed_tools\":[\"read_file\"],\"dependencies\":[\"repo\"],\"expected_evidence\":{\"predicate\":\"fixture_exact_and_schema\",\"source_required\":true},\"goal\":\"scoped README content\",\"inputs\":{\"bindings\":\"README.md\",\"project_id\":\"11111111111111111111111111111111\"},\"limits\":{\"max_operations\":1,\"unknown_outcome\":\"stop_no_retry\"},\"step_id\":\"file\",\"stop_conditions\":[\"cancelled\",\"deadline\",\"scope_denied\",\"indeterminate\"],\"when\":\"documentation_or_no_prs\"}],\"version\":1}}",
+          "role": "user"
+        },
+        {
+          "arguments": "{\"step_id\":\"repo\"}",
+          "call_id": "a1_b6e74cedf2b4429aafe97cae5869fd05",
+          "name": "repository_status",
+          "type": "function_call"
+        },
+        {
+          "call_id": "a1_b6e74cedf2b4429aafe97cae5869fd05",
+          "output": "{\"arguments\":{\"step_id\":\"repo\"},\"data\":{\"has_prs\":true,\"head\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"name\":\"synthetic-project\"},\"source\":{\"classification\":\"synthetic_fixture\",\"content_hash\":\"397589bc6670076491edaea35e7361bae5f9c2540dc1f30f729dd6facd20f06c\",\"fixture_hash\":\"552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff\",\"selector\":\"repository\",\"uri\":\"fixture://552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff/repository\"},\"status\":\"ok\",\"tool\":\"repository_status\"}",
+          "type": "function_call_output"
+        },
+        {
+          "arguments": "{\"step_id\":\"prs\"}",
+          "call_id": "a1_7d530e735d6f4d12bf590e546081b769",
+          "name": "pull_requests",
+          "type": "function_call"
+        },
+        {
+          "call_id": "a1_7d530e735d6f4d12bf590e546081b769",
+          "output": "{\"arguments\":{\"step_id\":\"prs\"},\"data\":{\"items\":[{\"head\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"number\":7,\"state\":\"open\",\"title\":\"Fixture change\"}]},\"source\":{\"classification\":\"synthetic_fixture\",\"content_hash\":\"d43c2e55866de03a06e2917213f7f0d5c985bfbe76a6f7ef571490c0ebf6a207\",\"fixture_hash\":\"552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff\",\"selector\":\"pull_requests\",\"uri\":\"fixture://552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff/pull_requests\"},\"status\":\"ok\",\"tool\":\"pull_requests\"}",
+          "type": "function_call_output"
+        },
+        {
+          "arguments": "{\"commit_sha\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"step_id\":\"ci\"}",
+          "call_id": "a1_c1fecbb3c46d48688cdfa8e59a958f46",
+          "name": "ci_status",
+          "type": "function_call"
+        },
+        {
+          "call_id": "a1_c1fecbb3c46d48688cdfa8e59a958f46",
+          "output": "{\"arguments\":{\"commit_sha\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"step_id\":\"ci\"},\"data\":{\"checks\":[\"fixture-unit\",\"fixture-build\"],\"commit_sha\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"conclusion\":\"success\"},\"source\":{\"classification\":\"synthetic_fixture\",\"content_hash\":\"740b10380711885e82c6255d1b78edb001cbea77226fed1bca304450c4b05b87\",\"fixture_hash\":\"552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff\",\"selector\":\"ci/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"uri\":\"fixture://552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff/ci/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},\"status\":\"ok\",\"tool\":\"ci_status\"}",
+          "type": "function_call_output"
+        }
+      ],
+      "streamed": false,
+      "tools": [
+        "repository_status",
+        "pull_requests",
+        "ci_status",
+        "commits",
+        "project_memory",
+        "read_file"
+      ],
+      "turn": 4
+    }
+  ],
+  "source_hash": "d0395245e524d241084a5eb1faa7be360c97a1ddd71296da3532102897255eb2",
+  "state": "COMPLETED",
+  "turns": 4
+}

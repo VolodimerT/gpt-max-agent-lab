@@ -1,0 +1,41 @@
+{
+  "classification": "synthetic_fixture",
+  "project_id": "11111111111111111111111111111111",
+  "repository": {
+    "name": "synthetic-project",
+    "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "has_prs": true
+  },
+  "pull_requests": {
+    "items": [
+      {
+        "number": 7,
+        "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Fixture change",
+        "state": "open"
+      }
+    ]
+  },
+  "ci": {
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+      "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "conclusion": "success",
+      "checks": [
+        "fixture-unit",
+        "fixture-build"
+      ]
+    }
+  },
+  "commits": {
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+      "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "message": "Synthetic fixture commit; not a real repository result"
+    }
+  },
+  "memory": {
+    "review_context": "CI is a required independent source. Commit metadata cannot establish CI success."
+  },
+  "files": {
+    "README.md": "# Synthetic project\nLocal fixture documentation; no external services are enabled."
+  }
+}
