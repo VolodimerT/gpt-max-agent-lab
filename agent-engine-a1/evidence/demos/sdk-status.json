@@ -1,0 +1,1 @@
+{"agents_installed":false,"expected_commit":"0dc4cf152bff1f50bdc0e41f28808563406545b2","expected_version":"0.24.0","protected_broker":"SECURITY_HOLD","provider_calls":0,"reason":"No approved prepared pinned SDK runtime; installation in Work prohibited by Lab policy","sdk_calls":[],"status":"SDK_NOT_RUN"}

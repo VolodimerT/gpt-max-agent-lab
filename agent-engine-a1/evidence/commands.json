@@ -1,0 +1,143 @@
+[
+  {
+    "name": "tests",
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "33d48fec5d321b9f94f6f9ebdc0a5c06fbf13396027af27fe3dc1707dff1fd34"
+  },
+  {
+    "name": "tests-optimized",
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-O",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "fa6aa1e58f6c81f2d30bf693c2d86a1a882ab1698528420d118a6f41311f3295"
+  },
+  {
+    "name": "demos",
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-m",
+      "a1",
+      "demo",
+      "--output",
+      "/tmp/a1-validation-final/demos"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "4e36b5a63bcc67767ec76589c9706b773ae3c8fe8a0f7593e3957bab1ab18860"
+  },
+  {
+    "name": "verify-1-project-analyst",
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-O",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/tmp/a1-validation-final/demos/1-project-analyst",
+      "--anchors",
+      "/tmp/a1-validation-final/demos/anchors/1-project-analyst"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "2ff2a139baab71a9c6f63a03a2407a434d9c1571334c935cc7baad1b90142a8b"
+  },
+  {
+    "name": "verify-2-adaptive-planning",
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-O",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/tmp/a1-validation-final/demos/2-adaptive-planning",
+      "--anchors",
+      "/tmp/a1-validation-final/demos/anchors/2-adaptive-planning"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "8dd2e704567e9ab318af2a348adc1dc2de2a2e3817d0aa28ae57afa891dcc083"
+  },
+  {
+    "name": "verify-3-crash-recovery",
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-O",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/tmp/a1-validation-final/demos/3-crash-recovery",
+      "--anchors",
+      "/tmp/a1-validation-final/demos/anchors/3-crash-recovery"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "2ff2a139baab71a9c6f63a03a2407a434d9c1571334c935cc7baad1b90142a8b"
+  },
+  {
+    "name": "verify-5-evidence-integrity",
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-O",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/tmp/a1-validation-final/demos/5-evidence-integrity",
+      "--anchors",
+      "/tmp/a1-validation-final/demos/anchors/5-evidence-integrity"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "2ff2a139baab71a9c6f63a03a2407a434d9c1571334c935cc7baad1b90142a8b"
+  },
+  {
+    "name": "verify-denial",
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/tmp/a1-validation-final/demos/4-permission-denial",
+      "--anchors",
+      "/tmp/a1-validation-final/demos/anchors/4-permission-denial"
+    ],
+    "exit_code": 4,
+    "expected_exit": 4,
+    "log_sha256": "b67f4d42f240491b96d3ec146355b3a79379e2cda972cdf2c9a9933bf0d1cc44"
+  },
+  {
+    "name": "sdk-status",
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-m",
+      "a1",
+      "sdk-status"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "b32945076c6b79320e066b9aee0a7c9a6f3659cdc3a76fdba2a7f52638080b68"
+  }
+]

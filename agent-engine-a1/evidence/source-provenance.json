@@ -1,0 +1,18 @@
+{
+  "base_commit": "e4996fe756331cb389fbddcbadea31237c644557",
+  "base_tree": "0be69ef334c5effdd9897e3d25d212a0f6ee0593",
+  "verified_base_blobs": 133,
+  "tested_implementation_commit": "0dce5ef2ff5535b05ea6a71e4954947de496c5f9",
+  "sdk_status": "SDK_NOT_RUN",
+  "sdk_calls": [],
+  "provider_calls": 0,
+  "security_references": {
+    "pr11": "6752f88364a8719c3ca9532b5682211b8279992b",
+    "pr12": "a51d4d0136b9dd147fbde2b36f1ddb7256cf3d8e",
+    "pr13": "fe994e698fe508b99eb9cb24e144d5d4ff5bdafc",
+    "integrated": false,
+    "accepted": false
+  },
+  "core_connected": false,
+  "production_changed": false
+}

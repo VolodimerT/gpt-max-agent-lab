@@ -1,0 +1,43 @@
+{
+  "kind": "engineering_read_only_snapshot_not_agent_execution",
+  "observed_date": "2026-10-29",
+  "total_count": 4,
+  "runs": [
+    {
+      "id": 40558397092,
+      "run_attempt": 1,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "ee380f3acb566e1239a13ede161277b038b82d44",
+      "url": "https://github.com/VolodimerT/gpt-max-agent-lab/actions/runs/40558397092"
+    },
+    {
+      "id": 40460257583,
+      "run_attempt": 1,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "993b8505f1ed23896e8600e33f7ae26205d43e83",
+      "url": "https://github.com/VolodimerT/gpt-max-agent-lab/actions/runs/40460257583"
+    },
+    {
+      "id": 40457743047,
+      "run_attempt": 1,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "b6321b281a602ec8eac881dce4dca2580ee55ae9",
+      "url": "https://github.com/VolodimerT/gpt-max-agent-lab/actions/runs/40457743047"
+    },
+    {
+      "id": 40419365384,
+      "run_attempt": 1,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "a4dba88a135df6ce0c6b4d8e87d3b3eda20e1072",
+      "url": "https://github.com/VolodimerT/gpt-max-agent-lab/actions/runs/40419365384"
+    }
+  ]
+}

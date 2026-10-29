@@ -1,0 +1,1 @@
+[{"reason":"journal_integrity","tamper":"tool_output","verdict":"NOT_VERIFIED"},{"reason":"checkpoint_integrity","tamper":"checkpoint","verdict":"NOT_VERIFIED"},{"reason":"checkpoint_integrity","tamper":"source_hash","verdict":"NOT_VERIFIED"},{"reason":"external_anchor_mismatch","tamper":"rehash_transcript","verdict":"NOT_VERIFIED"}]

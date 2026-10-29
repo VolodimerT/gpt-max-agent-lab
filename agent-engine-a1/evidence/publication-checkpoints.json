@@ -1,0 +1,41 @@
+{
+  "mechanism": "GitHub connector Git Data API; remote trees matched local checkpoint trees; commit metadata/SHAs differ",
+  "tested_implementation_commit": "0dce5ef2ff5535b05ea6a71e4954947de496c5f9",
+  "checkpoints": [
+    {
+      "local": "f65bd35830919669e6e99fbedc2a7af2c1e44c51",
+      "remote": "900b1d424e51e1ae606598c33f3d7ab855447b49",
+      "tree": "fc4bcea3c20970cf6624eeff88024d0c5b6d52e1"
+    },
+    {
+      "local": "e41cafbf132f8fb908ce5c3d28443b303369c0f8",
+      "remote": "1c7c5a4ccd225f1c645afff67a4cf0e2f55b4c54",
+      "tree": "e3cacd76fd59e4b3b5b3e4a026f5ed919809b537"
+    },
+    {
+      "local": "5311d8965d116ae53d7c69adf2a1cebc8369f9dc",
+      "remote": "0cb2a9c75ec6b822e2415c5b26796e03c7fbcf83",
+      "tree": "b3b53c34933a2a6926b305f1352c0c18b1c5cbe1"
+    },
+    {
+      "local": "30c36f77ad752076ed448f724407837fae498181",
+      "remote": "10f472402382a9937ef0a6a3d5774709d9f7891b",
+      "tree": "941b92f78c8e99a675ff2a365a2e010e9d479513"
+    },
+    {
+      "local": "97aac3ce90a2b4d23c878606eb0f09d771034752",
+      "remote": "f99fc465a7f0e060f47c777d1c348c2655419489",
+      "tree": "0c76013512ae658c29e4ee3d776fd46b79a5f13d"
+    },
+    {
+      "local": "f9934a49ac7c1f6a4e8ab17f04fbc028ff385f3d",
+      "remote": "ef461a419c7a40c292864d3f9e3dc7052aba1b5e",
+      "tree": "13e027d3358d94a2bbb54815227e9f7e6abd2a41"
+    },
+    {
+      "local": "f6ebb55f6a288f34f71c36f10c5a06cb7af104bc",
+      "remote": "0dce5ef2ff5535b05ea6a71e4954947de496c5f9",
+      "tree": "b0b5e843ef0fe17414908dc0803e9cfb273884d0"
+    }
+  ]
+}
