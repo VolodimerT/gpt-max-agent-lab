@@ -1,0 +1,10 @@
+{
+  "finding": "original local helper inherited process cwd; esbuild path comments changed bundle bytes",
+  "prior_package_root_sha256": "26d88e14c1ed6d3e77da630090a093e0f166e2a954ccdff5404d6585fae2e02d",
+  "prior_core_directory_sha256": "1bbf22af8290e2fde085f18b9a1275dac3b9ca1e2016d46e11c1566868e34298",
+  "fix": "explicit absWorkingDir bound to core directory",
+  "final_sha256": "1bbf22af8290e2fde085f18b9a1275dac3b9ca1e2016d46e11c1566868e34298",
+  "final_bytes": 389753,
+  "core_source_changed": false,
+  "full_original_release_build_verified": false
+}

@@ -12,7 +12,7 @@ This independent engineering pass starts at exact PR13 `fe994e698fe508b99eb9cb24
 | Old tests retained | All **21** PR13 test/fixture files byte-identical; three additional test files; `evidence/source-report.log` |
 | Fixture-only harness | **70/70**, zero skip; `evidence/harness-tests.*`; fresh CLI/public proof in `evidence/fresh-cli-proof/` |
 | Source pipeline | Archive → exact PR13 delta → P07 delta → all 90 runtime files; normal Python, `-O`, `PYTHONOPTIMIZE=1`, Node package verification |
-| Reproducible local build | Two byte-identical in-memory esbuild bundles; SHA256 `26d88e14c1ed6d3e77da630090a093e0f166e2a954ccdff5404d6585fae2e02d`, 389993 bytes |
+| Reproducible local build | Byte-identical in-memory esbuild bundles from package root and core/; SHA256 `1bbf22af8290e2fde085f18b9a1275dac3b9ca1e2016d46e11c1566868e34298`, 389753 bytes |
 | Complete Core regression / original release build | **BLOCKED**: exact Core Git object, complete tests and build scripts unavailable |
 
 The 395 checks are the retained 377 plus 18 new checks; totals from successive runs must not be summed. They are synthetic local tests, not real owner/device, external-service or SDK assurance.

@@ -29,8 +29,8 @@
     "esbuild_version": "0.25.12",
     "builds": 2,
     "byte_identical": true,
-    "sha256": "26d88e14c1ed6d3e77da630090a093e0f166e2a954ccdff5404d6585fae2e02d",
-    "bytes": 389993,
+    "sha256": "1bbf22af8290e2fde085f18b9a1275dac3b9ca1e2016d46e11c1566868e34298",
+    "bytes": 389753,
     "source_release_attestation_updated": false,
     "production_changed": false
   },
@@ -41,5 +41,6 @@
   "a1_changed": false,
   "contract": "A1-INTEGRATION-CONTRACT.md",
   "recovery_steps": "CORE-RECOVERY.md",
-  "remaining_risks": "REMAINING-RISKS.md"
+  "remaining_risks": "REMAINING-RISKS.md",
+  "build_portability": "Explicit absWorkingDir; same bytes from package root and core/; final ZIP verification recorded separately"
 }

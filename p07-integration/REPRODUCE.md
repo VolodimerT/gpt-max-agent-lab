@@ -24,7 +24,7 @@ node tools/build-local.mjs
 node tools/inventory.mjs
 ```
 
-Run checksum verification **before** creating local dependencies/logs. `SHA256SUMS` covers the committed payload excluding itself; ZIP SHA256 and exact payload Git commit are recorded outside the ZIP to avoid self-reference. Compare the payload commit and verifier/pins to a separately trusted PR commit. Local test logs may contain absolute lab paths and fresh synthetic ids; byte-identical log reproduction is not expected. Sources and repeated local bundle bytes are pinned separately.
+Run checksum verification **before** creating local dependencies/logs. `SHA256SUMS` covers the committed payload excluding itself; ZIP SHA256 and exact payload Git commit are recorded outside the ZIP to avoid self-reference. Compare the payload commit and verifier/pins to a separately trusted PR commit. Local test logs may contain absolute lab paths and fresh synthetic ids; byte-identical log reproduction is not expected. Sources and repeated local bundle bytes are pinned separately. P07 fixes esbuild absWorkingDir explicitly: the earlier same-directory build log is historical, while p07-build-portable and p07-build-from-core record the final portable helper.
 
 `record.py NAME CWD COMMAND ...` captures exact argument arrays, exit codes, durations and log SHA256 under `evidence/`. Old intermediate failures remain labelled. The first default-sandbox run was stopped before producing test output; the successful PR13 run uses the same loopback-enabled permission needed by Miniflare. The original npm attempt failed because the default cache was unwritable; a `/tmp` cache succeeded. Neither failure is counted as PASS. No test was disabled to work around the environment.
 

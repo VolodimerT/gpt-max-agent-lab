@@ -21,6 +21,8 @@
   "host-identities-before.json": "3d00cf19d2c5affe0c3380eacf848e42c93d7773181ea9ea6b1c254501415d09",
   "p07-available-regression-final.json": "6144a587bc0062f5d4a127a76b1168e59a964c4be12453486e128f5db6708da7",
   "p07-available-regression.json": "6144a587bc0062f5d4a127a76b1168e59a964c4be12453486e128f5db6708da7",
+  "p07-build-from-core.json": "a443c6cc2df5554d04a6ea52ffd214d9a7de74e8f2d7e6c3ab63a83a545d1c75",
+  "p07-build-portable.json": "050b69a689b9b016f929ebe5e5a29ee704be85764240376a013b10e9ca23ce4f",
   "p07-build.json": "050b69a689b9b016f929ebe5e5a29ee704be85764240376a013b10e9ca23ce4f",
   "p07-inventory.json": "2c6a82e7453795086ea3f74efca3fee0526df422af9c996c4814b94999ece43f",
   "pr13-available-regression-network.json": "1eedecd702d9f1f6bb0fc440a830392f979fe7e27cf9f0c1b2608858d82aa840",
