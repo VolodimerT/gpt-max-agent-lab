@@ -225,6 +225,20 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(state['state'],'BLOCKED');self.assertEqual(state['reason'],'requested_pr_data_missing')
         self.assertFalse(any(x['operation']=='evidence.write' for x in rt.tools.calls))
 
+
+    def test_write_output_contract_fault_is_indeterminate(self):
+        rt=self.rt();state=rt.create(GOAL);tools=rt._tools(state);original=tools.invoke
+        def broken(operation,args,call_id):
+            output=original(operation,args,call_id)
+            if operation=='evidence.write':raise Denied('output_contract')
+            return output
+        with patch.object(tools,'invoke',broken):state=rt.run()
+        self.assertEqual(state['state'],'INDETERMINATE');self.assertIsNotNone(state['inflight'])
+        self.assertEqual(len(list((rt.store.root/'reports').glob('*.json'))),1)
+        self.assertEqual(rt.run()['state'],'INDETERMINATE')
+        rt.manual_resume(state['inflight']['call_id'],'accept_local_receipt')
+        self.assertEqual(rt.run()['state'],'COMPLETED')
+
 class ProcessTests(unittest.TestCase):
     def setUp(self):self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name)
     def tearDown(self):self.tmp.cleanup()

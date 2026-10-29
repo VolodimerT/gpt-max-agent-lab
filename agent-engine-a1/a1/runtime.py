@@ -150,9 +150,13 @@ class Runtime:
                     signal.setitimer(signal.ITIMER_REAL,0);signal.signal(signal.SIGALRM,old_handler)
                 usage['seconds']=max(0.0,usage['seconds']-reserve)+min(reserve,time.monotonic()-started)
                 if error:
-                    step.status='failed';state['inflight']=None if spec.effect=='read' or isinstance(error,Denied) else state['inflight']
+                    known_denial=isinstance(error,Denied) and str(error) in {
+                        'task_version_conflict','task_idempotency_conflict','task_status_scope',
+                        'evidence_idempotency_conflict','write_directory_symlink','input_contract','input_type','unsafe_input'}
+                    unknown_effect=spec.effect!='read' and not known_denial
+                    step.status='failed';state['inflight']=state['inflight'] if unknown_effect else None
                     step.observation={'error':str(error),'output':None,'output_hash':digest(None)}
-                    if spec.effect!='read' and not isinstance(error,Denied):
+                    if unknown_effect:
                         state['state']='INDETERMINATE';state['reason']='unknown_effect_no_auto_retry'
                     elif isinstance(error,SourceError) and self.planner.replan(plan,step):
                         state['plan_history'].append(plan.data());state['plan']=plan.data()
