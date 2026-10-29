@@ -1,0 +1,12 @@
+{
+  "command": [
+    "node",
+    "tools/build-local.mjs"
+  ],
+  "cwd_relative_to_package": "../p06-security-fixes",
+  "started_utc": "2026-10-29T13:22:09.248809+00:00",
+  "elapsed_seconds": 0.244,
+  "exit_code": 0,
+  "log_sha256": "0bbdcb6f7ba3c9f02083309b9bdd5f98e44fe693b4a575a86c4a72d70fb18a6b",
+  "command_sha256": "5b9dae36b26eba6c5983206f7cd3556e00fdb4ba991812a28a10f622b8e52d89"
+}

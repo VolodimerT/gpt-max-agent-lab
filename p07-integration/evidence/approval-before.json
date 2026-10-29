@@ -1,0 +1,13 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "test/p07-approval-transitions.test.mjs"
+  ],
+  "cwd_relative_to_package": "core",
+  "started_utc": "2026-10-29T13:26:54.733932+00:00",
+  "elapsed_seconds": 2.532,
+  "exit_code": 1,
+  "log_sha256": "d9a43c3cda393c178185a1fba4c3bd1937d478b064b047a204c50b645eb4c44c",
+  "command_sha256": "3e17f94c0fa4f228f35aa94b39d1350caf5ba3c9bf406ed08c4f7dbb3b5787ee"
+}

@@ -1,0 +1,193 @@
+{
+  "site_read_only_lookup": {
+    "title": "GPT MAX \u2014 Android P1",
+    "matching_core_sha": false,
+    "versions": [
+      {
+        "version_number": 31,
+        "commit_sha": "7a6ba76696ac004afb61d6319f7b6e4c84f68e4e",
+        "archive_file_count": 11
+      },
+      {
+        "version_number": 30,
+        "commit_sha": "f76d80675c768ffff2b41c53cbf167fab1ddf233",
+        "archive_file_count": 11
+      },
+      {
+        "version_number": 29,
+        "commit_sha": "98a5c295a20c8bb5581a2cd8051d4a1a9e91c57b",
+        "archive_file_count": 11
+      },
+      {
+        "version_number": 28,
+        "commit_sha": "5c039375bab4992b6a00626b9f42c80290e9d6a8",
+        "archive_file_count": 11
+      },
+      {
+        "version_number": 27,
+        "commit_sha": "e6b34103b5732868f2f7932e6019787639091538",
+        "archive_file_count": 11
+      },
+      {
+        "version_number": 26,
+        "commit_sha": "2a7924a8772f1edb816aa71ec45d14f7d0d0b020",
+        "archive_file_count": 11
+      },
+      {
+        "version_number": 25,
+        "commit_sha": "22d73865e813864ae3bed9e1a509004f64e39936",
+        "archive_file_count": 11
+      },
+      {
+        "version_number": 24,
+        "commit_sha": "1dfe50c2c21deef69d6998f662cb2266a1b5bdc5",
+        "archive_file_count": 11
+      },
+      {
+        "version_number": 23,
+        "commit_sha": "9a1c004ad940b84376246a3262aab9072e5b9ab1",
+        "archive_file_count": 11
+      },
+      {
+        "version_number": 22,
+        "commit_sha": "2eb86e173afef54218ca9799b158c08992dd85c9",
+        "archive_file_count": 11
+      },
+      {
+        "version_number": 21,
+        "commit_sha": "883add6a09a463ddf1cf025057959169b48e6d02",
+        "archive_file_count": 11
+      },
+      {
+        "version_number": 20,
+        "commit_sha": "4326ff0df506e150cf2cb028487ea638901d4822",
+        "archive_file_count": 11
+      },
+      {
+        "version_number": 19,
+        "commit_sha": "cf889b9ae6501d7ffa5f5a8b44b71fd8411997ac",
+        "archive_file_count": 11
+      },
+      {
+        "version_number": 18,
+        "commit_sha": "76488ec05bbf8b0e5c9a16f3a82e9c9e1c647c8a",
+        "archive_file_count": 9
+      },
+      {
+        "version_number": 17,
+        "commit_sha": "1dd386dca33ab3081e59bfafa0f73497942eb330",
+        "archive_file_count": 9
+      },
+      {
+        "version_number": 16,
+        "commit_sha": "cd49c624feac15a1ba1425d867080aaface258dd",
+        "archive_file_count": 9
+      },
+      {
+        "version_number": 15,
+        "commit_sha": "ab026ec3cd023bdec8154aa315a948f269a3bc83",
+        "archive_file_count": 9
+      },
+      {
+        "version_number": 14,
+        "commit_sha": "7455bc51577322dad0e8792169c1d660867d42d0",
+        "archive_file_count": 9
+      },
+      {
+        "version_number": 13,
+        "commit_sha": "7819999896d043ad841d6ba7eb4ce70f59703c29",
+        "archive_file_count": 9
+      },
+      {
+        "version_number": 12,
+        "commit_sha": "9c08e28d7c0fad0ddbc9baf06b182030a221226a",
+        "archive_file_count": 9
+      },
+      {
+        "version_number": 11,
+        "commit_sha": "ae72aee056d842f69094a32fb6066a738406a3b7",
+        "archive_file_count": 9
+      },
+      {
+        "version_number": 10,
+        "commit_sha": "2d1f7b9e2e610df769be327268df4250596752af",
+        "archive_file_count": 9
+      },
+      {
+        "version_number": 9,
+        "commit_sha": "a0d4520a9e9e4a1c320074a764d5916583e930cf",
+        "archive_file_count": 9
+      },
+      {
+        "version_number": 8,
+        "commit_sha": "73fd244cd26f59e5f51dc20460916dd665d40818",
+        "archive_file_count": 9
+      },
+      {
+        "version_number": 7,
+        "commit_sha": "22d47a3d87853a743a6b496c2f767177f73aad3f",
+        "archive_file_count": 9
+      },
+      {
+        "version_number": 6,
+        "commit_sha": "4791e3ea227a6c80523536b97bfd664777b049bf",
+        "archive_file_count": 7
+      },
+      {
+        "version_number": 5,
+        "commit_sha": "593b3b1e6e31ccc60d680e14cc285a604989b2bf",
+        "archive_file_count": 7
+      },
+      {
+        "version_number": 4,
+        "commit_sha": "39ba630f24f3865357b9ad52ef1d54c3a2c677d6",
+        "archive_file_count": 7
+      },
+      {
+        "version_number": 3,
+        "commit_sha": "e4d0000a8580d2a1478f55eac93bd5967699770e",
+        "archive_file_count": 5
+      },
+      {
+        "version_number": 2,
+        "commit_sha": "02a58225bf5be07a951463a76c436d59ba15e0e1",
+        "archive_file_count": 5
+      },
+      {
+        "version_number": 1,
+        "commit_sha": "e38de999ac91507654c471eea4def340f8cdbc6d",
+        "archive_file_count": 5
+      }
+    ]
+  },
+  "github_core_lookup": {
+    "repository": "VolodimerT/gpt-max-agent-lab",
+    "sha": "eafd75c9243c12657255564cabdf3642b0ac8dbe",
+    "http_status": 422,
+    "message": "No commit found for SHA"
+  },
+  "other_candidate_repositories": [
+    {
+      "repository": "VolodimerT/Sefirot",
+      "http_status": 422,
+      "message": "No commit found for SHA"
+    },
+    {
+      "repository": "VolodimerT/v30-telegram-",
+      "http_status": 422,
+      "message": "No commit found for SHA"
+    },
+    {
+      "repository": "VolodimerT/-",
+      "http_status": 422,
+      "message": "No commit found for SHA"
+    },
+    {
+      "repository": "VolodimerT/-o-o-o-o-o-o-o-",
+      "http_status": 422,
+      "message": "No commit found for SHA"
+    }
+  ],
+  "empty_repository": "VolodimerT/betting-ai",
+  "local_workspace_initially_no_checkout": true
+}

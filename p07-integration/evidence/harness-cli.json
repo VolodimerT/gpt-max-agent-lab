@@ -1,0 +1,14 @@
+{
+  "command": [
+    "node",
+    "smoke.mjs",
+    "--contract-fixture",
+    "../evidence/fresh-cli-proof"
+  ],
+  "cwd_relative_to_package": "sdk-harness",
+  "started_utc": "2026-10-29T13:34:37.572251+00:00",
+  "elapsed_seconds": 5.24,
+  "exit_code": 0,
+  "log_sha256": "071429475fff91d378c9ea52cfde6dfad67845b218c1e5e968d918b40e893fa6",
+  "command_sha256": "f3fdf71001a0379fb24125c83349ed694e42be5c24c3df735a73a64fb6a5b526"
+}

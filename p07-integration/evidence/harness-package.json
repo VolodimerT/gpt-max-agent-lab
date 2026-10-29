@@ -1,0 +1,12 @@
+{
+  "command": [
+    "node",
+    "verify-package.mjs"
+  ],
+  "cwd_relative_to_package": "sdk-harness",
+  "started_utc": "2026-10-29T13:32:04.961487+00:00",
+  "elapsed_seconds": 0.165,
+  "exit_code": 0,
+  "log_sha256": "371b996c7d3ff502fc4e2d025ed1507aa28aaefe2fc6389540c518d09bcf8485",
+  "command_sha256": "a53df6e99338f8b2f7e9e7e9b33fc71612244f237c35125aef2118770db27d34"
+}

@@ -1,0 +1,13 @@
+{
+  "command": [
+    "sha256sum",
+    "-c",
+    "SHA256SUMS"
+  ],
+  "cwd_relative_to_package": "sdk-harness",
+  "started_utc": "2026-10-29T13:40:57.865075+00:00",
+  "elapsed_seconds": 0.008,
+  "exit_code": 0,
+  "log_sha256": "29e3dd9059051972d690facb96ef25e80ad3855d96bc9a3192d95656174b8379",
+  "command_sha256": "2df7e0fd2ee621040f51318befe1ed1c82597f0986fef105e0e63020caf61d3d"
+}

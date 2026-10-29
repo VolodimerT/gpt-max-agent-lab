@@ -1,0 +1,1 @@
+{"status": "PASS_REVIEW_CONTENT_SCREEN", "source_and_nested_archive_entries": 675, "serialized_private_PEMs": 0, "runtime_db_or_credential_files": 0, "scope": "bounded source/artifact screen; synthetic credential strings and public test roots are intentional; not proof against arbitrary unknown sensitive text"}

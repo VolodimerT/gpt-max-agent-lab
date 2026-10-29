@@ -1,0 +1,14 @@
+{
+  "command": [
+    "node",
+    "verify-proof.mjs",
+    "../evidence/fresh-cli-proof/p0-sdk-broker-fixture.json",
+    "../evidence/fresh-cli-proof/fixture-public-roots.json"
+  ],
+  "cwd_relative_to_package": "sdk-harness",
+  "started_utc": "2026-10-29T13:34:42.846813+00:00",
+  "elapsed_seconds": 0.064,
+  "exit_code": 0,
+  "log_sha256": "11a8300488bcb936a3966212e1cb9090f06ce373b880859e1f2c6790f7f676da",
+  "command_sha256": "657606bfab113eb52e77ef3ae05d5896a34448fc76e7b0da3200ab2a5dfba890"
+}

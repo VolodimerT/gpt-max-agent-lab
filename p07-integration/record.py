@@ -19,6 +19,7 @@ with (evidence / (name + '.log')).open('wb') as log:
 data = {'command': command, 'cwd_relative_to_package': cwd, 'started_utc': start,
         'elapsed_seconds': round(time.monotonic()-before, 3), 'exit_code': code,
         'log_sha256': hashlib.sha256((evidence / (name+'.log')).read_bytes()).hexdigest()}
+data['command_sha256'] = hashlib.sha256(json.dumps({'cwd': cwd, 'argv': command}, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 (evidence / (name + '.json')).write_text(json.dumps(data, indent=2)+'\n')
 print(json.dumps({'name': name, **data}))
 sys.exit(code if code >= 0 else 128-code)

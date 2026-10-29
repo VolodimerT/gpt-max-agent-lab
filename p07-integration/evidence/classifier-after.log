@@ -1,0 +1,19 @@
+✔ P07 ambiguous adapter message remains unknown: transport lost after commit; constraint status unknown (1.278279ms)
+✔ P07 ambiguous adapter message remains unknown: UNIQUE response unavailable after write (0.172249ms)
+✔ P07 ambiguous adapter message remains unknown: remote immutable_storage temporarily unavailable (0.167992ms)
+✔ P07 ambiguous adapter message remains unknown: source_head_changed readback unavailable (0.152799ms)
+✔ P07 exact known denial remains409: source_head_changed (0.170256ms)
+✔ P07 exact known denial remains409: D1_ERROR: source_revision_changed: SQLITE_CONSTRAINT (0.094361ms)
+✔ P07 exact known denial remains409: commit_approval_or_stale_revision (0.094602ms)
+✔ P07 exact known denial remains409: D1_ERROR: approval_binding_or_expiry: SQLITE_CONSTRAINT (0.07996ms)
+✔ P07 exact known denial remains409: immutable_replace (0.235864ms)
+✔ P07 prepare lost acknowledgement plus ambiguous constraint and unavailable readback stays503 (961.066124ms)
+✔ P07 commit lost acknowledgement plus ambiguous constraint and unavailable readback stays503 (1021.009763ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2334.371615

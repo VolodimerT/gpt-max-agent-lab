@@ -1,0 +1,44 @@
+P07_SYNTHETIC_DIAGNOSTIC D1_ERROR: source_commit_approval_or_stale_revision: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+P07_SYNTHETIC_DIAGNOSTIC source_commit_approval_or_stale_revision: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+✖ actual missing approval trigger remains409 permanent denial (986.70906ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1321.110804
+
+✖ failing tests:
+
+test at test/source-write-outcome.test.mjs:12:1
+✖ actual missing approval trigger remains409 permanent denial (986.70906ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: source_commit_outcome_unknown
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///workspace/gpt-max-p07/p07-integration/core/test/source-write-outcome.test.mjs:12:138
+      at async file:///workspace/gpt-max-p07/p07-integration/core/test/fixtures/source-write-outcome-fixture.mjs:15:2
+      at async grantFixture (file:///workspace/gpt-max-p07/p07-integration/core/test/fixtures/execution-grant-fixture.mjs:50:3)
+      at async withSource (file:///workspace/gpt-max-p07/p07-integration/core/test/fixtures/source-write-outcome-fixture.mjs:7:38)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: source_commit_outcome_unknown
+        at writeFailure (file:///workspace/gpt-max-p07/p07-integration/core/worker/sources.mjs:12:240)
+        at commit (file:///workspace/gpt-max-p07/p07-integration/core/worker/sources.mjs:88:528)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async sourceTool (file:///workspace/gpt-max-p07/p07-integration/core/worker/sources.mjs:102:35)
+        at async waitForActual (node:assert:646:5)
+        at async strict.rejects (node:assert:769:25)
+        at async file:///workspace/gpt-max-p07/p07-integration/core/test/source-write-outcome.test.mjs:12:138
+        at async file:///workspace/gpt-max-p07/p07-integration/core/test/fixtures/source-write-outcome-fixture.mjs:15:2
+        at async grantFixture (file:///workspace/gpt-max-p07/p07-integration/core/test/fixtures/execution-grant-fixture.mjs:50:3)
+        at async withSource (file:///workspace/gpt-max-p07/p07-integration/core/test/fixtures/source-write-outcome-fixture.mjs:7:38),
+    operator: 'rejects',
+    diff: 'simple'
+  }

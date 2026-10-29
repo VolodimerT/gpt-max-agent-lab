@@ -1,0 +1,12 @@
+{
+  "command": [
+    "python3",
+    "tools/check-review-content.py"
+  ],
+  "cwd_relative_to_package": ".",
+  "started_utc": "2026-10-29T13:42:33.378763+00:00",
+  "elapsed_seconds": 0.164,
+  "exit_code": 0,
+  "log_sha256": "82d3cc705e1abac6042bb3941962b99104b9b0647a6399dd2e40f1aa15b8e103",
+  "command_sha256": "2dc6ef0483ae6ce4538986961050e7b8940040f430dfcb9ae01b44c7bfbcb3da"
+}

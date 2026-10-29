@@ -1,0 +1,36 @@
+{
+  "workflows_dispatch_only": {
+    ".github/workflows/bridge-offline.yml": {
+      "sha256": "c2ef3df8cbf0f4d5faca96f1c4eba9e58a454b756b10d2e3186c06499ef23056",
+      "events": [
+        "workflow_dispatch"
+      ]
+    },
+    ".github/workflows/sdk-broker-v2.yml": {
+      "sha256": "55a7ac8557e6bbb21a95491caab3850f219ec56de4f2890d4b18d141140729d6",
+      "events": [
+        "workflow_dispatch"
+      ]
+    },
+    ".github/workflows/sdk-offline.yml": {
+      "sha256": "41a11725e8159ecf7b52e86e52e8b00a02531e3f63b5e5a794d7894c5b51ec52",
+      "events": [
+        "workflow_dispatch"
+      ]
+    },
+    ".github/workflows/sdk-transport.yml": {
+      "sha256": "da6069ed6982f3bcc633a4a7412c52602a93e71d8a95976a78b38cdbbd63d914",
+      "events": [
+        "workflow_dispatch"
+      ]
+    }
+  },
+  "protected_original_refs": {
+    "lab/p0-security-remediation": "6752f88364a8719c3ca9532b5682211b8279992b",
+    "lab/sdk-broker-p0-core-eafd75c-compat": "a51d4d0136b9dd147fbde2b36f1ddb7256cf3d8e",
+    "lab/p06-claude-security-fixes": "fe994e698fe508b99eb9cb24e144d5d4ff5bdafc"
+  },
+  "no_changes_outside_p07_namespace": true,
+  "production_mutations": 0,
+  "a1_changes": 0
+}

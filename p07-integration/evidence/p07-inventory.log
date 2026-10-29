@@ -1,0 +1,3213 @@
+{
+  "scope": "PK/UNIQUE/trigger inventory, current local candidate; not DDL-admin protection",
+  "engines": {
+    "sqlite": {
+      "version": [
+        {
+          "version": "3.53.3"
+        }
+      ],
+      "tables": [
+        {
+          "table": "gpt_p31_memory_revisions",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "memory_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 2
+            },
+            {
+              "cid": 2,
+              "name": "revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 3
+            },
+            {
+              "cid": 3,
+              "name": "project_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "record",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "content_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "rollback_of",
+              "type": "INTEGER",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "project_id",
+              "memory_id",
+              "revision"
+            ],
+            [
+              "project_id",
+              "memory_id",
+              "project_revision"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "p31_memories_no_update",
+              "sql": "CREATE TRIGGER p31_memories_no_update BEFORE UPDATE ON gpt_p31_memory_revisions BEGIN SELECT RAISE(ABORT,'immutable_memory_revision'); END"
+            },
+            {
+              "name": "p31_memories_no_delete",
+              "sql": "CREATE TRIGGER p31_memories_no_delete BEFORE DELETE ON gpt_p31_memory_revisions BEGIN SELECT RAISE(ABORT,'immutable_memory_revision'); END"
+            },
+            {
+              "name": "p06_gpt_p31_memory_revisions_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p31_memory_revisions_no_replace BEFORE INSERT ON \"gpt_p31_memory_revisions\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p31_memory_revisions\" WHERE (\"project_id\"=NEW.\"project_id\" AND \"memory_id\"=NEW.\"memory_id\" AND \"revision\"=NEW.\"revision\") OR (\"project_id\"=NEW.\"project_id\" AND \"memory_id\"=NEW.\"memory_id\" AND \"project_revision\"=NEW.\"project_revision\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p31_proposals",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "memory_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "base_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "base_memory_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "record",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "content_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "request_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "idempotency_key",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 11,
+              "name": "expires_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 12,
+              "name": "rollback_of",
+              "type": "INTEGER",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "id"
+            ],
+            [
+              "actor_id",
+              "project_id",
+              "idempotency_key"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "p31_proposals_no_update",
+              "sql": "CREATE TRIGGER p31_proposals_no_update BEFORE UPDATE ON gpt_p31_proposals BEGIN SELECT RAISE(ABORT,'immutable_proposal'); END"
+            },
+            {
+              "name": "p31_proposals_no_delete",
+              "sql": "CREATE TRIGGER p31_proposals_no_delete BEFORE DELETE ON gpt_p31_proposals BEGIN SELECT RAISE(ABORT,'immutable_proposal'); END"
+            },
+            {
+              "name": "p06_gpt_p31_proposals_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p31_proposals_no_replace BEFORE INSERT ON \"gpt_p31_proposals\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p31_proposals\" WHERE (\"id\"=NEW.\"id\") OR (\"actor_id\"=NEW.\"actor_id\" AND \"project_id\"=NEW.\"project_id\" AND \"idempotency_key\"=NEW.\"idempotency_key\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p31_source_revisions",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "source_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 2
+            },
+            {
+              "cid": 2,
+              "name": "revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 3
+            },
+            {
+              "cid": 3,
+              "name": "record",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "content_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "project_id",
+              "source_id",
+              "revision"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "p31_sources_no_update",
+              "sql": "CREATE TRIGGER p31_sources_no_update BEFORE UPDATE ON gpt_p31_source_revisions BEGIN SELECT RAISE(ABORT,'immutable_source_revision'); END"
+            },
+            {
+              "name": "p31_sources_no_delete",
+              "sql": "CREATE TRIGGER p31_sources_no_delete BEFORE DELETE ON gpt_p31_source_revisions BEGIN SELECT RAISE(ABORT,'immutable_source_revision'); END"
+            },
+            {
+              "name": "p06_gpt_p31_source_revisions_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p31_source_revisions_no_replace BEFORE INSERT ON \"gpt_p31_source_revisions\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p31_source_revisions\" WHERE (\"project_id\"=NEW.\"project_id\" AND \"source_id\"=NEW.\"source_id\" AND \"revision\"=NEW.\"revision\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p31_changes",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "proposal_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "memory_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "content_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "base_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "memory_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "idempotency_key",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "request_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 11,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "id"
+            ],
+            [
+              "actor_id",
+              "project_id",
+              "idempotency_key"
+            ],
+            [
+              "request_id"
+            ],
+            [
+              "proposal_id"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "p31_changes_no_update",
+              "sql": "CREATE TRIGGER p31_changes_no_update BEFORE UPDATE ON gpt_p31_changes BEGIN SELECT RAISE(ABORT,'immutable_change'); END"
+            },
+            {
+              "name": "p31_changes_no_delete",
+              "sql": "CREATE TRIGGER p31_changes_no_delete BEFORE DELETE ON gpt_p31_changes BEGIN SELECT RAISE(ABORT,'immutable_change'); END"
+            },
+            {
+              "name": "p06_gpt_p31_changes_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p31_changes_no_replace BEFORE INSERT ON \"gpt_p31_changes\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p31_changes\" WHERE (\"id\"=NEW.\"id\") OR (\"proposal_id\"=NEW.\"proposal_id\") OR (\"request_id\"=NEW.\"request_id\") OR (\"actor_id\"=NEW.\"actor_id\" AND \"project_id\"=NEW.\"project_id\" AND \"idempotency_key\"=NEW.\"idempotency_key\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p33_source_proposals",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "base_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "record",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "content_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "request_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "idempotency_key",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "expires_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "id"
+            ],
+            [
+              "actor_id",
+              "project_id",
+              "idempotency_key"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "p33_proposals_no_update",
+              "sql": "CREATE TRIGGER p33_proposals_no_update BEFORE UPDATE ON gpt_p33_source_proposals BEGIN SELECT RAISE(ABORT,'immutable_source_proposal'); END"
+            },
+            {
+              "name": "p33_proposals_no_delete",
+              "sql": "CREATE TRIGGER p33_proposals_no_delete BEFORE DELETE ON gpt_p33_source_proposals BEGIN SELECT RAISE(ABORT,'immutable_source_proposal'); END"
+            },
+            {
+              "name": "p06_gpt_p33_source_proposals_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p33_source_proposals_no_replace BEFORE INSERT ON \"gpt_p33_source_proposals\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p33_source_proposals\" WHERE (\"id\"=NEW.\"id\") OR (\"actor_id\"=NEW.\"actor_id\" AND \"project_id\"=NEW.\"project_id\" AND \"idempotency_key\"=NEW.\"idempotency_key\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p33_source_changes",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "proposal_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "content_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "base_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "idempotency_key",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "request_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "id"
+            ],
+            [
+              "actor_id",
+              "project_id",
+              "idempotency_key"
+            ],
+            [
+              "request_id"
+            ],
+            [
+              "proposal_id"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "p33_changes_no_update",
+              "sql": "CREATE TRIGGER p33_changes_no_update BEFORE UPDATE ON gpt_p33_source_changes BEGIN SELECT RAISE(ABORT,'immutable_source_change'); END"
+            },
+            {
+              "name": "p33_changes_no_delete",
+              "sql": "CREATE TRIGGER p33_changes_no_delete BEFORE DELETE ON gpt_p33_source_changes BEGIN SELECT RAISE(ABORT,'immutable_source_change'); END"
+            },
+            {
+              "name": "p06_gpt_p33_source_changes_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p33_source_changes_no_replace BEFORE INSERT ON \"gpt_p33_source_changes\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p33_source_changes\" WHERE (\"id\"=NEW.\"id\") OR (\"proposal_id\"=NEW.\"proposal_id\") OR (\"request_id\"=NEW.\"request_id\") OR (\"actor_id\"=NEW.\"actor_id\" AND \"project_id\"=NEW.\"project_id\" AND \"idempotency_key\"=NEW.\"idempotency_key\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p33_source_events",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "source_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 2
+            },
+            {
+              "cid": 2,
+              "name": "source_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 3
+            },
+            {
+              "cid": 3,
+              "name": "project_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "content_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "change_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "project_id",
+              "source_id",
+              "source_revision"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "p33_events_no_update",
+              "sql": "CREATE TRIGGER p33_events_no_update BEFORE UPDATE ON gpt_p33_source_events BEGIN SELECT RAISE(ABORT,'immutable_source_event'); END"
+            },
+            {
+              "name": "p33_events_no_delete",
+              "sql": "CREATE TRIGGER p33_events_no_delete BEFORE DELETE ON gpt_p33_source_events BEGIN SELECT RAISE(ABORT,'immutable_source_event'); END"
+            },
+            {
+              "name": "p06_gpt_p33_source_events_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p33_source_events_no_replace BEFORE INSERT ON \"gpt_p33_source_events\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p33_source_events\" WHERE (\"project_id\"=NEW.\"project_id\" AND \"source_id\"=NEW.\"source_id\" AND \"source_revision\"=NEW.\"source_revision\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p2_check_receipts",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "request_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "event",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "record",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "record_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "request_id"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "check_receipt_no_update",
+              "sql": "CREATE TRIGGER check_receipt_no_update BEFORE UPDATE ON gpt_p2_check_receipts BEGIN SELECT RAISE(ABORT,'check_receipt_immutable'); END"
+            },
+            {
+              "name": "check_receipt_no_delete",
+              "sql": "CREATE TRIGGER check_receipt_no_delete BEFORE DELETE ON gpt_p2_check_receipts BEGIN SELECT RAISE(ABORT,'check_receipt_immutable'); END"
+            },
+            {
+              "name": "p06_gpt_p2_check_receipts_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p2_check_receipts_no_replace BEFORE INSERT ON \"gpt_p2_check_receipts\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p2_check_receipts\" WHERE (\"request_id\"=NEW.\"request_id\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p2_audit",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "request_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "event",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "outcome",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "request_id"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "gpt_audit_no_update",
+              "sql": "CREATE TRIGGER gpt_audit_no_update BEFORE UPDATE ON gpt_p2_audit BEGIN SELECT RAISE(ABORT,'immutable_audit'); END"
+            },
+            {
+              "name": "gpt_audit_no_delete",
+              "sql": "CREATE TRIGGER gpt_audit_no_delete BEFORE DELETE ON gpt_p2_audit BEGIN SELECT RAISE(ABORT,'immutable_audit'); END"
+            },
+            {
+              "name": "gpt_audit_no_replace",
+              "sql": "CREATE TRIGGER gpt_audit_no_replace BEFORE INSERT ON gpt_p2_audit WHEN EXISTS(SELECT 1 FROM gpt_p2_audit WHERE request_id=NEW.request_id) BEGIN SELECT RAISE(ABORT,'immutable_audit'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_synthetic_execution_fences",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "capability_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "execution_key",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "run_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "lease_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "capability_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "policy_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "authority_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "epoch",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "started_at",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "capability_id"
+            ],
+            [
+              "execution_key"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "gpt_synthetic_execution_fences_no_replace",
+              "sql": "CREATE TRIGGER gpt_synthetic_execution_fences_no_replace BEFORE INSERT ON gpt_synthetic_execution_fences WHEN EXISTS(SELECT 1 FROM gpt_synthetic_execution_fences WHERE capability_id=NEW.capability_id OR execution_key=NEW.execution_key) BEGIN SELECT RAISE(ABORT,'immutable_authority_fence'); END"
+            },
+            {
+              "name": "gpt_synthetic_execution_fences_update",
+              "sql": "CREATE TRIGGER gpt_synthetic_execution_fences_update BEFORE UPDATE ON gpt_synthetic_execution_fences BEGIN SELECT RAISE(ABORT,'immutable_authority_fence'); END"
+            },
+            {
+              "name": "gpt_synthetic_execution_fences_delete",
+              "sql": "CREATE TRIGGER gpt_synthetic_execution_fences_delete BEFORE DELETE ON gpt_synthetic_execution_fences BEGIN SELECT RAISE(ABORT,'immutable_authority_fence'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_synthetic_execution_results",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "capability_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "run_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "lease_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "result_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "authority_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "received_at",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "capability_id"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "gpt_synthetic_execution_results_no_replace",
+              "sql": "CREATE TRIGGER gpt_synthetic_execution_results_no_replace BEFORE INSERT ON gpt_synthetic_execution_results WHEN EXISTS(SELECT 1 FROM gpt_synthetic_execution_results WHERE capability_id=NEW.capability_id) BEGIN SELECT RAISE(ABORT,'immutable_authority_fence'); END"
+            },
+            {
+              "name": "gpt_synthetic_execution_results_update",
+              "sql": "CREATE TRIGGER gpt_synthetic_execution_results_update BEFORE UPDATE ON gpt_synthetic_execution_results BEGIN SELECT RAISE(ABORT,'immutable_authority_fence'); END"
+            },
+            {
+              "name": "gpt_synthetic_execution_results_delete",
+              "sql": "CREATE TRIGGER gpt_synthetic_execution_results_delete BEFORE DELETE ON gpt_synthetic_execution_results BEGIN SELECT RAISE(ABORT,'immutable_authority_fence'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p31_approvals",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "proposal_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "content_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "base_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "epoch",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "session_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "expires_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "used_at",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 11,
+              "name": "request_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "id"
+            ],
+            [
+              "request_id"
+            ],
+            [
+              "proposal_id"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "p06_gpt_p31_approvals_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p31_approvals_no_replace BEFORE INSERT ON \"gpt_p31_approvals\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p31_approvals\" WHERE (\"id\"=NEW.\"id\") OR (\"proposal_id\"=NEW.\"proposal_id\") OR (\"request_id\"=NEW.\"request_id\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            },
+            {
+              "name": "p07_memory_approval_transition",
+              "sql": "CREATE TRIGGER p07_memory_approval_transition BEFORE UPDATE ON gpt_p31_approvals\nWHEN NEW.id IS NOT OLD.id OR NEW.proposal_id IS NOT OLD.proposal_id\n OR NEW.actor_id IS NOT OLD.actor_id OR NEW.project_id IS NOT OLD.project_id\n OR NEW.content_hash IS NOT OLD.content_hash OR NEW.base_revision IS NOT OLD.base_revision\n OR NEW.epoch IS NOT OLD.epoch OR NEW.session_hash IS NOT OLD.session_hash\n OR NEW.created_at IS NOT OLD.created_at OR NEW.expires_at IS NOT OLD.expires_at\n OR NEW.request_id IS NOT OLD.request_id\n OR (OLD.used_at IS NOT NULL AND NEW.used_at IS NOT OLD.used_at)\nBEGIN SELECT RAISE(ABORT,'immutable_approval_transition'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p33_source_approvals",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "proposal_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "content_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "base_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "epoch",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "session_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "expires_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "used_at",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 11,
+              "name": "request_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "id"
+            ],
+            [
+              "request_id"
+            ],
+            [
+              "proposal_id"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "p06_gpt_p33_source_approvals_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p33_source_approvals_no_replace BEFORE INSERT ON \"gpt_p33_source_approvals\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p33_source_approvals\" WHERE (\"id\"=NEW.\"id\") OR (\"proposal_id\"=NEW.\"proposal_id\") OR (\"request_id\"=NEW.\"request_id\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            },
+            {
+              "name": "p07_source_approval_transition",
+              "sql": "CREATE TRIGGER p07_source_approval_transition BEFORE UPDATE ON gpt_p33_source_approvals\nWHEN NEW.id IS NOT OLD.id OR NEW.proposal_id IS NOT OLD.proposal_id\n OR NEW.actor_id IS NOT OLD.actor_id OR NEW.project_id IS NOT OLD.project_id\n OR NEW.content_hash IS NOT OLD.content_hash OR NEW.base_revision IS NOT OLD.base_revision\n OR NEW.epoch IS NOT OLD.epoch OR NEW.session_hash IS NOT OLD.session_hash\n OR NEW.created_at IS NOT OLD.created_at OR NEW.expires_at IS NOT OLD.expires_at\n OR NEW.request_id IS NOT OLD.request_id\n OR (OLD.used_at IS NOT NULL AND NEW.used_at IS NOT OLD.used_at)\nBEGIN SELECT RAISE(ABORT,'immutable_approval_transition'); END"
+            }
+          ]
+        }
+      ]
+    },
+    "d1": {
+      "version": "Miniflare/D1 forbids sqlite_version(); no native SQLite version inferred",
+      "tables": [
+        {
+          "table": "gpt_p31_memory_revisions",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "memory_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 2
+            },
+            {
+              "cid": 2,
+              "name": "revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 3
+            },
+            {
+              "cid": 3,
+              "name": "project_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "record",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "content_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "rollback_of",
+              "type": "INTEGER",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "project_id",
+              "memory_id",
+              "revision"
+            ],
+            [
+              "project_id",
+              "memory_id",
+              "project_revision"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "p31_memories_no_update",
+              "sql": "CREATE TRIGGER p31_memories_no_update BEFORE UPDATE ON gpt_p31_memory_revisions BEGIN SELECT RAISE(ABORT,'immutable_memory_revision'); END"
+            },
+            {
+              "name": "p31_memories_no_delete",
+              "sql": "CREATE TRIGGER p31_memories_no_delete BEFORE DELETE ON gpt_p31_memory_revisions BEGIN SELECT RAISE(ABORT,'immutable_memory_revision'); END"
+            },
+            {
+              "name": "p06_gpt_p31_memory_revisions_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p31_memory_revisions_no_replace BEFORE INSERT ON \"gpt_p31_memory_revisions\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p31_memory_revisions\" WHERE (\"project_id\"=NEW.\"project_id\" AND \"memory_id\"=NEW.\"memory_id\" AND \"revision\"=NEW.\"revision\") OR (\"project_id\"=NEW.\"project_id\" AND \"memory_id\"=NEW.\"memory_id\" AND \"project_revision\"=NEW.\"project_revision\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p31_proposals",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "memory_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "base_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "base_memory_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "record",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "content_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "request_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "idempotency_key",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 11,
+              "name": "expires_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 12,
+              "name": "rollback_of",
+              "type": "INTEGER",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "id"
+            ],
+            [
+              "actor_id",
+              "project_id",
+              "idempotency_key"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "p31_proposals_no_update",
+              "sql": "CREATE TRIGGER p31_proposals_no_update BEFORE UPDATE ON gpt_p31_proposals BEGIN SELECT RAISE(ABORT,'immutable_proposal'); END"
+            },
+            {
+              "name": "p31_proposals_no_delete",
+              "sql": "CREATE TRIGGER p31_proposals_no_delete BEFORE DELETE ON gpt_p31_proposals BEGIN SELECT RAISE(ABORT,'immutable_proposal'); END"
+            },
+            {
+              "name": "p06_gpt_p31_proposals_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p31_proposals_no_replace BEFORE INSERT ON \"gpt_p31_proposals\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p31_proposals\" WHERE (\"id\"=NEW.\"id\") OR (\"actor_id\"=NEW.\"actor_id\" AND \"project_id\"=NEW.\"project_id\" AND \"idempotency_key\"=NEW.\"idempotency_key\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p31_source_revisions",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "source_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 2
+            },
+            {
+              "cid": 2,
+              "name": "revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 3
+            },
+            {
+              "cid": 3,
+              "name": "record",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "content_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "project_id",
+              "source_id",
+              "revision"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "p31_sources_no_update",
+              "sql": "CREATE TRIGGER p31_sources_no_update BEFORE UPDATE ON gpt_p31_source_revisions BEGIN SELECT RAISE(ABORT,'immutable_source_revision'); END"
+            },
+            {
+              "name": "p31_sources_no_delete",
+              "sql": "CREATE TRIGGER p31_sources_no_delete BEFORE DELETE ON gpt_p31_source_revisions BEGIN SELECT RAISE(ABORT,'immutable_source_revision'); END"
+            },
+            {
+              "name": "p06_gpt_p31_source_revisions_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p31_source_revisions_no_replace BEFORE INSERT ON \"gpt_p31_source_revisions\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p31_source_revisions\" WHERE (\"project_id\"=NEW.\"project_id\" AND \"source_id\"=NEW.\"source_id\" AND \"revision\"=NEW.\"revision\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p31_changes",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "proposal_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "memory_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "content_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "base_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "memory_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "idempotency_key",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "request_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 11,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "id"
+            ],
+            [
+              "actor_id",
+              "project_id",
+              "idempotency_key"
+            ],
+            [
+              "request_id"
+            ],
+            [
+              "proposal_id"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "p31_changes_no_update",
+              "sql": "CREATE TRIGGER p31_changes_no_update BEFORE UPDATE ON gpt_p31_changes BEGIN SELECT RAISE(ABORT,'immutable_change'); END"
+            },
+            {
+              "name": "p31_changes_no_delete",
+              "sql": "CREATE TRIGGER p31_changes_no_delete BEFORE DELETE ON gpt_p31_changes BEGIN SELECT RAISE(ABORT,'immutable_change'); END"
+            },
+            {
+              "name": "p06_gpt_p31_changes_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p31_changes_no_replace BEFORE INSERT ON \"gpt_p31_changes\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p31_changes\" WHERE (\"id\"=NEW.\"id\") OR (\"proposal_id\"=NEW.\"proposal_id\") OR (\"request_id\"=NEW.\"request_id\") OR (\"actor_id\"=NEW.\"actor_id\" AND \"project_id\"=NEW.\"project_id\" AND \"idempotency_key\"=NEW.\"idempotency_key\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p33_source_proposals",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "base_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "record",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "content_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "request_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "idempotency_key",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "expires_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "id"
+            ],
+            [
+              "actor_id",
+              "project_id",
+              "idempotency_key"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "p33_proposals_no_update",
+              "sql": "CREATE TRIGGER p33_proposals_no_update BEFORE UPDATE ON gpt_p33_source_proposals BEGIN SELECT RAISE(ABORT,'immutable_source_proposal'); END"
+            },
+            {
+              "name": "p33_proposals_no_delete",
+              "sql": "CREATE TRIGGER p33_proposals_no_delete BEFORE DELETE ON gpt_p33_source_proposals BEGIN SELECT RAISE(ABORT,'immutable_source_proposal'); END"
+            },
+            {
+              "name": "p06_gpt_p33_source_proposals_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p33_source_proposals_no_replace BEFORE INSERT ON \"gpt_p33_source_proposals\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p33_source_proposals\" WHERE (\"id\"=NEW.\"id\") OR (\"actor_id\"=NEW.\"actor_id\" AND \"project_id\"=NEW.\"project_id\" AND \"idempotency_key\"=NEW.\"idempotency_key\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p33_source_changes",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "proposal_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "content_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "base_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "idempotency_key",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "request_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "id"
+            ],
+            [
+              "actor_id",
+              "project_id",
+              "idempotency_key"
+            ],
+            [
+              "request_id"
+            ],
+            [
+              "proposal_id"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "p33_changes_no_update",
+              "sql": "CREATE TRIGGER p33_changes_no_update BEFORE UPDATE ON gpt_p33_source_changes BEGIN SELECT RAISE(ABORT,'immutable_source_change'); END"
+            },
+            {
+              "name": "p33_changes_no_delete",
+              "sql": "CREATE TRIGGER p33_changes_no_delete BEFORE DELETE ON gpt_p33_source_changes BEGIN SELECT RAISE(ABORT,'immutable_source_change'); END"
+            },
+            {
+              "name": "p06_gpt_p33_source_changes_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p33_source_changes_no_replace BEFORE INSERT ON \"gpt_p33_source_changes\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p33_source_changes\" WHERE (\"id\"=NEW.\"id\") OR (\"proposal_id\"=NEW.\"proposal_id\") OR (\"request_id\"=NEW.\"request_id\") OR (\"actor_id\"=NEW.\"actor_id\" AND \"project_id\"=NEW.\"project_id\" AND \"idempotency_key\"=NEW.\"idempotency_key\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p33_source_events",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "source_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 2
+            },
+            {
+              "cid": 2,
+              "name": "source_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 3
+            },
+            {
+              "cid": 3,
+              "name": "project_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "content_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "change_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "project_id",
+              "source_id",
+              "source_revision"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "p33_events_no_update",
+              "sql": "CREATE TRIGGER p33_events_no_update BEFORE UPDATE ON gpt_p33_source_events BEGIN SELECT RAISE(ABORT,'immutable_source_event'); END"
+            },
+            {
+              "name": "p33_events_no_delete",
+              "sql": "CREATE TRIGGER p33_events_no_delete BEFORE DELETE ON gpt_p33_source_events BEGIN SELECT RAISE(ABORT,'immutable_source_event'); END"
+            },
+            {
+              "name": "p06_gpt_p33_source_events_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p33_source_events_no_replace BEFORE INSERT ON \"gpt_p33_source_events\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p33_source_events\" WHERE (\"project_id\"=NEW.\"project_id\" AND \"source_id\"=NEW.\"source_id\" AND \"source_revision\"=NEW.\"source_revision\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p2_check_receipts",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "request_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "event",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "record",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "record_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "request_id"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "check_receipt_no_update",
+              "sql": "CREATE TRIGGER check_receipt_no_update BEFORE UPDATE ON gpt_p2_check_receipts BEGIN SELECT RAISE(ABORT,'check_receipt_immutable'); END"
+            },
+            {
+              "name": "check_receipt_no_delete",
+              "sql": "CREATE TRIGGER check_receipt_no_delete BEFORE DELETE ON gpt_p2_check_receipts BEGIN SELECT RAISE(ABORT,'check_receipt_immutable'); END"
+            },
+            {
+              "name": "p06_gpt_p2_check_receipts_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p2_check_receipts_no_replace BEFORE INSERT ON \"gpt_p2_check_receipts\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p2_check_receipts\" WHERE (\"request_id\"=NEW.\"request_id\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p2_audit",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "request_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "event",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "outcome",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "request_id"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "gpt_audit_no_update",
+              "sql": "CREATE TRIGGER gpt_audit_no_update BEFORE UPDATE ON gpt_p2_audit BEGIN SELECT RAISE(ABORT,'immutable_audit'); END"
+            },
+            {
+              "name": "gpt_audit_no_delete",
+              "sql": "CREATE TRIGGER gpt_audit_no_delete BEFORE DELETE ON gpt_p2_audit BEGIN SELECT RAISE(ABORT,'immutable_audit'); END"
+            },
+            {
+              "name": "gpt_audit_no_replace",
+              "sql": "CREATE TRIGGER gpt_audit_no_replace BEFORE INSERT ON gpt_p2_audit WHEN EXISTS(SELECT 1 FROM gpt_p2_audit WHERE request_id=NEW.request_id) BEGIN SELECT RAISE(ABORT,'immutable_audit'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_synthetic_execution_fences",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "capability_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "execution_key",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "run_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "lease_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "capability_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "policy_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "authority_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "epoch",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "started_at",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "capability_id"
+            ],
+            [
+              "execution_key"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "gpt_synthetic_execution_fences_no_replace",
+              "sql": "CREATE TRIGGER gpt_synthetic_execution_fences_no_replace BEFORE INSERT ON gpt_synthetic_execution_fences WHEN EXISTS(SELECT 1 FROM gpt_synthetic_execution_fences WHERE capability_id=NEW.capability_id OR execution_key=NEW.execution_key) BEGIN SELECT RAISE(ABORT,'immutable_authority_fence'); END"
+            },
+            {
+              "name": "gpt_synthetic_execution_fences_update",
+              "sql": "CREATE TRIGGER gpt_synthetic_execution_fences_update BEFORE UPDATE ON gpt_synthetic_execution_fences BEGIN SELECT RAISE(ABORT,'immutable_authority_fence'); END"
+            },
+            {
+              "name": "gpt_synthetic_execution_fences_delete",
+              "sql": "CREATE TRIGGER gpt_synthetic_execution_fences_delete BEFORE DELETE ON gpt_synthetic_execution_fences BEGIN SELECT RAISE(ABORT,'immutable_authority_fence'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_synthetic_execution_results",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "capability_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "run_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "lease_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "result_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "authority_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "received_at",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "capability_id"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "gpt_synthetic_execution_results_no_replace",
+              "sql": "CREATE TRIGGER gpt_synthetic_execution_results_no_replace BEFORE INSERT ON gpt_synthetic_execution_results WHEN EXISTS(SELECT 1 FROM gpt_synthetic_execution_results WHERE capability_id=NEW.capability_id) BEGIN SELECT RAISE(ABORT,'immutable_authority_fence'); END"
+            },
+            {
+              "name": "gpt_synthetic_execution_results_update",
+              "sql": "CREATE TRIGGER gpt_synthetic_execution_results_update BEFORE UPDATE ON gpt_synthetic_execution_results BEGIN SELECT RAISE(ABORT,'immutable_authority_fence'); END"
+            },
+            {
+              "name": "gpt_synthetic_execution_results_delete",
+              "sql": "CREATE TRIGGER gpt_synthetic_execution_results_delete BEFORE DELETE ON gpt_synthetic_execution_results BEGIN SELECT RAISE(ABORT,'immutable_authority_fence'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p31_approvals",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "proposal_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "content_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "base_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "epoch",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "session_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "expires_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "used_at",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 11,
+              "name": "request_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "id"
+            ],
+            [
+              "request_id"
+            ],
+            [
+              "proposal_id"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "p06_gpt_p31_approvals_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p31_approvals_no_replace BEFORE INSERT ON \"gpt_p31_approvals\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p31_approvals\" WHERE (\"id\"=NEW.\"id\") OR (\"proposal_id\"=NEW.\"proposal_id\") OR (\"request_id\"=NEW.\"request_id\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            },
+            {
+              "name": "p07_memory_approval_transition",
+              "sql": "CREATE TRIGGER p07_memory_approval_transition BEFORE UPDATE ON gpt_p31_approvals\nWHEN NEW.id IS NOT OLD.id OR NEW.proposal_id IS NOT OLD.proposal_id\n OR NEW.actor_id IS NOT OLD.actor_id OR NEW.project_id IS NOT OLD.project_id\n OR NEW.content_hash IS NOT OLD.content_hash OR NEW.base_revision IS NOT OLD.base_revision\n OR NEW.epoch IS NOT OLD.epoch OR NEW.session_hash IS NOT OLD.session_hash\n OR NEW.created_at IS NOT OLD.created_at OR NEW.expires_at IS NOT OLD.expires_at\n OR NEW.request_id IS NOT OLD.request_id\n OR (OLD.used_at IS NOT NULL AND NEW.used_at IS NOT OLD.used_at)\nBEGIN SELECT RAISE(ABORT,'immutable_approval_transition'); END"
+            }
+          ]
+        },
+        {
+          "table": "gpt_p33_source_approvals",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "proposal_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "actor_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "project_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "content_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "base_revision",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "epoch",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "session_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "expires_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "used_at",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 11,
+              "name": "request_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "id"
+            ],
+            [
+              "request_id"
+            ],
+            [
+              "proposal_id"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "p06_gpt_p33_source_approvals_no_replace",
+              "sql": "CREATE TRIGGER p06_gpt_p33_source_approvals_no_replace BEFORE INSERT ON \"gpt_p33_source_approvals\"\nWHEN EXISTS(SELECT 1 FROM \"gpt_p33_source_approvals\" WHERE (\"id\"=NEW.\"id\") OR (\"proposal_id\"=NEW.\"proposal_id\") OR (\"request_id\"=NEW.\"request_id\"))\nBEGIN SELECT RAISE(ABORT,'immutable_replace'); END"
+            },
+            {
+              "name": "p07_source_approval_transition",
+              "sql": "CREATE TRIGGER p07_source_approval_transition BEFORE UPDATE ON gpt_p33_source_approvals\nWHEN NEW.id IS NOT OLD.id OR NEW.proposal_id IS NOT OLD.proposal_id\n OR NEW.actor_id IS NOT OLD.actor_id OR NEW.project_id IS NOT OLD.project_id\n OR NEW.content_hash IS NOT OLD.content_hash OR NEW.base_revision IS NOT OLD.base_revision\n OR NEW.epoch IS NOT OLD.epoch OR NEW.session_hash IS NOT OLD.session_hash\n OR NEW.created_at IS NOT OLD.created_at OR NEW.expires_at IS NOT OLD.expires_at\n OR NEW.request_id IS NOT OLD.request_id\n OR (OLD.used_at IS NOT NULL AND NEW.used_at IS NOT OLD.used_at)\nBEGIN SELECT RAISE(ABORT,'immutable_approval_transition'); END"
+            }
+          ]
+        }
+      ]
+    },
+    "store": {
+      "recursive_triggers": 1,
+      "tables": [
+        {
+          "table": "events",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "seq",
+              "type": "INTEGER",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "entry_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "body",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "previous",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "seq"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "immutable_event_update",
+              "sql": "CREATE TRIGGER immutable_event_update BEFORE UPDATE ON events BEGIN SELECT RAISE(ABORT,'immutable_event'); END"
+            },
+            {
+              "name": "immutable_event_delete",
+              "sql": "CREATE TRIGGER immutable_event_delete BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT,'immutable_event'); END"
+            },
+            {
+              "name": "events_no_replace",
+              "sql": "CREATE TRIGGER events_no_replace BEFORE INSERT ON events WHEN EXISTS(SELECT 1 FROM events WHERE seq=NEW.seq) BEGIN SELECT RAISE(ABORT,'immutable_event'); END"
+            }
+          ]
+        },
+        {
+          "table": "entries",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "identity",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "request_key",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "data",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "id"
+            ],
+            [
+              "request_key"
+            ],
+            [
+              "identity"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "entries_no_replace",
+              "sql": "CREATE TRIGGER entries_no_replace BEFORE INSERT ON entries WHEN EXISTS(SELECT 1 FROM entries WHERE id=NEW.id OR identity=NEW.identity OR request_key=NEW.request_key) BEGIN SELECT RAISE(ABORT,'immutable_entry_identity'); END"
+            },
+            {
+              "name": "entries_identity_update",
+              "sql": "CREATE TRIGGER entries_identity_update BEFORE UPDATE ON entries WHEN NEW.id IS NOT OLD.id OR NEW.identity IS NOT OLD.identity OR NEW.request_key IS NOT OLD.request_key BEGIN SELECT RAISE(ABORT,'immutable_entry_identity'); END"
+            }
+          ]
+        }
+      ]
+    },
+    "anchor": {
+      "recursive_triggers": 1,
+      "tables": [
+        {
+          "table": "spent",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "identity",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "body",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "identity"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "spent_update",
+              "sql": "CREATE TRIGGER spent_update BEFORE UPDATE ON spent BEGIN SELECT RAISE(ABORT,'immutable_spent'); END"
+            },
+            {
+              "name": "spent_delete",
+              "sql": "CREATE TRIGGER spent_delete BEFORE DELETE ON spent BEGIN SELECT RAISE(ABORT,'immutable_spent'); END"
+            },
+            {
+              "name": "spent_no_replace",
+              "sql": "CREATE TRIGGER spent_no_replace BEFORE INSERT ON spent WHEN EXISTS(SELECT 1 FROM spent WHERE identity=NEW.identity) BEGIN SELECT RAISE(ABORT,'immutable_anchor_record'); END"
+            }
+          ]
+        },
+        {
+          "table": "results",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "capability_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "body",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "capability_id"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "results_update",
+              "sql": "CREATE TRIGGER results_update BEFORE UPDATE ON results BEGIN SELECT RAISE(ABORT,'immutable_anchor_record'); END"
+            },
+            {
+              "name": "results_delete",
+              "sql": "CREATE TRIGGER results_delete BEFORE DELETE ON results BEGIN SELECT RAISE(ABORT,'immutable_anchor_record'); END"
+            },
+            {
+              "name": "results_no_replace",
+              "sql": "CREATE TRIGGER results_no_replace BEFORE INSERT ON results WHEN EXISTS(SELECT 1 FROM results WHERE capability_id=NEW.capability_id) BEGIN SELECT RAISE(ABORT,'immutable_anchor_record'); END"
+            }
+          ]
+        },
+        {
+          "table": "requests",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "request_key",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "backup_hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "request_key"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "requests_update",
+              "sql": "CREATE TRIGGER requests_update BEFORE UPDATE ON requests BEGIN SELECT RAISE(ABORT,'immutable_anchor_record'); END"
+            },
+            {
+              "name": "requests_delete",
+              "sql": "CREATE TRIGGER requests_delete BEFORE DELETE ON requests BEGIN SELECT RAISE(ABORT,'immutable_anchor_record'); END"
+            },
+            {
+              "name": "requests_no_replace",
+              "sql": "CREATE TRIGGER requests_no_replace BEFORE INSERT ON requests WHEN EXISTS(SELECT 1 FROM requests WHERE request_key=NEW.request_key) BEGIN SELECT RAISE(ABORT,'immutable_anchor_record'); END"
+            }
+          ]
+        },
+        {
+          "table": "events",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "sequence",
+              "type": "INTEGER",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "body",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "previous",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "hash",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "sequence"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "event_update",
+              "sql": "CREATE TRIGGER event_update BEFORE UPDATE ON events BEGIN SELECT RAISE(ABORT,'immutable_event'); END"
+            },
+            {
+              "name": "event_delete",
+              "sql": "CREATE TRIGGER event_delete BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT,'immutable_event'); END"
+            },
+            {
+              "name": "events_no_replace",
+              "sql": "CREATE TRIGGER events_no_replace BEFORE INSERT ON events WHEN EXISTS(SELECT 1 FROM events WHERE sequence=NEW.sequence) BEGIN SELECT RAISE(ABORT,'immutable_anchor_record'); END"
+            }
+          ]
+        },
+        {
+          "table": "state",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "id",
+              "type": "INTEGER",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "body",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "id"
+            ]
+          ],
+          "triggers": []
+        }
+      ]
+    },
+    "owner": {
+      "recursive_triggers": 1,
+      "tables": [
+        {
+          "table": "decisions",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "nonce",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "intent",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "expires",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "state",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "capability_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "decision_hash",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "key_pin",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "nonce"
+            ],
+            [
+              "capability_id"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "owner_decision_no_delete",
+              "sql": "CREATE TRIGGER owner_decision_no_delete BEFORE DELETE ON decisions BEGIN SELECT RAISE(ABORT,'immutable_owner_decision'); END"
+            },
+            {
+              "name": "owner_decision_no_replace",
+              "sql": "CREATE TRIGGER owner_decision_no_replace BEFORE INSERT ON decisions WHEN EXISTS(SELECT 1 FROM decisions WHERE nonce=NEW.nonce OR capability_id=NEW.capability_id) BEGIN SELECT RAISE(ABORT,'immutable_owner_decision'); END"
+            },
+            {
+              "name": "owner_decision_transition",
+              "sql": "CREATE TRIGGER owner_decision_transition BEFORE UPDATE ON decisions WHEN\n    NEW.nonce IS NOT OLD.nonce OR NEW.intent IS NOT OLD.intent OR NEW.expires IS NOT OLD.expires OR NEW.key_pin IS NOT OLD.key_pin OR NOT(\n     (NEW.state=OLD.state AND NEW.capability_id IS OLD.capability_id AND NEW.decision_hash IS OLD.decision_hash) OR\n     (OLD.state='PENDING' AND NEW.state IN('CONSUMED','DENIED') AND OLD.capability_id IS NULL AND NEW.capability_id IS NOT NULL AND NEW.decision_hash IS NOT NULL AND length(NEW.capability_id)=32 AND length(NEW.decision_hash)=64) OR\n     (OLD.state IN('PENDING','CONSUMED','DENIED') AND NEW.state='REVOKED' AND NEW.capability_id IS OLD.capability_id AND NEW.decision_hash IS OLD.decision_hash)\n    ) BEGIN SELECT RAISE(ABORT,'immutable_owner_decision'); END"
+            },
+            {
+              "name": "owner_decision_unique_transition",
+              "sql": "CREATE TRIGGER owner_decision_unique_transition BEFORE UPDATE ON decisions\n    WHEN EXISTS(SELECT 1 FROM decisions WHERE nonce<>OLD.nonce AND capability_id=NEW.capability_id)\n    BEGIN SELECT RAISE(ABORT,'immutable_owner_decision'); END"
+            }
+          ]
+        },
+        {
+          "table": "owner_proofs",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "capability_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "nonce",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "intent",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "decision",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "key_pin",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "capability_id"
+            ],
+            [
+              "nonce"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "owner_proofs_update",
+              "sql": "CREATE TRIGGER owner_proofs_update BEFORE UPDATE ON owner_proofs BEGIN SELECT RAISE(ABORT,'immutable_owner_proof'); END"
+            },
+            {
+              "name": "owner_proofs_delete",
+              "sql": "CREATE TRIGGER owner_proofs_delete BEFORE DELETE ON owner_proofs BEGIN SELECT RAISE(ABORT,'immutable_owner_proof'); END"
+            },
+            {
+              "name": "owner_proofs_no_replace",
+              "sql": "CREATE TRIGGER owner_proofs_no_replace BEFORE INSERT ON owner_proofs WHEN EXISTS(SELECT 1 FROM owner_proofs WHERE capability_id=NEW.capability_id OR nonce=NEW.nonce) BEGIN SELECT RAISE(ABORT,'immutable_owner_proof'); END"
+            }
+          ]
+        },
+        {
+          "table": "owner_starts",
+          "columns": [
+            {
+              "cid": 0,
+              "name": "capability_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "body",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "keys": [
+            [
+              "capability_id"
+            ]
+          ],
+          "triggers": [
+            {
+              "name": "owner_starts_update",
+              "sql": "CREATE TRIGGER owner_starts_update BEFORE UPDATE ON owner_starts BEGIN SELECT RAISE(ABORT,'immutable_owner_proof'); END"
+            },
+            {
+              "name": "owner_starts_delete",
+              "sql": "CREATE TRIGGER owner_starts_delete BEFORE DELETE ON owner_starts BEGIN SELECT RAISE(ABORT,'immutable_owner_proof'); END"
+            },
+            {
+              "name": "owner_starts_no_replace",
+              "sql": "CREATE TRIGGER owner_starts_no_replace BEFORE INSERT ON owner_starts WHEN EXISTS(SELECT 1 FROM owner_starts WHERE capability_id=NEW.capability_id) BEGIN SELECT RAISE(ABORT,'immutable_owner_proof'); END"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "command": [
+    "python3",
+    "verify-source.py"
+  ],
+  "cwd_relative_to_package": "sdk-harness",
+  "started_utc": "2026-10-29T13:32:04.806433+00:00",
+  "elapsed_seconds": 0.119,
+  "exit_code": 0,
+  "log_sha256": "b740d268c860fa2397637fd6ff184ed83548f18f1d16224164109ea4fe245697",
+  "command_sha256": "7cc574c8ffbe12abc5f7b4246038ce7fedb6a61a7e5e881913bcf5d9c1c1a39c"
+}

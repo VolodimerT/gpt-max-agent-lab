@@ -1,0 +1,10 @@
+{
+  "scope": "local in-memory Worker bundle only; not original full Core release build/deployment",
+  "esbuild_version": "0.25.12",
+  "builds": 2,
+  "byte_identical": true,
+  "sha256": "8a8e90deba817831e388876b81ab1b7940d58c75133540815804046b4a48ab83",
+  "bytes": 389577,
+  "source_release_attestation_updated": false,
+  "production_changed": false
+}
