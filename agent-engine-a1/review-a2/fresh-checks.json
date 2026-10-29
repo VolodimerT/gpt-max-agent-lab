@@ -1,0 +1,27 @@
+{
+  "patch_exact_base": "c085dea86ff38e70b813d7c4b39d2e9be981a02a",
+  "code_and_test_files_match": 25,
+  "portable_checks": [
+    {
+      "name": "repository-multiple-pr-heads-ci",
+      "exit_code": 0,
+      "log_sha256": "c302255337dbec199a939340af7be1c2dce2f67130540d9663065efc19e375ec"
+    },
+    {
+      "name": "prompt-injection",
+      "exit_code": 0,
+      "log_sha256": "d5d373871f527956dc25f88e9335a29bcaa8f685a4db4723e83053369557b1ea"
+    },
+    {
+      "name": "syntax-reproduction",
+      "exit_code": 0,
+      "log_sha256": "710040e1e0586b3dcc21547765aa1679a5b6e14d6f489ea86c48893778a3cafd"
+    },
+    {
+      "name": "crash-recovery",
+      "exit_code": 0,
+      "log_sha256": "d40d5a711d43d5b934846a5c731a115fb8a712ef5ecf27d75c27a804eaa8ca22"
+    }
+  ],
+  "result": "PASS"
+}

@@ -1,34 +1,32 @@
-# Executed A1.1 validation — 2026-10-29
+# A2 executed validation — 2026-10-29
 
-Tested implementation: **0a26adb01dfe6646d400aa069d8a3db42f1dd821**. Base PR15: **c4040a9a254c46f8f782ed33182a05ee0040de85**. Only agent-engine-a1/ changes. Both original test files are byte-identical: all **57** tests retained, none disabled/skipped.
+Tested implementation bd2eef4ca7c4e736da8c14a549601e9a43133e57; exact base PR17 c085dea86ff38e70b813d7c4b39d2e9be981a02a.
 
-Final: **80/80** standard tests; the **same 80/80** under Python -O; **16/16** separate actual SDK integration tests, zero skips. This is 96 distinct tests, not 176. Eight CLI scenarios are demonstrations. All **15 validator commands** met expected exit codes. Exact argv/exit/log hashes: evidence/a11/release/commands.json. All final log_redacted flags are false.
+102/102 normal tests, same102/102 optimized,16/16 actual SDK tests,zero skips.
+118 distinct tests, not220. Original80 unit and16 SDK tests preserved;22 A2 tests added.
+All15 validate.py commands meet expected exit codes; old8 demos retained,11 additional
+A2 scenarios pass through validate_a2.py. Negative verifier exits are expected4.
+Current command records/raw logs: evidence/a2/release/. A2 traces: evidence/a2/scenarios/.
 
-```sh
-PYTHONDONTWRITEBYTECODE=1 /workspace/gpt-max-a11-sdk-env/bin/python -B validate.py --sdk-root /workspace/gpt-max-a11-sdk-source --output /workspace/gpt-max-a11-artifacts-2026-10-29/release-validation
-```
+Scenarios cover repository/multiple PRs/different HEAD/success and absent CI,
+changed HEAD,incomplete pagination,403,429,injection,synthetic secret,syntax reproduction,
+crash87/new process/calls16, cancellation and revocation after one call.
+Transport-only tests cover all9 operations, blob integrity, receipt tamper, quota,
+request budget, two-page success, wrong CI HEAD, invalid SHA/path, profile downgrade.
 
-README gives portable setup/new paths. Evidence retains actual engineering paths, not a claimed installed user environment.
+SDK uses exact A1.1 pinned source/lock with ScriptedModel, not LLM inference.
+Provider calls zero. A2 scenarios use contract_fixture, not a live connection.
+Current A2 status LIVE_NOT_CONNECTED; Broker SECURITY_HOLD, production unchanged.
 
-| Scenario | Observed result |
-|---|---|
-| Analyst | COMPLETED; 9 tools/Runner runs; 18 actual ScriptedModel requests; scoped RESULT_VERIFIED |
-| Adaptive | COMPLETED; 10 attempts; source error retained, plan v2; Actions gap explicit |
-| Crash recovery | Child exit 87 after 8 calls; new process exit 0; 9 total calls, exactly one report |
-| Denial | BLOCKED; github.merge unregistered; zero calls; verifier exit4 expected |
-| Integrity | Clean accepted; output/checkpoint/source/transcript-rehash changes rejected |
-| Secret | BLOCKED unsafe_output; synthetic secret absent from persisted/exported observation |
-| Mixed | MIXED/incomplete/live_truth UNVERIFIED; offline live-shaped fixture; SDK_NOT_RUN |
-| Cancel/revoke/replay | CANCELLED zero calls; WAITING_APPROVAL one call; completed replay adds zero |
+Development failures/interrupted attempts are retained under development-logs/:
+initial duplicated cwd wrote no source; first demo exported Store instead of Runtime;
+DAG replay initially combined expansions and failed plan-version verification;
+checkpoint/history duplication caused bounded payload failure, fixed by retaining
+observations once in the journal and compact report receipts; projection initially
+referenced a removed output field, fixed before final validation. Failing logs are
+historical, not extra PASS counts. Earlier A1.1 evidence is baseline history.
 
-Five completed exports pass the sole verifier. Denial/secret/cancel/revoke exports require exit4. Checkpoint-only check on a blocked task returns CHECKPOINT_VALID and RESULT_NOT_EVALUATED: no result acceptance.
-
-SDK source 0dc4cf152bff1f50bdc0e41f28808563406545b2 / 0.24.0, exact requirements.lock, Python3.12.14 Linux. Its 16 tests exercise actual Runner/function calls, prior observations and goal binding, adaptation, wrong operation/hash, false model success, synthetic secrets, network denial, source tamper, profile downgrade, crash/reconciliation, cancellation/revocation. Actual model inputs/output hashes/counts are persisted. Provider calls zero; Broker remains SECURITY_HOLD. Temporary SDK source mutations are restored; SDK tests and demos run sequentially.
-
-New unit regressions cover known credentials/encodings, bounded/deep/cyclic data, outputs/exceptions/CLI secrecy, goal/plan changes, mutable-anchor replacement with retained initial seal, full DB/local rehash, missing seal, per-run nonce separation, export injection, metadata, falsey real-port no-fallback and source-profile substitution. Existing tests preserve scope/budgets, recovery/manual decisions, optimistic versions and executor exclusion.
-
-Historical PR15 evidence is outside evidence/a11/. development-logs/ preserves failed/interrupted attempts, not extra PASS counts. SDK smoke context-budget failures led to bounded observation projection; wrapped SDK exception classification failures led to domain error preservation. Current acceptance uses release/ only.
-
-source-manifest.json identifies current source/upstream pins. SHA256SUMS covers files except itself and review/ to avoid ZIP recursion; review/artifact.json seals ZIP separately. No runtime DB, private key/provider credential or user memory included. Synthetic credential probes in source tests are intentional.
-
-Limits: original independent QA markdown unavailable; supplied QA-01–QA-05 used. No independent security approval, live GitHub result, paid model run, owner-device proof, full original Core regression or production integration is claimed. P0.7 full-Core source blocker remains separate.
+Reproduce: README/A2-README.md. validate.py with prepared pinned SDK and
+validate_a2.py are sequential offline lab validation, no Actions or paid provider.
+No independent security acceptance, target tests, actual GitHub live analysis,
+full Core regression, real owner/device approval or Android connection is claimed.

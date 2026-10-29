@@ -3,7 +3,7 @@ from datetime import datetime,timezone
 from .contracts import Denied,digest,ensure_safe
 
 SOURCE_FORMAT='gptmax.a11.source.v1'
-PROFILES={'fixture_only','local_fixture_file','local_state','local_evidence','live_read_only','UNVERIFIED'}
+PROFILES={'fixture_only','local_fixture_file','local_state','local_evidence','contract_fixture','live_read_only','UNVERIFIED'}
 COMPLETENESS={'COMPLETE','PARTIAL','UNVERIFIED'}
 
 def utc_now():return datetime.now(timezone.utc).isoformat()
@@ -40,7 +40,7 @@ def validate_source(output):
   stamp=datetime.fromisoformat(p['observed_at'])
   if stamp.tzinfo is None:raise ValueError()
  except ValueError:raise Denied('source_timestamp') from None
- if p['profile'] in {'fixture_only','local_fixture_file'} and not p['uri'].startswith('fixture://'):raise Denied('fixture_uri')
+ if p['profile'] in {'fixture_only','contract_fixture','local_fixture_file'} and not p['uri'].startswith('fixture://'):raise Denied('fixture_uri')
  if p['profile']=='live_read_only' and not p['uri'].startswith('https://api.github.com/repos/'):raise Denied('live_source_uri')
  if not isinstance(output.get('binding'),dict):raise Denied('source_binding_missing')
  return p
@@ -48,7 +48,7 @@ def validate_source(output):
 def source_summary(observations):
  profiles=sorted({x['output']['provenance']['profile'] for x in observations})
  live='live_read_only' in profiles
- fixture=bool(set(profiles)&{'fixture_only','local_fixture_file'})
+ fixture=bool(set(profiles)&{'fixture_only','contract_fixture','local_fixture_file'})
  incomplete=any(x['output']['provenance']['completeness']!='COMPLETE' for x in observations)
  status='MIXED' if live and fixture else 'UNVERIFIED' if incomplete or 'UNVERIFIED' in profiles else 'LIVE_OBSERVED' if live else 'FIXTURE_ONLY'
  return {'status':status,'profiles':profiles,'live_truth':'UNVERIFIED','complete':not incomplete}

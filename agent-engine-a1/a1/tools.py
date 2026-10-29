@@ -6,6 +6,7 @@ import re
 import sqlite3
 import urllib.error
 import urllib.request
+from .github_trusted import CONTRACTS,validate_receipt
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
@@ -34,7 +35,8 @@ class ToolSpec:
                'items':list,'source':str,'profile':str,'revision':int if self.operation.startswith('tasks.') else str}
         if any(type(value[k]) is not types[k] for k in self.output_fields):raise Denied('output_type')
         if 'sha256' in value and not re.fullmatch('[a-f0-9]{64}',value['sha256']):raise Denied('output_hash_format')
-        if self.operation.startswith('github.'):
+        if self.operation.startswith('github.') and self.operation not in CONTRACTS:
+
             op=self.operation.split('.')[1]
             fields={'branches':{'name':str,'sha':str},'prs':{'number':int,'head':str,'state':str,'draft':bool,'url':str},
                     'commits':{'sha':str,'url':str},'ci':{'head_sha':str,'status':str},
@@ -57,6 +59,8 @@ SPECS = {
     ]
 }
 
+
+SPECS.update({op:ToolSpec(op,op,{'repository':str,**schema},frozenset({'items','source','revision','profile'})) for op,schema in CONTRACTS.items()})
 
 def read_confined(root: Path, relative: str, limit=65536) -> bytes:
     """Use dirfd + NOFOLLOW at each component; reject symlink races and special files."""
@@ -161,10 +165,10 @@ class Tools:
     def _decorate(self,operation,value,call_id,*,observed_at=None):
         raw=payload(value);ensure_safe(raw,'unsafe_output')
         if operation.startswith('github.'):
-            expected='live_read_only' if self.github is not None else 'fixture_only'
+            expected=('contract_fixture' if getattr(self.github,'transport_kind',None)=='contract_fixture' else 'live_read_only') if self.github is not None else 'fixture_only'
             if raw.get('profile')!=expected:raise Denied('source_profile_substitution')
             if raw.get('source')!='https://github.com/'+REPO:raise Denied('source_uri_scope')
-            profile=expected;uri=('https://api.github.com/repos/' if self.github is not None else 'fixture://')+REPO+'/'+operation.split('.')[1]
+            profile=expected;uri=('https://api.github.com/repos/' if profile=='live_read_only' else 'fixture://')+REPO+'/'+operation.split('.')[1]
         elif operation=='memory.read':profile='fixture_only';uri='fixture://permitted-memory'
         elif operation=='file.read':profile='local_fixture_file';uri='fixture://project/'+raw['path']
         elif operation.startswith('tasks.'):profile='local_state';uri='local://tasks/'+self.task_id
@@ -185,7 +189,11 @@ class Tools:
         if operation.startswith('github.'):
             if args['repository']!=REPO: raise Denied('repository_scope')
             op=operation.split('.')[1]
-            if self.github is not None: value=self.github.read(op)
+            if operation in CONTRACTS:
+                if self.github is None or not hasattr(self.github,'call'):raise Denied('trusted_transport_required')
+                receipt=validate_receipt(operation,args,self.github.call(operation,args))
+                value={'items':[receipt],'source':'https://github.com/'+REPO,'revision':receipt['revision'],'profile':('contract_fixture' if self.github.transport_kind=='contract_fixture' else 'live_read_only'),'completeness':'PARTIAL' if 'patches_complete' in receipt['data'] and not receipt['data']['patches_complete'] else 'COMPLETE'}
+            elif self.github is not None: value=self.github.read(op)
             else: value=self.fixture[op]
         elif operation=='memory.read': value=self.fixture['memory']
         elif operation=='file.read':

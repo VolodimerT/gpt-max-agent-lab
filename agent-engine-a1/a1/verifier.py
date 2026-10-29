@@ -31,7 +31,8 @@ def verify(store,project:Path):
         baseline=Planner().plan(state['goal'],authority)
         allowed_required=baseline.required[:]
         if any(s.id=='ci_alternative' for s in plan.steps):allowed_required=['ci_alternative' if x=='ci' else x for x in allowed_required]
-        require(plan.required==allowed_required,'mandatory_coverage_changed')
+        research=authority.get('workflow')=='a2_research'
+        if not research:require(plan.required==allowed_required,'mandatory_coverage_changed')
         require(plan.version==len(state['plan_history']),'plan_history_version')
         require(state['plan_history'][0]==baseline.data(),'initial_plan_changed')
         bodies=[json.loads(x['body']) for x in store.events()]
@@ -63,6 +64,18 @@ def verify(store,project:Path):
         expected_plan=Planner().plan(state['goal'],authority)
         if 'ci_alternative' in plan.required:
             Planner().replan(expected_plan,next(s for s in expected_plan.steps if s.id=='ci'))
+        if research:
+            from .provenance import plan_contract
+            for body in bodies:
+                if body['event']!='tool_observation':continue
+                observation=body['data']
+                candidate=next((x for x in expected_plan.steps if x.id==observation['step_id']),None)
+                require(candidate is not None,'research_unplanned_step')
+                candidate.status='done';candidate.observation={'output':observation['output'],'output_hash':observation['output_hash']};candidate.call_id=observation['call_id']
+                if Planner().expand(expected_plan):
+                    require(plan_contract(expected_plan)==plan_contract(state['plan_history'][expected_plan.version-1]),'research_expansion_history')
+            require(plan.required==expected_plan.required,'mandatory_coverage_changed')
+            require(plan.version==expected_plan.version,'research_plan_version')
         require([s.id for s in plan.steps]==[s.id for s in expected_plan.steps],'plan_step_set')
         for actual,expected_step in zip(plan.steps,expected_plan.steps):
             for field in ('operation','depends_on','mandatory','evidence'):
@@ -83,10 +96,14 @@ def verify(store,project:Path):
                 require(observation_seq[dep_step.call_id]<intent_seq[s.call_id],'dependency_execution_order')
             source=ob['output']['provenance'];output=payload(ob['output'])
             if s.operation.startswith('github.'):
+                from .github_trusted import CONTRACTS,validate_receipt
+                if s.operation in CONTRACTS:
+                    require(len(output['items'])==1,'api_receipt_count')
+                    validate_receipt(s.operation,s.inputs,output['items'][0])
                 require(s.inputs['repository']==REPO,'tool_repository')
                 require(output['profile']==authority['execution_profile'],'source_profile')
                 require(source['profile']==output['profile'],'source_profile_substitution')
-                prefix='fixture://' if output['profile']=='fixture_only' else 'https://api.github.com/repos/'
+                prefix='fixture://' if output['profile'] in ('fixture_only','contract_fixture') else 'https://api.github.com/repos/'
                 require(source['uri']==prefix+REPO+'/'+s.operation.split('.')[1],'source_uri_binding')
                 if authority['execution_profile']=='fixture_only':require(output==fixture[s.operation.split('.')[1]],'fixture_source_mismatch')
             elif s.operation=='memory.read':

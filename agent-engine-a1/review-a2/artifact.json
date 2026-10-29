@@ -1,0 +1,30 @@
+{
+  "base": "c085dea86ff38e70b813d7c4b39d2e9be981a02a",
+  "payload_commit": "23693f927ada9a881b4bc81067c0ab0e7c8ea19c",
+  "tested_implementation": "bd2eef4ca7c4e736da8c14a549601e9a43133e57",
+  "live_status": "LIVE_NOT_CONNECTED",
+  "broker": "SECURITY_HOLD",
+  "engine_pin": "801e4f518d84ccf2c907726849b7769695ca6dec675dc9b0eca98848e86cfeda",
+  "tests": {
+    "normal": 102,
+    "optimized_same_suite": 102,
+    "sdk": 16,
+    "a2_scenarios": 11,
+    "skips": 0
+  },
+  "scope": "exact current agent-engine-a1 source/docs/evidence excluding historical review binaries; synthetic data only",
+  "zip_name": "GPT-MAX-A2-TRUSTED-TOOLS.zip",
+  "sha256": "bf8d04f8cd3fae093c37085c50a1535d6cacdda79b88cc694bc8500c012c90bc",
+  "bytes": 1059209,
+  "files": 486,
+  "repeat_export_identical": true,
+  "fresh_unpack": {
+    "unit_tests": 102,
+    "skips": 0,
+    "not_extra_distinct_tests": true,
+    "unit_log_sha256": "c6873e145720a717b4b6504bb5c725d8517a3ea09a42f7bf7350cd38234668cd",
+    "portable_exports": 4,
+    "source_patch_files_matched": 25,
+    "patch_exact_base_applies": true
+  }
+}

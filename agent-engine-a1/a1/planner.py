@@ -21,6 +21,9 @@ class Planner:
         if re.search(r'\b(?:deploy|merge|delete|push|dispatch)\b|разверн|удали|объедини',goal,re.I): raise Denied('goal_outside_read_only_scope')
         targets=re.findall(r'\b[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\b',goal)
         if any(t!=REPO for t in targets): raise Denied('repository_scope')
+        if authority.get('workflow')=='a2_research':
+            steps=[Step('repository','github.repository.read',{'repository':REPO},[],'repository identity'),Step('open_prs','github.pull_requests.list',{'repository':REPO},['repository'],'open PR heads'),Step('report','evidence.write',{'report':{}},['open_prs'],'source-bound research report')]
+            plan=Plan(1,digest(authority),steps,[x.id for x in steps]);plan.validate(SPECS);return plan
         repo={'repository':REPO}
         steps=[
             Step('context','memory.read',{},[],'permitted context with revision'),
@@ -42,6 +45,14 @@ class Planner:
         for step in steps:step.depends_on=[d for d in step.depends_on if d not in omit]
         plan=Plan(1,digest(authority),steps,[s.id for s in steps]);plan.validate(SPECS);return plan
 
+    def expand(self,plan):
+        """Deterministic observation-dependent DAG expansion, bounded to two PRs.
+
+        A report cannot ignore PR overflow: it records an explicit coverage gap.
+        """
+        from .research import expansion
+        return expansion(plan)
+
     def replan(self,plan,failed):
         if failed.operation!='github.ci' or any(s.id=='ci_alternative' for s in plan.steps): return None
         failed.status='superseded'
@@ -55,6 +66,9 @@ class Planner:
 
 
 def make_report(goal,steps):
+    if any(s.id=='open_prs' for s in steps):
+        from .research import report
+        return report(goal,steps)
     observations=[{'step_id':s.id,'operation':s.operation,'output':s.observation['output'],
                    'output_hash':s.observation['output_hash'],'call_id':s.call_id}
                   for s in steps if s.status=='done' and s.operation not in ('evidence.write','tasks.set')]
