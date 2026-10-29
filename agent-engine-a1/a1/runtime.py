@@ -4,7 +4,7 @@ import json
 import signal
 import time
 from pathlib import Path
-from .contracts import FORMAT, REPO, State, Limits, Denied, SourceError, IntegrityError, canonical, digest, sha, safe, plan_from
+from .contracts import FORMAT, REPO, State, Limits, Denied, SourceError, IntegrityError, canonical, digest, sha, safe, plan_from, error_code
 from .tools import SPECS, Tools, atomic_json, read_confined
 from .planner import Planner, make_report, goal_spec
 from .storage import Store
@@ -144,7 +144,7 @@ class Runtime:
                     output=tools.invoke(step.operation,step.inputs,step.call_id)
                     self._check_sources(state)
                     if self.hook:self.hook('effect_before_checkpoint',state)
-                except (SourceError,Denied,TimeoutError,IntegrityError) as e: error=e
+                except (SourceError,Denied,TimeoutError,IntegrityError) as e: error=type(e)(error_code(e))
                 except Exception: error=SourceError('tool_internal_error')
                 finally:
                     signal.setitimer(signal.ITIMER_REAL,0);signal.signal(signal.SIGALRM,old_handler)

@@ -9,7 +9,7 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
-from .contracts import BASE, REPO, Denied, SourceError, canonical, digest, safe, sha
+from .contracts import BASE, REPO, Denied, SourceError, canonical, digest, safe, sha, ensure_safe
 
 @dataclass(frozen=True)
 class ToolSpec:
@@ -77,6 +77,7 @@ def read_confined(root: Path, relative: str, limit=65536) -> bytes:
 
 
 def atomic_json(path: Path, value):
+    ensure_safe(value,'unsafe_persistence')
     if path.parent.is_symlink():raise Denied('write_directory_symlink')
     path.parent.mkdir(parents=True,exist_ok=True)
     temp=path.with_name(path.name+'.tmp')
