@@ -498,20 +498,24 @@
       "git_blob": "a1647572dc0421062ca0269e0c46af4cbe86c018"
     },
     "verify-source.py": {
-      "sha256": "96a0da94adc0bbc73aff4095d56f0629096530651921833c3b004e038aa91951",
-      "git_blob": "56d59c8e1a9e789db62d2a9a7fc84a4c82133ce2"
+      "sha256": "d03db9b7c77ef632e3d2c1e8bb271add756a69a939cf29f925609febb4250fe7",
+      "git_blob": "79573a43e7769ca66bacf07f859e3a1ba4c4e795"
     },
     "CORE-COMPATIBILITY.md": {
       "sha256": "fd9ce532219037265de270cbe030c2fe89e69301f797df11b47ee6f93969dc77",
       "git_blob": "c22c79b387bae45737212057304f25960fb79c1b"
     },
     "test/source-verifier.test.mjs": {
-      "sha256": "e23d7210ec857b35b5606503eaa1fe57d0a927eaaf260d94542fcb05d8fda4d4",
-      "git_blob": "c2853eeefdc3059944ddd4a85e6cfda278cf5036"
+      "sha256": "5054786f488167dbb92a905cfc7e94f155148e21334966f6d44e38e07106d79d",
+      "git_blob": "c00b9222cb3497e8ae2df8a838d21b45f05d9fd9"
     },
     "REVIEW-FOLLOWUP.md": {
       "sha256": "e8c536204279dbab2a3d4f6185713da7b65042f00c7d67f1a1eda08aef1a1d1e",
       "git_blob": "126b858a2cef860b0c81a905c1b04613498dc13c"
+    },
+    "REVIEW-CLOSURE.md": {
+      "sha256": "29df48cc512c2dcfa43d89f683dba2359b14368203e6b9f75e0e5efbf74f3673",
+      "git_blob": "a7e7e6b742329b909506ed5c79f67dafb9643054"
     }
   },
   "source_provenance": {

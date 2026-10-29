@@ -3,11 +3,11 @@
   "core_candidate": "eafd75c9243c12657255564cabdf3642b0ac8dbe",
   "lab_base": "6752f88364a8719c3ca9532b5682211b8279992b",
   "package_tests": {
-    "passed": 55,
+    "passed": 63,
     "failed": 0,
     "skipped": 0,
     "concurrency": 2,
-    "log": "evidence/review-tests.log"
+    "log": "evidence/closure-tests.log"
   },
   "baseline_package_tests": {
     "passed": 32,
@@ -18,7 +18,7 @@
   "sandbox_attempt": "Initial network-isolated baseline invocation did not complete; not counted as PASS. Successful runs required host loopback access for Miniflare/mTLS.",
   "runtime_files": 63,
   "source_entries": 78,
-  "package_manifest_sha256": "ae5b0e833f4131076180c2fb7c641fac1795416b2bfd60f81f680c918077d573",
+  "package_manifest_sha256": "e86b7cb6ebe7f2a23a93382b8b0509114051357977d147ea3f42260eac48f79b",
   "source_check": {
     "status": "PASS_ARCHIVE_SOURCE_BYTES",
     "candidate": "eafd75c9243c12657255564cabdf3642b0ac8dbe",
@@ -89,5 +89,27 @@
     "restricted_sandbox_attempt": "Node child spawning denied with EPERM; not counted as PASS",
     "source_check_log": "evidence/review-source-check.log",
     "package_check_log": "evidence/review-package-check.log"
+  },
+  "optimization_fix_package_tests": {
+    "passed": 55,
+    "failed": 0,
+    "skipped": 0,
+    "concurrency": 2,
+    "log": "evidence/review-tests.log"
+  },
+  "closure_followup": {
+    "reviewed_commit": "51bfcf94eb65ab6d1071c217a4bbc41f9ef1b8c3",
+    "independent": false,
+    "finding": "Empty files manifest incorrectly passed standalone source verifier with zero comparisons and hardcoded lock count",
+    "fix": "Require exact runtime manifest/disk closure, no symlinks, fixed Core/archive provenance, historical archive hash, and measured counts",
+    "added_regressions": 8,
+    "python_modes": [
+      "normal",
+      "-O",
+      "PYTHONOPTIMIZE=1"
+    ],
+    "runtime_snapshots_changed": false,
+    "source_check_log": "evidence/closure-source-check.log",
+    "package_check_log": "evidence/closure-package-check.log"
   }
 }
