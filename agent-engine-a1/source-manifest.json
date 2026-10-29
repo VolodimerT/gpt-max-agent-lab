@@ -1,0 +1,28 @@
+{
+  "format": "gptmax.a1.source-manifest.v1",
+  "runtime_source_sha256": "d0395245e524d241084a5eb1faa7be360c97a1ddd71296da3532102897255eb2",
+  "files": {
+    ".gitignore": "84b10a8c4c0f56f3877d2bc3c64eb61458b42e33aba27fef186fa1577098a6b9",
+    "README.md": "eed64a88b95f1ac6e519e95ea9ca4cb95b9d179f63fd3b2a54be03b67086edc4",
+    "a1/__init__.py": "90cc935fe3acc19487ffa339285d2d3e7c52da44d6ad0299bd4cbffc4b620e08",
+    "a1/__main__.py": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
+    "a1/cli.py": "69a765cea02d6b6d5d34ad82f27dd4b3538e85c023cb6032ad189d352e10fca2",
+    "a1/contracts.py": "7fe10993adc8b43601328a6c2f02b74b63cf5821c61b271c46d8920596de2c08",
+    "a1/evidence.py": "8d031e19084127465e537f3e8c248a7a991f5dd85146a3af2c310269f8ef4b1c",
+    "a1/offline.py": "a143e4ae3948682a8d2bf0662316e919f1ea81bd7d88c2c6c7060a5e108dfb20",
+    "a1/planner.py": "46845476fa409d9ac2e8e5963ef84a8dec39f873a9081e29b7c078a2bcc54595",
+    "a1/runtime.py": "938997b7f8978dbb2fba7749e8a0bc8e3a27ca9d89aad477fc26755bc9200798",
+    "a1/sdk.py": "7ac3eae5fd01e14ec9b376433f8a1f365eb2ebb9b8a51efa4d60141ba0374e86",
+    "a1/store.py": "ffe01efef0a06a5123ab94d153731cfab8c3acc1561951add352be8917316934",
+    "a1/tools.py": "53d237a22e4395f59b1b844baa4ff7cc378640fb5d7354f6390fc5683b8bb771",
+    "a1/verifier.py": "0e8fa21c637ed1980c184d274ee4c4fc708888fd49632c9e2b378725bd792fc6",
+    "demo.py": "ce330477b2dcd3a6b79f4f42fa854e504997b823d4849dc12c54f92b3c820bf1",
+    "fixtures/a.json": "2c8503e0342f1defe0e2cdca51cfbbd7c6a83bf2697ce14a48d389db6eb4b7c5",
+    "fixtures/b.json": "d34505cd49e3682f9642885b98e9e12a0c495b3f9a84b211d8a4794e65b19f36",
+    "fixtures/c.json": "d2a179f29f6c8a13035ad5e4d4f41a634f94b2c5d17c6625a39068eb5a924048",
+    "provenance.json": "53c471d996db486504093636599ea72b7f6847f9e56ccadaf6cfae336a7e0961",
+    "requirements.lock": "92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9",
+    "sdk-source.json": "08d64e80e62c199b8f25fdd3081f68153aa0fa77ed6cfb77c0f57d5c73cecb21",
+    "tests/test_engine.py": "3223179a6c6d5b46b10cdee2b5fa5832d99c0fb4ef1cd7e01f6d55194c6a3202"
+  }
+}

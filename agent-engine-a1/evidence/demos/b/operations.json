@@ -1,0 +1,169 @@
+[
+  {
+    "arguments": {
+      "step_id": "repo"
+    },
+    "call_id": "a1_48d3975ee17644139981cad8ee773bd0",
+    "evidence_hash": "5c3ef50b2d04136222fb36a808e7ca0af4660a4ccd5177ea6ec3161adf135b8a",
+    "finished_at": 1793280403.2545831,
+    "id": "a54f8a20f0ac49a7a3d93237ece3f30f",
+    "observation": {
+      "arguments": {
+        "step_id": "repo"
+      },
+      "data": {
+        "has_prs": true,
+        "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "synthetic-project"
+      },
+      "source": {
+        "classification": "synthetic_fixture",
+        "content_hash": "397589bc6670076491edaea35e7361bae5f9c2540dc1f30f729dd6facd20f06c",
+        "fixture_hash": "2c0d42c27cc369c8b00e41a0be0635758a8d8440165139631c0fb63a50590b09",
+        "selector": "repository",
+        "uri": "fixture://2c0d42c27cc369c8b00e41a0be0635758a8d8440165139631c0fb63a50590b09/repository"
+      },
+      "status": "ok",
+      "tool": "repository_status"
+    },
+    "started_at": 1793280403.2529564,
+    "state": "RECEIVED",
+    "task_id": "demo-b",
+    "tool": "repository_status",
+    "verification": "VERIFIED"
+  },
+  {
+    "arguments": {
+      "step_id": "prs"
+    },
+    "call_id": "a1_7035c1dd24524b2694fbabcf004e79a8",
+    "evidence_hash": "e66c774d60f65ce4aa620d78a9030e0ddabe28aa66c922fd2f80af2ed9e4537c",
+    "finished_at": 1793280403.2720013,
+    "id": "afb2a924f6aa4ec588f8b7346ecd0dd3",
+    "observation": {
+      "arguments": {
+        "step_id": "prs"
+      },
+      "data": {
+        "items": [
+          {
+            "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "number": 7,
+            "state": "open",
+            "title": "Fixture change"
+          }
+        ]
+      },
+      "source": {
+        "classification": "synthetic_fixture",
+        "content_hash": "d43c2e55866de03a06e2917213f7f0d5c985bfbe76a6f7ef571490c0ebf6a207",
+        "fixture_hash": "2c0d42c27cc369c8b00e41a0be0635758a8d8440165139631c0fb63a50590b09",
+        "selector": "pull_requests",
+        "uri": "fixture://2c0d42c27cc369c8b00e41a0be0635758a8d8440165139631c0fb63a50590b09/pull_requests"
+      },
+      "status": "ok",
+      "tool": "pull_requests"
+    },
+    "started_at": 1793280403.2698545,
+    "state": "RECEIVED",
+    "task_id": "demo-b",
+    "tool": "pull_requests",
+    "verification": "VERIFIED"
+  },
+  {
+    "arguments": {
+      "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "step_id": "ci"
+    },
+    "call_id": "a1_839aa0744402417c994d78d6a93ab4da",
+    "evidence_hash": "0ca1388951af40b06157a7e435fe6dc35860c5dc54dda4ffe5dd7616b35a8600",
+    "finished_at": 1793280403.2895198,
+    "id": "497e9132a4034b0b86d1dc77b3d93562",
+    "observation": {
+      "arguments": {
+        "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "step_id": "ci"
+      },
+      "data": null,
+      "source": {
+        "classification": "synthetic_fixture",
+        "content_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "fixture_hash": "2c0d42c27cc369c8b00e41a0be0635758a8d8440165139631c0fb63a50590b09",
+        "selector": "ci/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "uri": "fixture://2c0d42c27cc369c8b00e41a0be0635758a8d8440165139631c0fb63a50590b09/ci/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "status": "unavailable",
+      "tool": "ci_status"
+    },
+    "started_at": 1793280403.2869365,
+    "state": "RECEIVED",
+    "task_id": "demo-b",
+    "tool": "ci_status",
+    "verification": "UNVERIFIED"
+  },
+  {
+    "arguments": {
+      "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "step_id": "commits"
+    },
+    "call_id": "a1_5046315124264b4db63f58b3d92ac9ad",
+    "evidence_hash": "78ef0011f0865850b1672470d3e2f3b561c19f421269165d406eace89fe2f7da",
+    "finished_at": 1793280403.3125906,
+    "id": "52bc67511dd042349167898bfa04881a",
+    "observation": {
+      "arguments": {
+        "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "step_id": "commits"
+      },
+      "data": {
+        "message": "Synthetic fixture commit; not a real repository result",
+        "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "source": {
+        "classification": "synthetic_fixture",
+        "content_hash": "4cf95c6e7fb131c2eff12ad4260c6e79ee83e974dad2a91316912c697fa7c236",
+        "fixture_hash": "2c0d42c27cc369c8b00e41a0be0635758a8d8440165139631c0fb63a50590b09",
+        "selector": "commits/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "uri": "fixture://2c0d42c27cc369c8b00e41a0be0635758a8d8440165139631c0fb63a50590b09/commits/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "status": "ok",
+      "tool": "commits"
+    },
+    "started_at": 1793280403.309922,
+    "state": "RECEIVED",
+    "task_id": "demo-b",
+    "tool": "commits",
+    "verification": "VERIFIED"
+  },
+  {
+    "arguments": {
+      "key": "review_context",
+      "step_id": "memory"
+    },
+    "call_id": "a1_60881eef274041b8a238213ca54f03f1",
+    "evidence_hash": "03061990c37671a086c08dde0eb6d05cb40c51d3d09e16d34e46fdc774af3b47",
+    "finished_at": 1793280403.3393257,
+    "id": "bfa7f29f0f2d45aaa72ab12f56cd1c77",
+    "observation": {
+      "arguments": {
+        "key": "review_context",
+        "step_id": "memory"
+      },
+      "data": "CI is a required independent source. Commit metadata cannot establish CI success.",
+      "source": {
+        "classification": "synthetic_fixture",
+        "content_hash": "58c8088c7cb75e8c1c3820b301307ff96a41f7fbfcc581786098ba27612ec192",
+        "fixture_hash": "2c0d42c27cc369c8b00e41a0be0635758a8d8440165139631c0fb63a50590b09",
+        "selector": "memory/review_context",
+        "uri": "fixture://2c0d42c27cc369c8b00e41a0be0635758a8d8440165139631c0fb63a50590b09/memory/review_context"
+      },
+      "status": "ok",
+      "tool": "project_memory"
+    },
+    "started_at": 1793280403.3360963,
+    "state": "RECEIVED",
+    "task_id": "demo-b",
+    "tool": "project_memory",
+    "verification": "VERIFIED"
+  }
+]

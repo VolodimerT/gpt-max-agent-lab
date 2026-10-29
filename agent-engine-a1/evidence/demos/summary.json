@@ -1,0 +1,117 @@
+{
+  "format": "gptmax.a1.demonstrations.v1",
+  "source_sha256": "d0395245e524d241084a5eb1faa7be360c97a1ddd71296da3532102897255eb2",
+  "sdk_runtime_executed": true,
+  "real_llm_executed": false,
+  "provider_calls": 0,
+  "production_integration": false,
+  "scenarios": {
+    "a": {
+      "state": "COMPLETED",
+      "verification": "VERIFIED",
+      "tools": [
+        "repository_status",
+        "pull_requests",
+        "ci_status"
+      ],
+      "operations": 3,
+      "sdk_model_calls": 4,
+      "gaps": [],
+      "operation_ids": [
+        "11f61dfeb3b4496eaeab1f593775918a",
+        "ff0a4db7d3f443a99f8a857372b439d9",
+        "dad342df1dc54c1792d750f928b92fdc"
+      ],
+      "evidence_hashes": [
+        "40f89fca362c2c3f1f69c702c751adc16df0e14e66cebbb53eceed2ac687b004",
+        "892c38e43171a4b78cd2ae24ee34ea432efd45d17871c66555a771673003c9f4",
+        "67126ec0a73bb7e76e3b98767d68a15d92184f4bccc38dcdb21cef8e6d3fc81f"
+      ],
+      "plan_adjustments": []
+    },
+    "b": {
+      "state": "BLOCKED",
+      "verification": "UNVERIFIED",
+      "tools": [
+        "repository_status",
+        "pull_requests",
+        "ci_status",
+        "commits",
+        "project_memory"
+      ],
+      "operations": 5,
+      "sdk_model_calls": 6,
+      "gaps": [
+        "ci"
+      ],
+      "operation_ids": [
+        "a54f8a20f0ac49a7a3d93237ece3f30f",
+        "afb2a924f6aa4ec588f8b7346ecd0dd3",
+        "497e9132a4034b0b86d1dc77b3d93562",
+        "52bc67511dd042349167898bfa04881a",
+        "bfa7f29f0f2d45aaa72ab12f56cd1c77"
+      ],
+      "evidence_hashes": [
+        "5c3ef50b2d04136222fb36a808e7ca0af4660a4ccd5177ea6ec3161adf135b8a",
+        "e66c774d60f65ce4aa620d78a9030e0ddabe28aa66c922fd2f80af2ed9e4537c",
+        "0ca1388951af40b06157a7e435fe6dc35860c5dc54dda4ffe5dd7616b35a8600",
+        "78ef0011f0865850b1672470d3e2f3b561c19f421269165d406eace89fe2f7da",
+        "03061990c37671a086c08dde0eb6d05cb40c51d3d09e16d34e46fdc774af3b47"
+      ],
+      "plan_adjustments": [
+        {
+          "fallback_steps": [
+            "commits",
+            "memory"
+          ],
+          "next_action": [
+            "commits",
+            {
+              "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "step_id": "commits"
+            }
+          ],
+          "policy_hash": "bdff7db2692805c4e04575086209eb72c62ae9e827f3cbd6348832442f6b24b8",
+          "reason": "source_unavailable",
+          "scope_expanded": false,
+          "step_id": "ci",
+          "unverified_steps": [
+            "ci"
+          ],
+          "version": 2
+        }
+      ]
+    },
+    "c": {
+      "state": "COMPLETED",
+      "verification": "VERIFIED",
+      "tools": [
+        "repository_status",
+        "commits",
+        "read_file"
+      ],
+      "operations": 3,
+      "sdk_model_calls": 4,
+      "gaps": [],
+      "operation_ids": [
+        "eca48ab9d9c24bdabaaa09e556d51ba8",
+        "a36ffbca75f54b8a91e3af590a327779",
+        "bc961154221048e99461f69ece6fea13"
+      ],
+      "evidence_hashes": [
+        "5b2dc91dc1985369058ca994cd4aaccbea68f95e6bb21a451c5103989ea5c0cc",
+        "0863e13222173c0c9078eea1d9c5829b5a3b517c5e1a8ad3b650b3dea920f1dc",
+        "f527483db81f4c536a92ed86d881600406787acfcda3a83f5b3c2ffe5f4863f2"
+      ],
+      "plan_adjustments": [],
+      "recovery": {
+        "terminated_process_exit": 75,
+        "resume_process_exit": 0,
+        "before_state": "VERIFYING",
+        "retained_operation_id": "eca48ab9d9c24bdabaaa09e556d51ba8",
+        "first_receipt_unchanged": true,
+        "repository_tool_invocations": 1
+      }
+    }
+  }
+}

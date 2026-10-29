@@ -1,0 +1,41 @@
+{
+  "format": "gptmax.a1.provenance.v1",
+  "recorded_at": "2026-10-29T13:27:07.770373+00:00",
+  "repository": "VolodimerT/gpt-max-agent-lab",
+  "branch": "lab/agent-engine-a1-20261029-fe994e6",
+  "base_branch": "lab/p06-claude-security-fixes",
+  "base_sha": "fe994e698fe508b99eb9cb24e144d5d4ff5bdafc",
+  "verified_pr_heads": {
+    "11": "6752f88364a8719c3ca9532b5682211b8279992b",
+    "12": "a51d4d0136b9dd147fbde2b36f1ddb7256cf3d8e",
+    "13": "fe994e698fe508b99eb9cb24e144d5d4ff5bdafc"
+  },
+  "pr_ancestry": "PR12 and PR13 are siblings of PR11; A1 descends only from PR13; no merge/cherry-pick.",
+  "core_source": {
+    "full_core_git_tree_available": false,
+    "authority": "PR13 archive-derived P0.6 closure",
+    "pr11_archive_sha256": "0c251edc82aa39fb3c5b2884a200e021817943a2c6627bda5f36b4d4b3d3a468",
+    "p06_source_fingerprint": "d7acb1f8913990caebef854cdef162e0e2c7e0bc95c07fbd902348122fa2f764",
+    "owner_attestation": "explicit fail-closed privacy derivative; real owner/witness not verified"
+  },
+  "runtime_source_sha256": "d0395245e524d241084a5eb1faa7be360c97a1ddd71296da3532102897255eb2",
+  "sdk": {
+    "repository": "openai/openai-agents-python",
+    "commit": "0dc4cf152bff1f50bdc0e41f28808563406545b2",
+    "version": "0.24.0",
+    "source_manifest_sha256": "08d64e80e62c199b8f25fdd3081f68153aa0fa77ed6cfb77c0f57d5c73cecb21"
+  },
+  "python": {
+    "version": "3.12.14",
+    "executable_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+  },
+  "requirements_lock_sha256": "92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9",
+  "requirements_source": "p06-security-fixes/core/experimental/protected-execution/requirements-sdk.lock at PR13 HEAD (unchanged bytes)",
+  "production_task_transition": false,
+  "production_integration": false,
+  "real_llm_executed": false,
+  "paid_api_calls": 0,
+  "actions_dispatch": false,
+  "same_author_evidence": true,
+  "branch_name_note": "Remote lab/agent-engine-a1 already existed at e4996fe756331cb389fbddcbadea31237c644557; preserved without update."
+}

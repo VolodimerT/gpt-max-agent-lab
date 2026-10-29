@@ -1,0 +1,111 @@
+[
+  {
+    "arguments": {
+      "step_id": "repo"
+    },
+    "call_id": "a1_b6e74cedf2b4429aafe97cae5869fd05",
+    "evidence_hash": "40f89fca362c2c3f1f69c702c751adc16df0e14e66cebbb53eceed2ac687b004",
+    "finished_at": 1793280401.1142542,
+    "id": "11f61dfeb3b4496eaeab1f593775918a",
+    "observation": {
+      "arguments": {
+        "step_id": "repo"
+      },
+      "data": {
+        "has_prs": true,
+        "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "synthetic-project"
+      },
+      "source": {
+        "classification": "synthetic_fixture",
+        "content_hash": "397589bc6670076491edaea35e7361bae5f9c2540dc1f30f729dd6facd20f06c",
+        "fixture_hash": "552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff",
+        "selector": "repository",
+        "uri": "fixture://552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff/repository"
+      },
+      "status": "ok",
+      "tool": "repository_status"
+    },
+    "started_at": 1793280401.111966,
+    "state": "RECEIVED",
+    "task_id": "demo-a",
+    "tool": "repository_status",
+    "verification": "VERIFIED"
+  },
+  {
+    "arguments": {
+      "step_id": "prs"
+    },
+    "call_id": "a1_7d530e735d6f4d12bf590e546081b769",
+    "evidence_hash": "892c38e43171a4b78cd2ae24ee34ea432efd45d17871c66555a771673003c9f4",
+    "finished_at": 1793280401.1342766,
+    "id": "ff0a4db7d3f443a99f8a857372b439d9",
+    "observation": {
+      "arguments": {
+        "step_id": "prs"
+      },
+      "data": {
+        "items": [
+          {
+            "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "number": 7,
+            "state": "open",
+            "title": "Fixture change"
+          }
+        ]
+      },
+      "source": {
+        "classification": "synthetic_fixture",
+        "content_hash": "d43c2e55866de03a06e2917213f7f0d5c985bfbe76a6f7ef571490c0ebf6a207",
+        "fixture_hash": "552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff",
+        "selector": "pull_requests",
+        "uri": "fixture://552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff/pull_requests"
+      },
+      "status": "ok",
+      "tool": "pull_requests"
+    },
+    "started_at": 1793280401.1318061,
+    "state": "RECEIVED",
+    "task_id": "demo-a",
+    "tool": "pull_requests",
+    "verification": "VERIFIED"
+  },
+  {
+    "arguments": {
+      "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "step_id": "ci"
+    },
+    "call_id": "a1_c1fecbb3c46d48688cdfa8e59a958f46",
+    "evidence_hash": "67126ec0a73bb7e76e3b98767d68a15d92184f4bccc38dcdb21cef8e6d3fc81f",
+    "finished_at": 1793280401.156472,
+    "id": "dad342df1dc54c1792d750f928b92fdc",
+    "observation": {
+      "arguments": {
+        "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "step_id": "ci"
+      },
+      "data": {
+        "checks": [
+          "fixture-unit",
+          "fixture-build"
+        ],
+        "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "conclusion": "success"
+      },
+      "source": {
+        "classification": "synthetic_fixture",
+        "content_hash": "740b10380711885e82c6255d1b78edb001cbea77226fed1bca304450c4b05b87",
+        "fixture_hash": "552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff",
+        "selector": "ci/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "uri": "fixture://552c80d3d6240c0c9e5a768ecd95e50311151c7e6050299d1b278e2549b316ff/ci/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "status": "ok",
+      "tool": "ci_status"
+    },
+    "started_at": 1793280401.1540072,
+    "state": "RECEIVED",
+    "task_id": "demo-a",
+    "tool": "ci_status",
+    "verification": "VERIFIED"
+  }
+]

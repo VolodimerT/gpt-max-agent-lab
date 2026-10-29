@@ -1,0 +1,100 @@
+[
+  {
+    "arguments": {
+      "step_id": "repo"
+    },
+    "call_id": "a1_877839eac9cc4e80ac306c879f8b6c5d",
+    "evidence_hash": "5b2dc91dc1985369058ca994cd4aaccbea68f95e6bb21a451c5103989ea5c0cc",
+    "finished_at": 1793280405.2833934,
+    "id": "eca48ab9d9c24bdabaaa09e556d51ba8",
+    "observation": {
+      "arguments": {
+        "step_id": "repo"
+      },
+      "data": {
+        "has_prs": false,
+        "head": "cccccccccccccccccccccccccccccccccccccccc",
+        "name": "synthetic-project"
+      },
+      "source": {
+        "classification": "synthetic_fixture",
+        "content_hash": "75967e4434c91397379f2b67fc062011269376f7a08eb9746da9bcde7d29af2a",
+        "fixture_hash": "8182b441b8458f640f3e3eb481c3164d2f2eb8a87006b1cf32a4c962bb9abbe7",
+        "selector": "repository",
+        "uri": "fixture://8182b441b8458f640f3e3eb481c3164d2f2eb8a87006b1cf32a4c962bb9abbe7/repository"
+      },
+      "status": "ok",
+      "tool": "repository_status"
+    },
+    "started_at": 1793280405.2803326,
+    "state": "RECEIVED",
+    "task_id": "demo-c",
+    "tool": "repository_status",
+    "verification": "VERIFIED"
+  },
+  {
+    "arguments": {
+      "commit_sha": "cccccccccccccccccccccccccccccccccccccccc",
+      "step_id": "commits"
+    },
+    "call_id": "a1_185e7c1987864ed8b9b0d047402ce48a",
+    "evidence_hash": "0863e13222173c0c9078eea1d9c5829b5a3b517c5e1a8ad3b650b3dea920f1dc",
+    "finished_at": 1793280406.9155276,
+    "id": "a36ffbca75f54b8a91e3af590a327779",
+    "observation": {
+      "arguments": {
+        "commit_sha": "cccccccccccccccccccccccccccccccccccccccc",
+        "step_id": "commits"
+      },
+      "data": {
+        "message": "Synthetic fixture commit; not a real repository result",
+        "sha": "cccccccccccccccccccccccccccccccccccccccc"
+      },
+      "source": {
+        "classification": "synthetic_fixture",
+        "content_hash": "f4995d2c249c561e648d3f1cf26503ee6d550f4c747d013d5a9f6c2cb05b4464",
+        "fixture_hash": "8182b441b8458f640f3e3eb481c3164d2f2eb8a87006b1cf32a4c962bb9abbe7",
+        "selector": "commits/cccccccccccccccccccccccccccccccccccccccc",
+        "uri": "fixture://8182b441b8458f640f3e3eb481c3164d2f2eb8a87006b1cf32a4c962bb9abbe7/commits/cccccccccccccccccccccccccccccccccccccccc"
+      },
+      "status": "ok",
+      "tool": "commits"
+    },
+    "started_at": 1793280406.9132142,
+    "state": "RECEIVED",
+    "task_id": "demo-c",
+    "tool": "commits",
+    "verification": "VERIFIED"
+  },
+  {
+    "arguments": {
+      "path": "README.md",
+      "step_id": "file"
+    },
+    "call_id": "a1_1e10a71411d84905b12c9164a8c2fc9e",
+    "evidence_hash": "f527483db81f4c536a92ed86d881600406787acfcda3a83f5b3c2ffe5f4863f2",
+    "finished_at": 1793280406.9432504,
+    "id": "bc961154221048e99461f69ece6fea13",
+    "observation": {
+      "arguments": {
+        "path": "README.md",
+        "step_id": "file"
+      },
+      "data": "# Synthetic project\nLocal fixture documentation; no external services are enabled.",
+      "source": {
+        "classification": "synthetic_fixture",
+        "content_hash": "37c7fe1353220712b8d07bd3bd0a0068306fe1fa5bf9ec0a69ea49548b93ef90",
+        "fixture_hash": "8182b441b8458f640f3e3eb481c3164d2f2eb8a87006b1cf32a4c962bb9abbe7",
+        "selector": "files/README.md",
+        "uri": "fixture://8182b441b8458f640f3e3eb481c3164d2f2eb8a87006b1cf32a4c962bb9abbe7/files/README.md"
+      },
+      "status": "ok",
+      "tool": "read_file"
+    },
+    "started_at": 1793280406.9395845,
+    "state": "RECEIVED",
+    "task_id": "demo-c",
+    "tool": "read_file",
+    "verification": "VERIFIED"
+  }
+]

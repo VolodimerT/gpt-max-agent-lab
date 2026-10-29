@@ -1,0 +1,57 @@
+{
+  "conclusions": [
+    {
+      "claim": "No open PRs are reported; review uses the repository head commit and scoped documentation.",
+      "supported_by": [
+        "repo",
+        "commits",
+        "file"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "data": {
+        "has_prs": false,
+        "head": "cccccccccccccccccccccccccccccccccccccccc",
+        "name": "synthetic-project"
+      },
+      "evidence_hash": "5b2dc91dc1985369058ca994cd4aaccbea68f95e6bb21a451c5103989ea5c0cc",
+      "operation_id": "eca48ab9d9c24bdabaaa09e556d51ba8",
+      "source": "fixture://8182b441b8458f640f3e3eb481c3164d2f2eb8a87006b1cf32a4c962bb9abbe7/repository",
+      "step_id": "repo",
+      "tool": "repository_status",
+      "verification": "VERIFIED"
+    },
+    {
+      "data": {
+        "message": "Synthetic fixture commit; not a real repository result",
+        "sha": "cccccccccccccccccccccccccccccccccccccccc"
+      },
+      "evidence_hash": "0863e13222173c0c9078eea1d9c5829b5a3b517c5e1a8ad3b650b3dea920f1dc",
+      "operation_id": "a36ffbca75f54b8a91e3af590a327779",
+      "source": "fixture://8182b441b8458f640f3e3eb481c3164d2f2eb8a87006b1cf32a4c962bb9abbe7/commits/cccccccccccccccccccccccccccccccccccccccc",
+      "step_id": "commits",
+      "tool": "commits",
+      "verification": "VERIFIED"
+    },
+    {
+      "data": "# Synthetic project\nLocal fixture documentation; no external services are enabled.",
+      "evidence_hash": "f527483db81f4c536a92ed86d881600406787acfcda3a83f5b3c2ffe5f4863f2",
+      "operation_id": "bc961154221048e99461f69ece6fea13",
+      "source": "fixture://8182b441b8458f640f3e3eb481c3164d2f2eb8a87006b1cf32a4c962bb9abbe7/files/README.md",
+      "step_id": "file",
+      "tool": "read_file",
+      "verification": "VERIFIED"
+    }
+  ],
+  "format": "gptmax.a1.report.v1",
+  "gaps": [],
+  "goal": "Review project documentation and recent work",
+  "production_integration": false,
+  "provider_calls": 0,
+  "real_llm_executed": false,
+  "sdk_runtime_executed": true,
+  "status": "COMPLETED",
+  "verification": "VERIFIED"
+}

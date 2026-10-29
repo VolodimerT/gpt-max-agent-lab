@@ -1,0 +1,93 @@
+[
+  {
+    "scenario": "a",
+    "command": [
+      "/workspace/a1-venv/bin/python",
+      "-m",
+      "a1",
+      "run",
+      "--db",
+      "/workspace/gpt-max-agent-lab/agent-engine-a1/.runs/demonstrations-contract-final/a.db",
+      "--fixture",
+      "/workspace/gpt-max-agent-lab/agent-engine-a1/fixtures/a.json",
+      "--task-id",
+      "demo-a",
+      "--output",
+      "/workspace/gpt-max-agent-lab/agent-engine-a1/evidence/demos/a",
+      "--lab-admit",
+      "--goal",
+      "Проверь проект и состояние его CI"
+    ],
+    "returncode": 0,
+    "stdout": "{\"task_id\": \"demo-a\", \"state\": \"COMPLETED\", \"reason\": null, \"operations\": 3, \"turns\": 4}\n",
+    "stderr": ""
+  },
+  {
+    "scenario": "b",
+    "command": [
+      "/workspace/a1-venv/bin/python",
+      "-m",
+      "a1",
+      "run",
+      "--db",
+      "/workspace/gpt-max-agent-lab/agent-engine-a1/.runs/demonstrations-contract-final/b.db",
+      "--fixture",
+      "/workspace/gpt-max-agent-lab/agent-engine-a1/fixtures/b.json",
+      "--task-id",
+      "demo-b",
+      "--output",
+      "/workspace/gpt-max-agent-lab/agent-engine-a1/evidence/demos/b",
+      "--lab-admit",
+      "--goal",
+      "Analyze project readiness and CI evidence"
+    ],
+    "returncode": 2,
+    "stdout": "{\"task_id\": \"demo-b\", \"state\": \"BLOCKED\", \"reason\": null, \"operations\": 5, \"turns\": 6}\n",
+    "stderr": ""
+  },
+  {
+    "scenario": "c",
+    "command": [
+      "/workspace/a1-venv/bin/python",
+      "-m",
+      "a1",
+      "run",
+      "--db",
+      "/workspace/gpt-max-agent-lab/agent-engine-a1/.runs/demonstrations-contract-final/c.db",
+      "--fixture",
+      "/workspace/gpt-max-agent-lab/agent-engine-a1/fixtures/c.json",
+      "--task-id",
+      "demo-c",
+      "--output",
+      "/workspace/gpt-max-agent-lab/agent-engine-a1/evidence/demos/c",
+      "--lab-admit",
+      "--goal",
+      "Review project documentation and recent work",
+      "--crash-after",
+      "1"
+    ],
+    "returncode": 75,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "scenario": "c",
+    "command": [
+      "/workspace/a1-venv/bin/python",
+      "-m",
+      "a1",
+      "resume",
+      "--db",
+      "/workspace/gpt-max-agent-lab/agent-engine-a1/.runs/demonstrations-contract-final/c.db",
+      "--fixture",
+      "/workspace/gpt-max-agent-lab/agent-engine-a1/fixtures/c.json",
+      "--task-id",
+      "demo-c",
+      "--output",
+      "/workspace/gpt-max-agent-lab/agent-engine-a1/evidence/demos/c"
+    ],
+    "returncode": 0,
+    "stdout": "{\"task_id\": \"demo-c\", \"state\": \"COMPLETED\", \"reason\": null, \"operations\": 3, \"turns\": 4}\n",
+    "stderr": ""
+  }
+]
