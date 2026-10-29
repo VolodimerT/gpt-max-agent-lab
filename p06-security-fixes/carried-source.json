@@ -1,0 +1,16 @@
+[
+  {
+    "path": "experimental/protected-execution/requirements-sdk.lock",
+    "sha256": "92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9",
+    "origin_lab_path": "sdk-broker-p0-preparation/runtime/experimental/protected-execution/requirements-sdk.lock",
+    "git_blob": "b88358bf39c252ab1a608c4f435ebf4622f6c2ba",
+    "scope": "explicit carried historical dependency/workflow fixture, not proof of full Core identity"
+  },
+  {
+    "path": "experimental/protected-execution/sdk-transport-workflow.candidate.json",
+    "sha256": "45b217a926dec6b5a88e8d49a07ca0069eab9d887c32878503025de1c0005f40",
+    "origin_lab_path": "sdk-transport-adapter/workflow.candidate.json",
+    "git_blob": "c7b2afe96a5a6831b020060eaadf0fcd5aa5c1a7",
+    "scope": "explicit carried historical dependency/workflow fixture, not proof of full Core identity"
+  }
+]

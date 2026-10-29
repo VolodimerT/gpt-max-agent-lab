@@ -1,0 +1,19 @@
+{
+  "name": "gpt-max-sites-p2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:generate": "drizzle-kit generate",
+    "test": "npm run build && node --test test/native.test.mjs test/p31.test.mjs test/search.test.mjs test/source-plan.test.mjs test/sources.test.mjs test/context.test.mjs test/next-steps.test.mjs test/evidence.test.mjs test/max-ui.test.mjs test/release-gate.test.mjs",
+    "test:legacy": "node --test test/native.test.mjs",
+    "test:p31": "npm run build && node --test test/p31.test.mjs",
+    "build": "bash scripts/build.sh",
+    "verify:release": "node scripts/verify-release.mjs"
+  },
+  "devDependencies": {
+    "drizzle-kit": "0.31.10",
+    "drizzle-orm": "0.45.2",
+    "esbuild": "0.25.12",
+    "miniflare": "4.20260730.0"
+  }
+}

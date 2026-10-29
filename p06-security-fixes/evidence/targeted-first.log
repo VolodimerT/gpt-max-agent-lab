@@ -1,0 +1,161 @@
+✔ FIX-02 thousands of safe SHA256 UUID and idempotency tokens are not secrets (74.571624ms)
+✖ FIX-02 510 real SQL-gated synthetic changes export and restore without false secret denial (884.749659ms)
+✔ FIX-02 known secret late in a large input is blocked; existing encoding and split detection retained (37.481939ms)
+✔ FIX-02 malformed or oversized history fails before hashing/restoring, with bounded failure (1.722919ms)
+▶ FIX-01 sqlite every immutable PK/UNIQUE rejects REPLACE
+  ✔ gpt_p31_memory_revisions UPDATE denied (0.79545ms)
+  ✔ gpt_p31_memory_revisions DELETE denied (0.204008ms)
+  ✔ gpt_p31_memory_revisions REPLACE conflict project_id+memory_id+revision (0.330038ms)
+  ✔ gpt_p31_memory_revisions REPLACE conflict project_id+memory_id+project_revision (0.175675ms)
+  ✔ gpt_p31_memory_revisions ordinary INSERT works (0.260683ms)
+  ✔ gpt_p31_proposals UPDATE denied (0.154413ms)
+  ✔ gpt_p31_proposals DELETE denied (0.11297ms)
+  ✔ gpt_p31_proposals REPLACE conflict id (0.316778ms)
+  ✔ gpt_p31_proposals REPLACE conflict actor_id+project_id+idempotency_key (0.359272ms)
+  ✔ gpt_p31_proposals ordinary INSERT works (0.518141ms)
+  ✔ gpt_p31_source_revisions UPDATE denied (0.125659ms)
+  ✔ gpt_p31_source_revisions DELETE denied (0.097206ms)
+  ✔ gpt_p31_source_revisions REPLACE conflict project_id+source_id+revision (0.122585ms)
+  ✔ gpt_p31_source_revisions ordinary INSERT works (0.178349ms)
+  ✔ gpt_p31_changes UPDATE denied (0.14587ms)
+  ✔ gpt_p31_changes DELETE denied (0.096586ms)
+  ✔ gpt_p31_changes REPLACE conflict id (0.177588ms)
+  ✔ gpt_p31_changes REPLACE conflict actor_id+project_id+idempotency_key (0.173041ms)
+  ✔ gpt_p31_changes REPLACE conflict request_id (0.127833ms)
+  ✔ gpt_p31_changes REPLACE conflict proposal_id (0.184589ms)
+  ✔ gpt_p31_changes ordinary INSERT works (0.17249ms)
+  ✔ gpt_p33_source_proposals UPDATE denied (0.102274ms)
+  ✔ gpt_p33_source_proposals DELETE denied (0.105379ms)
+  ✔ gpt_p33_source_proposals REPLACE conflict id (0.129896ms)
+  ✔ gpt_p33_source_proposals REPLACE conflict actor_id+project_id+idempotency_key (0.110817ms)
+  ✔ gpt_p33_source_proposals ordinary INSERT works (0.114694ms)
+  ✔ gpt_p33_source_changes UPDATE denied (0.134173ms)
+  ✔ gpt_p33_source_changes DELETE denied (0.086601ms)
+  ✔ gpt_p33_source_changes REPLACE conflict id (0.121543ms)
+  ✔ gpt_p33_source_changes REPLACE conflict actor_id+project_id+idempotency_key (0.119049ms)
+  ✔ gpt_p33_source_changes REPLACE conflict request_id (0.110897ms)
+  ✔ gpt_p33_source_changes REPLACE conflict proposal_id (0.120502ms)
+  ✔ gpt_p33_source_changes ordinary INSERT works (0.124598ms)
+  ✔ gpt_p33_source_events UPDATE denied (0.098449ms)
+  ✔ gpt_p33_source_events DELETE denied (0.077336ms)
+  ✔ gpt_p33_source_events REPLACE conflict project_id+source_id+source_revision (0.104097ms)
+  ✔ gpt_p33_source_events ordinary INSERT works (0.14576ms)
+  ✔ gpt_p2_check_receipts UPDATE denied (0.095124ms)
+  ✔ gpt_p2_check_receipts DELETE denied (0.077276ms)
+  ✔ gpt_p2_check_receipts REPLACE conflict request_id (0.102384ms)
+  ✔ gpt_p2_check_receipts ordinary INSERT works (21.314206ms)
+  ✔ gpt_p2_audit UPDATE denied (0.160903ms)
+  ✔ gpt_p2_audit DELETE denied (0.127151ms)
+  ✔ gpt_p2_audit REPLACE conflict request_id (0.236327ms)
+  ✔ gpt_p2_audit ordinary INSERT works (0.129375ms)
+  ✔ gpt_synthetic_execution_fences UPDATE denied (0.110757ms)
+  ✔ gpt_synthetic_execution_fences DELETE denied (0.093011ms)
+  ✔ gpt_synthetic_execution_fences REPLACE conflict capability_id (0.161774ms)
+  ✔ gpt_synthetic_execution_fences REPLACE conflict execution_key (0.201524ms)
+  ✔ gpt_synthetic_execution_fences ordinary INSERT works (0.139821ms)
+  ✔ gpt_synthetic_execution_results UPDATE denied (0.148273ms)
+  ✔ gpt_synthetic_execution_results DELETE denied (0.149856ms)
+  ✔ gpt_synthetic_execution_results REPLACE conflict capability_id (0.108294ms)
+  ✔ gpt_synthetic_execution_results ordinary INSERT works (0.108825ms)
+✔ FIX-01 sqlite every immutable PK/UNIQUE rejects REPLACE (46.052268ms)
+✖ FIX-01 d1 every immutable PK/UNIQUE rejects REPLACE (1213.888363ms)
+▶ FIX-01 host store insert guards work with recursive_triggers OFF
+  ✔ recursive triggers defense in depth (1.083515ms)
+  ✔ events UPDATE denied (0.178159ms)
+  ✔ events DELETE denied (0.107672ms)
+  ✔ events REPLACE conflict seq (0.1126ms)
+  ✔ events ordinary INSERT works (0.252962ms)
+  ✔ entries REPLACE conflict id (0.130397ms)
+  ✔ entries REPLACE conflict request_key (0.121503ms)
+  ✔ entries REPLACE conflict identity (0.156627ms)
+  ✔ entries ordinary INSERT works (0.209005ms)
+✔ FIX-01 host store insert guards work with recursive_triggers OFF (4.979512ms)
+▶ FIX-01 host anchor insert guards work with recursive_triggers OFF
+  ✔ recursive triggers defense in depth (0.081653ms)
+  ✔ spent UPDATE denied (0.127472ms)
+  ✔ spent DELETE denied (0.255806ms)
+  ✔ spent REPLACE conflict identity (0.128303ms)
+  ✔ spent ordinary INSERT works (0.300624ms)
+  ✔ results UPDATE denied (0.166812ms)
+  ✔ results DELETE denied (0.096786ms)
+  ✔ results REPLACE conflict capability_id (0.107923ms)
+  ✔ results ordinary INSERT works (0.136726ms)
+  ✔ requests UPDATE denied (0.098548ms)
+  ✔ requests DELETE denied (0.087382ms)
+  ✔ requests REPLACE conflict request_key (0.125189ms)
+  ✔ requests ordinary INSERT works (0.131439ms)
+  ✔ events UPDATE denied (0.23864ms)
+  ✔ events DELETE denied (0.104507ms)
+  ✔ events REPLACE conflict sequence (0.107202ms)
+  ✔ events ordinary INSERT works (0.183477ms)
+✔ FIX-01 host anchor insert guards work with recursive_triggers OFF (6.555291ms)
+▶ FIX-01 host owner insert guards work with recursive_triggers OFF
+  ✔ recursive triggers defense in depth (0.160992ms)
+  ✔ decisions UPDATE denied (0.161864ms)
+  ✔ decisions DELETE denied (0.125559ms)
+  ✔ decisions REPLACE conflict nonce (0.124477ms)
+  ✔ decisions REPLACE conflict capability_id (0.116345ms)
+  ✔ decisions ordinary INSERT works (0.224218ms)
+  ✔ owner_proofs UPDATE denied (0.118459ms)
+  ✔ owner_proofs DELETE denied (0.097577ms)
+  ✔ owner_proofs REPLACE conflict capability_id (0.118849ms)
+  ✔ owner_proofs REPLACE conflict nonce (0.108684ms)
+  ✔ owner_proofs ordinary INSERT works (0.803522ms)
+  ✔ owner_starts UPDATE denied (0.164798ms)
+  ✔ owner_starts DELETE denied (0.087402ms)
+  ✔ owner_starts REPLACE conflict capability_id (0.099079ms)
+  ✔ owner_starts ordinary INSERT works (0.138139ms)
+✔ FIX-01 host owner insert guards work with recursive_triggers OFF (5.736745ms)
+
+Interrupted while running:
+
+⚠ test/p06-immutability.test.mjs (test/p06-immutability.test.mjs:1:1)
+⚠ test/p06-owner-default.test.mjs (test/p06-owner-default.test.mjs:1:1)
+✖ test/p06-immutability.test.mjs (92283.236768ms)
+✔ FIX-03 constructor default denies unsigned v1 execution; false flag cannot opt out (6.082647ms)
+✔ FIX-03 SDK and unknown/inconsistent profiles cannot be enabled as unsigned fixtures (1.643429ms)
+✔ FIX-03 explicit local fixture stays confined and authorization/profile flags cannot change (4.861905ms)
+✔ FIX-03 independent v1 owner signatures enforce missing/wrong signer TTL revocation and replay (17.53233ms)
+ℹ tests 109
+ℹ suites 0
+ℹ pass 106
+ℹ fail 2
+ℹ cancelled 1
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92296.135899
+
+✖ failing tests:
+
+test at test/p06-history.test.mjs:12:1
+✖ FIX-02 510 real SQL-gated synthetic changes export and restore without false secret denial (884.749659ms)
+  Error: D1_ERROR: SQL code did not contain a statement.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async grantFixture (file:///workspace/gpt-max-p06-2026-10-29/p06-security-fixes/core/test/fixtures/execution-grant-fixture.mjs:23:40)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    [cause]: Error: SQL code did not contain a statement.
+        at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:147:24)
+        at async cloudflare-internal:d1-api:97:27 {
+      [cause]: undefined
+    }
+  }
+
+test at test/p06-immutability.test.mjs:26:37
+✖ FIX-01 d1 every immutable PK/UNIQUE rejects REPLACE (1213.888363ms)
+  Error: D1_ERROR: SQL code did not contain a statement.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async authorityDB (file:///workspace/gpt-max-p06-2026-10-29/p06-security-fixes/core/test/p06/immutability-fixture.mjs:21:242)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-2026-10-29/p06-security-fixes/core/test/p06-immutability.test.mjs:27:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    [cause]: Error: SQL code did not contain a statement.
+        at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:147:24)
+        at async cloudflare-internal:d1-api:361:41 {
+      [cause]: undefined
+    }
+  }
+
+test at test/p06-immutability.test.mjs:1:1
+✖ test/p06-immutability.test.mjs (92283.236768ms)
+  'Promise resolution is still pending but the event loop has already resolved'

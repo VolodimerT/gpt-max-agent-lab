@@ -1,0 +1,1634 @@
+✖ FIX-02 thousands of safe SHA256 UUID and idempotency tokens are not secrets (34.591763ms)
+✖ FIX-02 510 real SQL-gated synthetic changes export and restore without false secret denial (22179.537924ms)
+✔ FIX-02 known secret late in a large input is blocked; existing encoding and split detection retained (33.500276ms)
+✖ FIX-02 malformed or oversized history fails before hashing/restoring, with bounded failure (15.066853ms)
+▶ FIX-01 sqlite every immutable PK/UNIQUE rejects REPLACE
+  ✔ gpt_p31_memory_revisions UPDATE denied (3.567473ms)
+  ✔ gpt_p31_memory_revisions DELETE denied (0.275566ms)
+  ✖ gpt_p31_memory_revisions REPLACE conflict project_id+memory_id+revision (2.150114ms)
+  ✖ gpt_p31_memory_revisions REPLACE conflict project_id+memory_id+project_revision (0.366743ms)
+  ✔ gpt_p31_memory_revisions ordinary INSERT works (0.213613ms)
+  ✔ gpt_p31_proposals UPDATE denied (0.14573ms)
+  ✔ gpt_p31_proposals DELETE denied (0.11247ms)
+  ✖ gpt_p31_proposals REPLACE conflict id (0.316127ms)
+  ✖ gpt_p31_proposals REPLACE conflict actor_id+project_id+idempotency_key (0.275897ms)
+  ✔ gpt_p31_proposals ordinary INSERT works (0.171579ms)
+  ✔ gpt_p31_source_revisions UPDATE denied (0.275706ms)
+  ✔ gpt_p31_source_revisions DELETE denied (0.195244ms)
+  ✖ gpt_p31_source_revisions REPLACE conflict project_id+source_id+revision (0.403809ms)
+  ✔ gpt_p31_source_revisions ordinary INSERT works (0.263377ms)
+  ✔ gpt_p31_changes UPDATE denied (0.173762ms)
+  ✔ gpt_p31_changes DELETE denied (0.734167ms)
+  ✖ gpt_p31_changes REPLACE conflict id (0.305ms)
+  ✖ gpt_p31_changes REPLACE conflict actor_id+project_id+idempotency_key (0.247524ms)
+  ✖ gpt_p31_changes REPLACE conflict request_id (0.313412ms)
+  ✖ gpt_p31_changes REPLACE conflict proposal_id (0.650051ms)
+  ✔ gpt_p31_changes ordinary INSERT works (0.354285ms)
+  ✔ gpt_p33_source_proposals UPDATE denied (0.256778ms)
+  ✔ gpt_p33_source_proposals DELETE denied (0.206802ms)
+  ✖ gpt_p33_source_proposals REPLACE conflict id (0.286843ms)
+  ✖ gpt_p33_source_proposals REPLACE conflict actor_id+project_id+idempotency_key (0.336708ms)
+  ✔ gpt_p33_source_proposals ordinary INSERT works (0.117468ms)
+  ✔ gpt_p33_source_changes UPDATE denied (0.1192ms)
+  ✔ gpt_p33_source_changes DELETE denied (0.111589ms)
+  ✖ gpt_p33_source_changes REPLACE conflict id (0.197608ms)
+  ✖ gpt_p33_source_changes REPLACE conflict actor_id+project_id+idempotency_key (0.197588ms)
+  ✖ gpt_p33_source_changes REPLACE conflict request_id (0.189366ms)
+  ✖ gpt_p33_source_changes REPLACE conflict proposal_id (0.184128ms)
+  ✔ gpt_p33_source_changes ordinary INSERT works (0.106581ms)
+  ✔ gpt_p33_source_events UPDATE denied (0.126511ms)
+  ✔ gpt_p33_source_events DELETE denied (0.081613ms)
+  ✖ gpt_p33_source_events REPLACE conflict project_id+source_id+source_revision (0.270267ms)
+  ✔ gpt_p33_source_events ordinary INSERT works (0.101243ms)
+  ✔ gpt_p2_check_receipts UPDATE denied (0.143787ms)
+  ✔ gpt_p2_check_receipts DELETE denied (0.087962ms)
+  ✖ gpt_p2_check_receipts REPLACE conflict request_id (5.172754ms)
+  ✔ gpt_p2_check_receipts ordinary INSERT works (0.29185ms)
+  ✔ gpt_p2_audit UPDATE denied (0.111879ms)
+  ✔ gpt_p2_audit DELETE denied (0.091978ms)
+  ✔ gpt_p2_audit REPLACE conflict request_id (0.143987ms)
+  ✔ gpt_p2_audit ordinary INSERT works (0.129906ms)
+  ✔ gpt_synthetic_execution_fences UPDATE denied (0.169746ms)
+  ✔ gpt_synthetic_execution_fences DELETE denied (0.081623ms)
+  ✖ gpt_synthetic_execution_fences REPLACE conflict capability_id (0.16551ms)
+  ✖ gpt_synthetic_execution_fences REPLACE conflict execution_key (0.154604ms)
+  ✔ gpt_synthetic_execution_fences ordinary INSERT works (0.096315ms)
+  ✔ gpt_synthetic_execution_results UPDATE denied (0.084878ms)
+  ✔ gpt_synthetic_execution_results DELETE denied (0.07282ms)
+  ✖ gpt_synthetic_execution_results REPLACE conflict capability_id (0.17946ms)
+  ✔ gpt_synthetic_execution_results ordinary INSERT works (0.170537ms)
+  ✖ gpt_p31_approvals REPLACE conflict id (0.143487ms)
+  ✖ gpt_p31_approvals REPLACE conflict request_id (0.192941ms)
+  ✖ gpt_p31_approvals REPLACE conflict proposal_id (0.139871ms)
+  ✔ gpt_p31_approvals ordinary INSERT works (0.1193ms)
+  ✖ gpt_p33_source_approvals REPLACE conflict id (0.139892ms)
+  ✖ gpt_p33_source_approvals REPLACE conflict request_id (0.164659ms)
+  ✖ gpt_p33_source_approvals REPLACE conflict proposal_id (0.167252ms)
+  ✔ gpt_p33_source_approvals ordinary INSERT works (0.089565ms)
+✖ FIX-01 sqlite every immutable PK/UNIQUE rejects REPLACE (70.816183ms)
+▶ FIX-01 d1 every immutable PK/UNIQUE rejects REPLACE
+  ✔ gpt_p31_memory_revisions UPDATE denied (19.635671ms)
+  ✔ gpt_p31_memory_revisions DELETE denied (20.294695ms)
+  ✖ gpt_p31_memory_revisions REPLACE conflict project_id+memory_id+revision (51.01637ms)
+  ✖ gpt_p31_memory_revisions REPLACE conflict project_id+memory_id+project_revision (42.527374ms)
+  ✔ gpt_p31_memory_revisions ordinary INSERT works (71.316253ms)
+  ✔ gpt_p31_proposals UPDATE denied (42.762939ms)
+  ✔ gpt_p31_proposals DELETE denied (27.353343ms)
+  ✖ gpt_p31_proposals REPLACE conflict id (86.767926ms)
+  ✖ gpt_p31_proposals REPLACE conflict actor_id+project_id+idempotency_key (78.230565ms)
+  ✔ gpt_p31_proposals ordinary INSERT works (53.221395ms)
+  ✔ gpt_p31_source_revisions UPDATE denied (29.548695ms)
+  ✔ gpt_p31_source_revisions DELETE denied (59.209168ms)
+  ✖ gpt_p31_source_revisions REPLACE conflict project_id+source_id+revision (78.671508ms)
+  ✔ gpt_p31_source_revisions ordinary INSERT works (33.128875ms)
+  ✔ gpt_p31_changes UPDATE denied (24.658428ms)
+  ✔ gpt_p31_changes DELETE denied (19.161506ms)
+  ✖ gpt_p31_changes REPLACE conflict id (44.459999ms)
+  ✖ gpt_p31_changes REPLACE conflict actor_id+project_id+idempotency_key (50.217595ms)
+  ✖ gpt_p31_changes REPLACE conflict request_id (74.637273ms)
+  ✖ gpt_p31_changes REPLACE conflict proposal_id (41.412902ms)
+  ✔ gpt_p31_changes ordinary INSERT works (45.501971ms)
+  ✔ gpt_p33_source_proposals UPDATE denied (23.349143ms)
+  ✔ gpt_p33_source_proposals DELETE denied (22.781847ms)
+  ✖ gpt_p33_source_proposals REPLACE conflict id (57.199307ms)
+  ✖ gpt_p33_source_proposals REPLACE conflict actor_id+project_id+idempotency_key (39.616182ms)
+  ✔ gpt_p33_source_proposals ordinary INSERT works (46.325373ms)
+  ✔ gpt_p33_source_changes UPDATE denied (17.003441ms)
+  ✔ gpt_p33_source_changes DELETE denied (38.220511ms)
+  ✖ gpt_p33_source_changes REPLACE conflict id (44.459354ms)
+  ✖ gpt_p33_source_changes REPLACE conflict actor_id+project_id+idempotency_key (37.942116ms)
+  ✖ gpt_p33_source_changes REPLACE conflict request_id (46.839799ms)
+  ✖ gpt_p33_source_changes REPLACE conflict proposal_id (46.224811ms)
+  ✔ gpt_p33_source_changes ordinary INSERT works (35.728428ms)
+  ✔ gpt_p33_source_events UPDATE denied (27.757543ms)
+  ✔ gpt_p33_source_events DELETE denied (14.940279ms)
+  ✖ gpt_p33_source_events REPLACE conflict project_id+source_id+source_revision (37.868806ms)
+  ✔ gpt_p33_source_events ordinary INSERT works (36.762057ms)
+  ✔ gpt_p2_check_receipts UPDATE denied (26.825117ms)
+  ✔ gpt_p2_check_receipts DELETE denied (30.345237ms)
+  ✖ gpt_p2_check_receipts REPLACE conflict request_id (35.844243ms)
+  ✔ gpt_p2_check_receipts ordinary INSERT works (77.779753ms)
+  ✔ gpt_p2_audit UPDATE denied (17.52001ms)
+  ✔ gpt_p2_audit DELETE denied (20.717772ms)
+  ✔ gpt_p2_audit REPLACE conflict request_id (19.006132ms)
+  ✔ gpt_p2_audit ordinary INSERT works (41.633145ms)
+  ✔ gpt_synthetic_execution_fences UPDATE denied (19.285833ms)
+  ✔ gpt_synthetic_execution_fences DELETE denied (17.218445ms)
+  ✖ gpt_synthetic_execution_fences REPLACE conflict capability_id (37.889151ms)
+  ✖ gpt_synthetic_execution_fences REPLACE conflict execution_key (35.553404ms)
+  ✔ gpt_synthetic_execution_fences ordinary INSERT works (24.579423ms)
+  ✔ gpt_synthetic_execution_results UPDATE denied (23.294285ms)
+  ✔ gpt_synthetic_execution_results DELETE denied (36.889653ms)
+  ✖ gpt_synthetic_execution_results REPLACE conflict capability_id (33.98001ms)
+  ✔ gpt_synthetic_execution_results ordinary INSERT works (69.464329ms)
+  ✖ gpt_p31_approvals REPLACE conflict id (66.604084ms)
+  ✖ gpt_p31_approvals REPLACE conflict request_id (39.479907ms)
+  ✖ gpt_p31_approvals REPLACE conflict proposal_id (65.389286ms)
+  ✔ gpt_p31_approvals ordinary INSERT works (21.675973ms)
+  ✖ gpt_p33_source_approvals REPLACE conflict id (41.950754ms)
+  ✖ gpt_p33_source_approvals REPLACE conflict request_id (92.102198ms)
+  ✖ gpt_p33_source_approvals REPLACE conflict proposal_id (66.816144ms)
+  ✔ gpt_p33_source_approvals ordinary INSERT works (51.269742ms)
+✖ FIX-01 d1 every immutable PK/UNIQUE rejects REPLACE (6087.506299ms)
+▶ FIX-01 host store insert guards work with recursive_triggers OFF
+  ✖ recursive triggers defense in depth (0.357339ms)
+  ✔ events UPDATE denied (0.171338ms)
+  ✔ events DELETE denied (0.127282ms)
+  ✖ events REPLACE conflict seq (0.187854ms)
+  ✔ events ordinary INSERT works (0.138959ms)
+  ✖ entries REPLACE conflict id (0.209857ms)
+  ✖ entries REPLACE conflict request_key (0.190948ms)
+  ✖ entries REPLACE conflict identity (0.181624ms)
+  ✔ entries ordinary INSERT works (0.103907ms)
+✖ FIX-01 host store insert guards work with recursive_triggers OFF (11.498756ms)
+▶ FIX-01 host anchor insert guards work with recursive_triggers OFF
+  ✖ recursive triggers defense in depth (5.141676ms)
+  ✔ spent UPDATE denied (0.141533ms)
+  ✔ spent DELETE denied (0.090727ms)
+  ✖ spent REPLACE conflict identity (0.191038ms)
+  ✔ spent ordinary INSERT works (0.102414ms)
+  ✔ results UPDATE denied (0.125339ms)
+  ✔ results DELETE denied (0.083556ms)
+  ✖ results REPLACE conflict capability_id (0.164238ms)
+  ✔ results ordinary INSERT works (0.115584ms)
+  ✔ requests UPDATE denied (0.097637ms)
+  ✔ requests DELETE denied (0.133582ms)
+  ✖ requests REPLACE conflict request_key (0.162075ms)
+  ✔ requests ordinary INSERT works (0.169325ms)
+  ✔ events UPDATE denied (0.09934ms)
+  ✔ events DELETE denied (0.076275ms)
+  ✖ events REPLACE conflict sequence (6.004508ms)
+  ✔ events ordinary INSERT works (0.134964ms)
+✖ FIX-01 host anchor insert guards work with recursive_triggers OFF (15.905413ms)
+▶ FIX-01 host owner insert guards work with recursive_triggers OFF
+  ✖ recursive triggers defense in depth (0.191459ms)
+  ✔ decisions UPDATE denied (0.188945ms)
+  ✔ decisions DELETE denied (0.088373ms)
+  ✔ decisions REPLACE conflict nonce (0.120652ms)
+  ✔ decisions REPLACE conflict capability_id (0.11309ms)
+  ✔ decisions ordinary INSERT works (1.208293ms)
+  ✔ owner_proofs UPDATE denied (0.114082ms)
+  ✔ owner_proofs DELETE denied (0.132961ms)
+  ✔ owner_proofs REPLACE conflict capability_id (0.121444ms)
+  ✔ owner_proofs REPLACE conflict nonce (0.107523ms)
+  ✔ owner_proofs ordinary INSERT works (0.119059ms)
+  ✔ owner_starts UPDATE denied (0.102554ms)
+  ✔ owner_starts DELETE denied (0.077877ms)
+  ✔ owner_starts REPLACE conflict capability_id (0.107722ms)
+  ✔ owner_starts ordinary INSERT works (2.787164ms)
+✖ FIX-01 host owner insert guards work with recursive_triggers OFF (14.119148ms)
+✖ FIX-03 constructor default denies unsigned v1 execution; false flag cannot opt out (17.041918ms)
+✖ FIX-03 SDK and unknown/inconsistent profiles cannot be enabled as unsigned fixtures (3.232536ms)
+✖ FIX-03 explicit local fixture stays confined and authorization/profile flags cannot change (3.437485ms)
+✖ FIX-03 independent v1 owner signatures enforce missing/wrong signer TTL revocation and replay (5.31566ms)
+ℹ tests 178
+ℹ suites 0
+ℹ pass 103
+ℹ fail 75
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23101.207571
+
+✖ failing tests:
+
+test at test/p06-history.test.mjs:8:1
+✖ FIX-02 thousands of safe SHA256 UUID and idempotency tokens are not secrets (34.591763ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-history.test.mjs:10:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-history.test.mjs:12:1
+✖ FIX-02 510 real SQL-gated synthetic changes export and restore without false secret denial (22179.537924ms)
+  Error: history_secret_export_blocked
+      at refuse (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/worker/p31.mjs:16:43)
+      at exportHistory (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/worker/p31.mjs:202:24)
+      at async file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-history.test.mjs:13:41
+      at async grantFixture (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/fixtures/execution-grant-fixture.mjs:50:3)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    status: 403
+  }
+
+test at test/p06-history.test.mjs:31:1
+✖ FIX-02 malformed or oversized history fails before hashing/restoring, with bounded failure (15.066853ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: history_secret_restore_blocked
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-history.test.mjs:33:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: history_secret_restore_blocked
+        at refuse (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/worker/p31.mjs:16:43)
+        at restoreHistory (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/worker/p31.mjs:206:24)
+        at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-history.test.mjs:33:23)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1382:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+        at Test.postRun (node:internal/test_runner/test:1522:19)
+        at Test.run (node:internal/test_runner/test:1447:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:960:7),
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_memory_revisions REPLACE conflict project_id+memory_id+revision (2.150114ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_memory_revisions REPLACE conflict project_id+memory_id+project_revision (0.366743ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_proposals REPLACE conflict id (0.316127ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_proposals REPLACE conflict actor_id+project_id+idempotency_key (0.275897ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_source_revisions REPLACE conflict project_id+source_id+revision (0.403809ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_changes REPLACE conflict id (0.305ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_changes REPLACE conflict actor_id+project_id+idempotency_key (0.247524ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_changes REPLACE conflict request_id (0.313412ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_changes REPLACE conflict proposal_id (0.650051ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_proposals REPLACE conflict id (0.286843ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_proposals REPLACE conflict actor_id+project_id+idempotency_key (0.336708ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_changes REPLACE conflict id (0.197608ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_changes REPLACE conflict actor_id+project_id+idempotency_key (0.197588ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_changes REPLACE conflict request_id (0.189366ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_changes REPLACE conflict proposal_id (0.184128ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_events REPLACE conflict project_id+source_id+source_revision (0.270267ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p2_check_receipts REPLACE conflict request_id (5.172754ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_synthetic_execution_fences REPLACE conflict capability_id (0.16551ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_synthetic_execution_fences REPLACE conflict execution_key (0.154604ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_synthetic_execution_results REPLACE conflict capability_id (0.17946ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_approvals REPLACE conflict id (0.143487ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_approvals REPLACE conflict request_id (0.192941ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_approvals REPLACE conflict proposal_id (0.139871ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_approvals REPLACE conflict id (0.139892ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_approvals REPLACE conflict request_id (0.164659ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_approvals REPLACE conflict proposal_id (0.167252ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_memory_revisions REPLACE conflict project_id+memory_id+revision (51.01637ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_memory_revisions REPLACE conflict project_id+memory_id+project_revision (42.527374ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_proposals REPLACE conflict id (86.767926ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_proposals REPLACE conflict actor_id+project_id+idempotency_key (78.230565ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_source_revisions REPLACE conflict project_id+source_id+revision (78.671508ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_changes REPLACE conflict id (44.459999ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_changes REPLACE conflict actor_id+project_id+idempotency_key (50.217595ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_changes REPLACE conflict request_id (74.637273ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_changes REPLACE conflict proposal_id (41.412902ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_proposals REPLACE conflict id (57.199307ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_proposals REPLACE conflict actor_id+project_id+idempotency_key (39.616182ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_changes REPLACE conflict id (44.459354ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_changes REPLACE conflict actor_id+project_id+idempotency_key (37.942116ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_changes REPLACE conflict request_id (46.839799ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_changes REPLACE conflict proposal_id (46.224811ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_events REPLACE conflict project_id+source_id+source_revision (37.868806ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p2_check_receipts REPLACE conflict request_id (35.844243ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_synthetic_execution_fences REPLACE conflict capability_id (37.889151ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_synthetic_execution_fences REPLACE conflict execution_key (35.553404ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_synthetic_execution_results REPLACE conflict capability_id (33.98001ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_approvals REPLACE conflict id (66.604084ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_approvals REPLACE conflict request_id (39.479907ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p31_approvals REPLACE conflict proposal_id (65.389286ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_approvals REPLACE conflict id (41.950754ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_approvals REPLACE conflict request_id (92.102198ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ gpt_p33_source_approvals REPLACE conflict proposal_id (66.816144ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:27:68)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:30:35
+✖ recursive triggers defense in depth (0.357339ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:30:89)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at TestContext.test (node:internal/test_runner/test:394:20)
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:30:35)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ events REPLACE conflict seq (0.187854ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:30:246)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ entries REPLACE conflict id (0.209857ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:30:246)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ entries REPLACE conflict request_key (0.190948ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:30:246)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ entries REPLACE conflict identity (0.181624ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:30:246)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:30:35
+✖ recursive triggers defense in depth (5.141676ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:30:89)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at TestContext.test (node:internal/test_runner/test:394:20)
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:30:35)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ spent REPLACE conflict identity (0.191038ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:30:246)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ results REPLACE conflict capability_id (0.164238ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:30:246)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ requests REPLACE conflict request_key (0.162075ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:30:246)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:14:40
+✖ events REPLACE conflict sequence (6.004508ms)
+  AssertionError [ERR_ASSERTION]: REPLACE must be denied independently of DELETE triggers
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async exercise (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:14:32)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:30:246)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-immutability.test.mjs:30:35
+✖ recursive triggers defense in depth (0.191459ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:30:89)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at TestContext.test (node:internal/test_runner/test:394:20)
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-immutability.test.mjs:30:35)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-owner-default.test.mjs:10:1
+✖ FIX-03 constructor default denies unsigned v1 execution; false flag cannot opt out (17.041918ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-owner-default.test.mjs:12:135)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /independent_owner/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at test/p06-owner-default.test.mjs:14:1
+✖ FIX-03 SDK and unknown/inconsistent profiles cannot be enabled as unsigned fixtures (3.232536ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-owner-default.test.mjs:16:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /fixture|authorization/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at test/p06-owner-default.test.mjs:22:1
+✖ FIX-03 explicit local fixture stays confined and authorization/profile flags cannot change (3.437485ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-owner-default.test.mjs:25:157)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p06-owner-default.test.mjs:28:1
+✖ FIX-03 independent v1 owner signatures enforce missing/wrong signer TTL revocation and replay (5.31566ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /independent_owner_assertion/. Input:
+  
+  'Error: independent_owner_confirmation_required'
+  
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-owner-default.test.mjs:35:3)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: independent_owner_confirmation_required
+        at deny (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/experimental/protected-execution/contract.mjs:8:48)
+        at must (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/experimental/protected-execution/contract.mjs:9:57)
+        at Core.sdkOwnerGate (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/experimental/protected-execution/core.mjs:18:61)
+        at Core.issue (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/experimental/protected-execution/core.mjs:31:8)
+        at issue (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-owner-default.test.mjs:34:31)
+        at TestContext.<anonymous> (file:///workspace/gpt-max-p06-baseline-2026-10-29/core/test/p06-owner-default.test.mjs:35:24)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1382:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+        at Test.postRun (node:internal/test_runner/test:1522:19),
+    expected: /independent_owner_assertion/,
+    operator: 'rejects',
+    diff: 'simple'
+  }

@@ -1,0 +1,57 @@
+{
+  "name": "gpt-max-sites-p2",
+  "problems": [
+    "extraneous: @emnapi/runtime@1.11.3 /workspace/gpt-max-p06-2026-10-29/p06-security-fixes/core/node_modules/@emnapi/runtime",
+    "extraneous: @img/sharp-wasm32@0.35.2 /workspace/gpt-max-p06-2026-10-29/p06-security-fixes/core/node_modules/@img/sharp-wasm32",
+    "extraneous: tslib@2.8.1 /workspace/gpt-max-p06-2026-10-29/p06-security-fixes/core/node_modules/tslib"
+  ],
+  "dependencies": {
+    "@emnapi/runtime": {
+      "version": "1.11.3",
+      "resolved": "https://registry.npmjs.org/@emnapi/runtime/-/runtime-1.11.3.tgz",
+      "overridden": false,
+      "extraneous": true,
+      "problems": [
+        "extraneous: @emnapi/runtime@1.11.3 /workspace/gpt-max-p06-2026-10-29/p06-security-fixes/core/node_modules/@emnapi/runtime"
+      ]
+    },
+    "@img/sharp-wasm32": {
+      "version": "0.35.2",
+      "resolved": "https://registry.npmjs.org/@img/sharp-wasm32/-/sharp-wasm32-0.35.2.tgz",
+      "overridden": false,
+      "extraneous": true,
+      "problems": [
+        "extraneous: @img/sharp-wasm32@0.35.2 /workspace/gpt-max-p06-2026-10-29/p06-security-fixes/core/node_modules/@img/sharp-wasm32"
+      ]
+    },
+    "drizzle-kit": {
+      "version": "0.31.10",
+      "resolved": "https://registry.npmjs.org/drizzle-kit/-/drizzle-kit-0.31.10.tgz",
+      "overridden": false
+    },
+    "drizzle-orm": {
+      "version": "0.45.2",
+      "resolved": "https://registry.npmjs.org/drizzle-orm/-/drizzle-orm-0.45.2.tgz",
+      "overridden": false
+    },
+    "esbuild": {
+      "version": "0.25.12",
+      "resolved": "https://registry.npmjs.org/esbuild/-/esbuild-0.25.12.tgz",
+      "overridden": false
+    },
+    "miniflare": {
+      "version": "4.20260730.0",
+      "resolved": "https://registry.npmjs.org/miniflare/-/miniflare-4.20260730.0.tgz",
+      "overridden": false
+    },
+    "tslib": {
+      "version": "2.8.1",
+      "resolved": "https://registry.npmjs.org/tslib/-/tslib-2.8.1.tgz",
+      "overridden": false,
+      "extraneous": true,
+      "problems": [
+        "extraneous: tslib@2.8.1 /workspace/gpt-max-p06-2026-10-29/p06-security-fixes/core/node_modules/tslib"
+      ]
+    }
+  }
+}

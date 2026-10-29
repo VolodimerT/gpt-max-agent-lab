@@ -1,0 +1,8 @@
+core/node_modules
+core/dist
+__pycache__/
+*.sqlite
+*.sqlite-*
+*.db
+*.key
+*.pem
