@@ -1,0 +1,58 @@
+"""Bounded natural-language planner; deterministic local policy, not LLM inference."""
+import re
+from .contracts import Plan, Step, REPO, Denied, digest
+from .tools import SPECS
+
+class Planner:
+    def plan(self,goal,authority):
+        if not isinstance(goal,str) or not 1<=len(goal)<=2048: raise Denied('goal_length')
+        if not re.search(r'анализ|провер|отч[её]т|analy[sz]|review|report|inspect',goal,re.I): raise Denied('unsupported_goal_need_repository_analysis')
+        if not re.search(r'репозитор|repository|repo|github|PR|CI',goal,re.I): raise Denied('missing_repository_analysis_target')
+        if re.search(r'\b(?:deploy|merge|delete|push|dispatch)\b|разверн|удали|объедини',goal,re.I): raise Denied('goal_outside_read_only_scope')
+        targets=re.findall(r'\b[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\b',goal)
+        if any(t!=REPO for t in targets): raise Denied('repository_scope')
+        repo={'repository':REPO}
+        steps=[
+            Step('context','memory.read',{},[],'permitted context with revision'),
+            Step('task','tasks.get',{},['context'],'task revision'),
+            Step('project','file.read',{'path':'fixtures/project.txt'},['context'],'project file SHA256'),
+            Step('branches','github.branches',repo,['context'],'branch head revisions'),
+            Step('prs','github.prs',repo,['branches'],'PR state and head references'),
+            Step('commits','github.commits',repo,['branches'],'commit references'),
+            Step('ci','github.ci',repo,['prs','commits'],'CI head and conclusion; unknown explicitly retained'),
+            Step('report','evidence.write',{'report':{}},['project','task','branches','prs','commits','ci'],'derived report SHA256'),
+            Step('task_status','tasks.set',{'status':'analyzed','expected_revision':1},['report'],'durable local status receipt'),
+        ]
+        plan=Plan(1,digest(authority),steps,[s.id for s in steps]);plan.validate(SPECS);return plan
+
+    def replan(self,plan,failed):
+        if failed.operation!='github.ci' or any(s.id=='ci_alternative' for s in plan.steps): return None
+        failed.status='superseded'
+        alt=Step('ci_alternative','github.statuses',{'repository':REPO},failed.depends_on[:],'commit statuses only; Actions details remain unverified')
+        index=plan.steps.index(failed);plan.steps.insert(index+1,alt)
+        for s in plan.steps:
+            s.depends_on=['ci_alternative' if d==failed.id else d for d in s.depends_on]
+        plan.required=['ci_alternative' if d==failed.id else d for d in plan.required]
+        plan.version+=1;plan.reason='github.ci unavailable; allowed commit-status alternative'
+        plan.validate(SPECS);return plan
+
+
+def make_report(goal,steps):
+    observations=[{'step_id':s.id,'operation':s.operation,'output':s.observation['output'],
+                   'output_hash':s.observation['output_hash'],'call_id':s.call_id}
+                  for s in steps if s.status=='done' and s.operation not in ('evidence.write','tasks.set')]
+    prs=next((x['output']['items'] for x in observations if x['operation']=='github.prs'),[])
+    ci=next((x['output']['items'] for x in observations if x['operation']=='github.ci'),None)
+    statuses=next((x['output']['items'] for x in observations if x['operation']=='github.statuses'),None)
+    branches=next((x['output']['items'] for x in observations if x['operation']=='github.branches'),[])
+    head=next((b['sha'] for b in branches if b['name']=='main'),None)
+    unchecked=[]
+    if statuses is not None: unchecked.append('Actions details unavailable; commit statuses do not establish Actions success')
+    if ci is not None and not any(x.get('head_sha')==head for x in ci): unchecked.append('No CI observation matches the main head')
+    if ci is not None and any(x.get('conclusion') is None for x in ci): unchecked.append('Some CI results are pending or unknown')
+    profiles=sorted({x['output']['profile'] for x in observations if 'profile' in x['output']})
+    if 'fixture_only' in profiles: unchecked.append('Synthetic fixtures: current live GitHub state is not verified')
+    return {'goal':goal,'repository':REPO,'main_head':head,'profiles':profiles,
+            'pull_requests':prs,'ci':ci,'alternative_statuses':statuses,'unverified':unchecked,
+            'conclusion':f'Observed {len(prs)} PRs; production and security acceptance are outside this analysis.',
+            'evidence':observations}
