@@ -50,9 +50,15 @@ def make_report(goal,steps):
     if statuses is not None: unchecked.append('Actions details unavailable; commit statuses do not establish Actions success')
     if ci is not None and not any(x.get('head_sha')==head for x in ci): unchecked.append('No CI observation matches the main head')
     if ci is not None and any(x.get('conclusion') is None for x in ci): unchecked.append('Some CI results are pending or unknown')
+    pr_findings=[]
+    for pr in prs:
+        matches=[x for x in (ci or []) if x.get('head_sha')==pr.get('head')]
+        pr_findings.append({'number':pr['number'],'head':pr['head'],'source':pr['url'],'state':pr['state'],'draft':pr['draft'],
+                            'ci_observations':matches,'ci_verified':bool(matches) and all(x.get('conclusion') is not None for x in matches)})
+        if not matches:unchecked.append(f"PR #{pr['number']} head has no matching CI observation")
     profiles=sorted({x['output']['profile'] for x in observations if 'profile' in x['output']})
     if 'fixture_only' in profiles: unchecked.append('Synthetic fixtures: current live GitHub state is not verified')
     return {'goal':goal,'repository':REPO,'main_head':head,'profiles':profiles,
-            'pull_requests':prs,'ci':ci,'alternative_statuses':statuses,'unverified':unchecked,
+            'pull_requests':prs,'pr_findings':pr_findings,'ci':ci,'alternative_statuses':statuses,'unverified':unchecked,
             'conclusion':f'Observed {len(prs)} PRs; production and security acceptance are outside this analysis.',
             'evidence':observations}

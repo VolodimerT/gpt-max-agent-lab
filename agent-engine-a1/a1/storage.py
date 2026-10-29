@@ -15,6 +15,7 @@ class Store:
         self.root=root.resolve();self.anchors=anchors.resolve()
         if self.anchors==self.root or self.root in self.anchors.parents: raise IntegrityError('anchor_must_be_outside_run_storage')
         self.root.mkdir(parents=True,exist_ok=True);self.anchors.mkdir(parents=True,exist_ok=True)
+        if (self.root/'journal.sqlite').is_symlink():raise IntegrityError('journal_database_symlink')
         self.db=sqlite3.connect(self.root/'journal.sqlite',isolation_level=None,timeout=1)
         self.db.row_factory=sqlite3.Row
         self.db.execute('PRAGMA journal_mode=WAL');self.db.execute('PRAGMA synchronous=FULL')

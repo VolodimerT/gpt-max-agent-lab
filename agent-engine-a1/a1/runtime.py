@@ -21,6 +21,7 @@ class Runtime:
         self.store.close()
 
     def _save(self,state,event,data=None):
+        state['revision']+=1
         self.store.save(state,event,data)
         if self.hook:self.hook(event,state)
         return state
@@ -39,7 +40,7 @@ class Runtime:
                        'execution_profile':'live_read_only' if self.github else 'fixture_only'}
             state={'format':FORMAT,'task_id':task_id,'revision':1,'goal':goal,'authority':authority,
                    'state':State.CREATED.value,'plan':None,'plan_history':[],
-                   'usage':{'calls':0,'seconds':0.0,'context_bytes':0,'cost_microusd':0},
+                   'usage':{'calls':0,'seconds':0.0,'context_bytes':len(goal.encode()),'cost_microusd':0},
                    'verification':None,'reason':None,'inflight':None}
             atomic_json(self.store.anchors/'grants.json',{'permissions':allowed})
             self._save(state,'created',{'planner':'local_policy','provider_calls':0})
@@ -92,6 +93,8 @@ class Runtime:
                 self._check_sources(state)
                 ready=[s for s in plan.steps if s.status=='pending' and all(next(x for x in plan.steps if x.id==d).status=='done' for d in s.depends_on)]
                 if not ready:break
+                if (self.store.root/'cancel.request').exists():
+                    state['state']='CANCELLED';return self._save(state,'cancelled',{'origin':'host_request'})
                 step=ready[0]
                 if step.operation=='evidence.write': step.inputs={'report':make_report(state['goal'],plan.steps)}
                 if step.operation=='tasks.set':
@@ -106,12 +109,14 @@ class Runtime:
                     return self._save(state,'denied',{'operation':step.operation,'reason':str(e)})
                 usage=state['usage'];limits=state['authority']['limits']
                 reason=next((name for name,used,limit in [('calls',usage['calls'],limits['calls']),('seconds',usage['seconds'],limits['seconds']),('context_bytes',usage['context_bytes'],limits['context_bytes'])] if used>=limit),None)
+                if usage['context_bytes']+len(canonical(step.inputs).encode())>limits['context_bytes']:reason='context_bytes'
                 if spec.cost_microusd+usage['cost_microusd']>limits['cost_microusd']:reason='cost_microusd'
                 if reason:
                     state['state']='BLOCKED';state['reason']='budget_'+reason;state['plan']=plan.data()
                     return self._save(state,'budget_exhausted',{'dimension':reason})
                 step.attempt+=1;step.call_id=digest({'task':state['task_id'],'step':step.id,'attempt':step.attempt,'inputs':step.inputs})[:32]
                 step.status='running';reserve=min(15.0,limits['seconds']-usage['seconds'])
+                usage['context_bytes']+=len(canonical(step.inputs).encode())
                 usage['calls']+=1;usage['seconds']+=reserve;usage['cost_microusd']+=spec.cost_microusd
                 state['inflight']={'step_id':step.id,'call_id':step.call_id};state['plan']=plan.data()
                 self._save(state,'tool_intent',{'step_id':step.id,'call_id':step.call_id,'operation':step.operation,'inputs':step.inputs})
@@ -128,7 +133,7 @@ class Runtime:
                     signal.setitimer(signal.ITIMER_REAL,0);signal.signal(signal.SIGALRM,old_handler)
                 usage['seconds']=max(0.0,usage['seconds']-reserve)+min(reserve,time.monotonic()-started)
                 if error:
-                    step.status='failed';state['inflight']=None
+                    step.status='failed';state['inflight']=None if spec.effect=='read' or isinstance(error,Denied) else state['inflight']
                     step.observation={'error':str(error),'output':None,'output_hash':digest(None)}
                     if spec.effect!='read' and not isinstance(error,Denied):
                         state['state']='INDETERMINATE';state['reason']='unknown_effect_no_auto_retry'
@@ -180,3 +185,13 @@ class Runtime:
             state['usage']['context_bytes']+=len(canonical(output).encode())
             state['plan']=plan.data();state['inflight']=None;state['state']='PLANNED';state['reason']=None
             return self._save(state,'manual_reconciliation',{'step_id':step.id,'call_id':call_id,'operation':step.operation,'output':output,'output_hash':digest(output),'operator_decision':decision})
+
+    def deny_proposal(self,operation):
+        """Record a planner's denied request without allocating an execution identity."""
+        with self.store.lock():
+            state=self.store.check()
+            if state['state'] in TERMINAL:raise Denied('terminal_task')
+            if operation in SPECS:raise Denied('use_runtime_for_registered_operation')
+            if safe(operation)!=operation:raise Denied('unsafe_operation')
+            state['state']='BLOCKED';state['reason']='operation_not_registered'
+            return self._save(state,'denied',{'operation':operation,'reason':'operation_not_registered','tool_invoked':False})

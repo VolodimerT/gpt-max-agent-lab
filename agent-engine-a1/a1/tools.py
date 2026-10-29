@@ -28,6 +28,20 @@ class ToolSpec:
     def validate_output(self, value):
         if type(value) is not dict or not self.output_fields<=set(value): raise Denied('output_contract')
         if safe(value)!=value: raise Denied('unsafe_output')
+        types={'context':str,'path':str,'text':str,'sha256':str,'idempotency_key':str,'task_id':str,'status':str,
+               'items':list,'source':str,'profile':str,'revision':int if self.operation.startswith('tasks.') else str}
+        if any(type(value[k]) is not types[k] for k in self.output_fields):raise Denied('output_type')
+        if 'sha256' in value and not re.fullmatch('[a-f0-9]{64}',value['sha256']):raise Denied('output_hash_format')
+        if self.operation.startswith('github.'):
+            op=self.operation.split('.')[1]
+            fields={'branches':{'name':str,'sha':str},'prs':{'number':int,'head':str,'state':str,'draft':bool,'url':str},
+                    'commits':{'sha':str,'url':str},'ci':{'head_sha':str,'status':str},
+                    'statuses':{'sha':str,'state':str,'total_count':int}}[op]
+            for item in value['items']:
+                if type(item) is not dict or any(type(item.get(k)) is not t for k,t in fields.items()):raise Denied('github_item_contract')
+                for key in ('sha','head','head_sha'):
+                    if key in item and not re.fullmatch('[a-f0-9]{40}',item[key]):raise Denied('source_revision_format')
+                if op=='ci' and ('conclusion' not in item or item['conclusion'] is not None and type(item['conclusion']) is not str):raise Denied('ci_contract')
 
 SPECS = {
     s.operation:s for s in [
@@ -63,6 +77,7 @@ def read_confined(root: Path, relative: str, limit=65536) -> bytes:
 
 
 def atomic_json(path: Path, value):
+    if path.parent.is_symlink():raise Denied('write_directory_symlink')
     path.parent.mkdir(parents=True,exist_ok=True)
     temp=path.with_name(path.name+'.tmp')
     fd=os.open(temp,os.O_WRONLY|os.O_CREAT|os.O_TRUNC|os.O_NOFOLLOW,0o600)
@@ -128,6 +143,7 @@ class Tools:
         self.project=project.resolve();self.run_dir=run_dir.resolve();self.fixture=fixture
         self.task_id=task_id;self.github=github;self.faults=set(faults)
         self.calls=[]
+        if (self.run_dir/'effects.sqlite').is_symlink():raise Denied('effects_database_symlink')
         self.effects=sqlite3.connect(self.run_dir/'effects.sqlite',isolation_level=None)
         self.effects.execute('CREATE TABLE IF NOT EXISTS task(id TEXT PRIMARY KEY, revision INTEGER, status TEXT)')
         self.effects.execute('CREATE TABLE IF NOT EXISTS receipts(idem TEXT PRIMARY KEY, receipt TEXT)')
@@ -158,7 +174,7 @@ class Tools:
             value=self.reconcile(operation,call_id)
             content={'format':'gptmax.a1.report.v1','idempotency_key':call_id,'report':args['report']}
             if value:
-                actual=json.loads((self.run_dir/value['path']).read_text())
+                actual=json.loads(read_confined(self.run_dir,value['path']))
                 if actual!=content: raise Denied('evidence_idempotency_conflict')
             else:
                 target=self.run_dir/'reports'/f'{call_id}.json'
@@ -189,9 +205,10 @@ class Tools:
         if operation=='evidence.write':
             path=self.run_dir/'reports'/f'{idem}.json'
             if path.is_file():
-                data=json.loads(path.read_text())
+                raw=read_confined(self.run_dir,f'reports/{idem}.json')
+                data=json.loads(raw)
                 if data.get('idempotency_key')!=idem: raise Denied('receipt_identity')
-                return {'path':f'reports/{idem}.json','sha256':sha(path.read_bytes()),'idempotency_key':idem}
+                return {'path':f'reports/{idem}.json','sha256':sha(raw),'idempotency_key':idem}
         if operation=='tasks.set':
             row=self.effects.execute('SELECT receipt FROM receipts WHERE idem=?',(idem,)).fetchone()
             if row:return json.loads(row[0])
