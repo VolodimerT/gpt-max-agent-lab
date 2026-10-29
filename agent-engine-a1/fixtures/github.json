@@ -1,0 +1,85 @@
+{
+  "format": "gptmax.a1.fixture.v1",
+  "memory": {
+    "context": "Synthetic permitted Lab context; SECURITY_HOLD; no Core writes",
+    "revision": "fixture-memory-1"
+  },
+  "branches": {
+    "items": [
+      {
+        "name": "main",
+        "sha": "e4996fe756331cb389fbddcbadea31237c644557"
+      }
+    ],
+    "source": "https://github.com/VolodimerT/gpt-max-agent-lab",
+    "revision": "fixture-branches-1",
+    "profile": "fixture_only"
+  },
+  "prs": {
+    "items": [
+      {
+        "number": 11,
+        "state": "open",
+        "draft": true,
+        "head": "6752f88364a8719c3ca9532b5682211b8279992b",
+        "url": "https://github.com/VolodimerT/gpt-max-agent-lab/pull/11"
+      },
+      {
+        "number": 12,
+        "state": "open",
+        "draft": true,
+        "head": "a51d4d0136b9dd147fbde2b36f1ddb7256cf3d8e",
+        "url": "https://github.com/VolodimerT/gpt-max-agent-lab/pull/12"
+      },
+      {
+        "number": 13,
+        "state": "open",
+        "draft": true,
+        "head": "fe994e698fe508b99eb9cb24e144d5d4ff5bdafc",
+        "url": "https://github.com/VolodimerT/gpt-max-agent-lab/pull/13"
+      }
+    ],
+    "source": "https://github.com/VolodimerT/gpt-max-agent-lab",
+    "revision": "fixture-prs-1",
+    "profile": "fixture_only"
+  },
+  "commits": {
+    "items": [
+      {
+        "sha": "e4996fe756331cb389fbddcbadea31237c644557",
+        "url": "https://github.com/VolodimerT/gpt-max-agent-lab/commit/e4996fe756331cb389fbddcbadea31237c644557"
+      }
+    ],
+    "source": "https://github.com/VolodimerT/gpt-max-agent-lab",
+    "revision": "fixture-commits-1",
+    "profile": "fixture_only"
+  },
+  "ci": {
+    "items": [
+      {
+        "id": "fixture-ci-1",
+        "head_sha": "e4996fe756331cb389fbddcbadea31237c644557",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/VolodimerT/gpt-max-agent-lab/actions",
+        "synthetic": true
+      }
+    ],
+    "source": "https://github.com/VolodimerT/gpt-max-agent-lab",
+    "revision": "fixture-ci-1",
+    "profile": "fixture_only"
+  },
+  "statuses": {
+    "items": [
+      {
+        "sha": "e4996fe756331cb389fbddcbadea31237c644557",
+        "state": "pending",
+        "total_count": 0,
+        "note": "Fixture alternative has no Actions coverage"
+      }
+    ],
+    "source": "https://github.com/VolodimerT/gpt-max-agent-lab",
+    "revision": "fixture-statuses-1",
+    "profile": "fixture_only"
+  }
+}
