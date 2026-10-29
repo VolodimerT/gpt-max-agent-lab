@@ -1,26 +1,14 @@
-# A2 IN PROGRESS — not a completed integration
+# A2 implemented / offline-tested checkpoint
 
-Base A1.1 PR17 c085dea86ff38e70b813d7c4b39d2e9be981a02a verified via GitHub.
-Initial host-owned transport protocol and fixed-operation typed admission added.
-Six new tests pass with original80: 86 total, zero skips.
-LIVE_NOT_CONNECTED. No real credentials, grants, provider or Broker use.
+Supersedes the initial partial checkpoint (retained under evidence/a2/history/).
+Implemented nine typed tool contracts/adapters and integration with the sole existing
+Planner/Runtime/Verifier. Dynamic pinned-PR research, source receipt/report generation,
+head stability, scope/secret/injection/rate/pagination limits and recovery tests run.
 
-Implemented initial guards: repository scope, no arbitrary URL or write operation,
-request/decoded size limits, HTTP/rate/redirect and incomplete pagination rejection,
-secret scanning, receipt digest, source metadata, untrusted content label.
-The host port is a protocol, not a verified network client. It must reject redirects
-and bound raw response bytes before decoding. authorized=True is local host setup,
-not independent owner approval. No model can construct transport through this API.
-
-NOT IMPLEMENTED: full pagination, pinned file decoding, complete diff/commit retrieval,
-pre/post PR HEAD checks for files; these operations explicitly deny. Runtime registry,
-adaptive research DAG, result claim/evidence classifier, report/backlog generation,
-new recovery/revocation integration tests, actual live proof, Core bridge, Android
-Control remain pending. The new module is not yet wired into canonical Runtime.
-No new Planner/Runtime/Verifier introduced. SECURITY_HOLD remains.
-
-Inherited A1.1 source manifests/evidence describe its pinned baseline, not this A2
-candidate. A2-SOURCE.json seals this checkpoint's new files; regenerate the complete
-release manifest and execute SDK/full demos only after completing integration.
-Initial shell attempt used a duplicated relative directory and wrote no files;
-corrected before actual implementation. tests-initial.log records real final86 run.
+102 distinct standard tests (original80 preserved), same102 optimized,16 real synthetic
+SDK tests;11 A2 scenarios. Current evidence and limitations: A2-README.md.
+LIVE_NOT_CONNECTED: no authenticated owner-approved live host GET transport is bound
+to Runtime. A network implementation must enforce raw byte/TLS/no-redirect/GET limits.
+Core/Broker, W2 acceptance and Android activation remain separate default-off gates.
+This does not claim unrestricted project analysis, live proof or independent security
+acceptance. Two PR/two-file coverage and partial patches are explicit report limits.

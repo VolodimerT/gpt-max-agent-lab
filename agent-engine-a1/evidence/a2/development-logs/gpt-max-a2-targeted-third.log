@@ -1,0 +1,19 @@
+test_all_operations (test_a2_research.ResearchTests.test_all_operations) ... ok
+test_cancel_revocation (test_a2_research.ResearchTests.test_cancel_revocation) ... ok
+test_confirmed_syntax_defect (test_a2_research.ResearchTests.test_confirmed_syntax_defect) ... ok
+test_crash_new_process (test_a2_research.ResearchTests.test_crash_new_process) ... ok
+test_end_to_end (test_a2_research.ResearchTests.test_end_to_end) ... ok
+test_faults (test_a2_research.ResearchTests.test_faults) ... ok
+test_injection (test_a2_research.ResearchTests.test_injection) ... ok
+test_resume_transport_downgrade (test_a2_research.ResearchTests.test_resume_transport_downgrade) ... ok
+test_authority (test_a2_transport.A2Tests.test_authority) ... ok
+test_http_denials (test_a2_transport.A2Tests.test_http_denials) ... ok
+test_incomplete_page (test_a2_transport.A2Tests.test_incomplete_page) ... ok
+test_injection_data (test_a2_transport.A2Tests.test_injection_data) ... ok
+test_secret (test_a2_transport.A2Tests.test_secret) ... ok
+test_write_scope (test_a2_transport.A2Tests.test_write_scope) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 6.146s
+
+OK

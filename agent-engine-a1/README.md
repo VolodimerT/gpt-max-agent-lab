@@ -1,3 +1,5 @@
+Current A2 implementation and commands: [A2-README.md](A2-README.md). The A1.1 description below is retained as the baseline; current A2 validation is recorded separately.
+
 # GPT MAX A1.1 — Canonical Agent Engine
 
 One pipeline continues PR #15: `goal → Planner DAG → Runtime → scoped tools → observations → replan → Verifier → report`. SQLite lifecycle/recovery, permissions, cancellation, source pins and budgets remain owned by that Runtime. The optional official Agents SDK dispatches each authorized step. No PR14 planner/runtime/verifier was imported. Production and the protected Broker are not connected.

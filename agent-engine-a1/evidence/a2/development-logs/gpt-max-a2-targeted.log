@@ -1,0 +1,108 @@
+test_all_operations (test_a2_research.ResearchTests.test_all_operations) ... ok
+test_cancel_revocation (test_a2_research.ResearchTests.test_cancel_revocation) ... ok
+test_confirmed_syntax_defect (test_a2_research.ResearchTests.test_confirmed_syntax_defect) ... ERROR
+test_crash_new_process (test_a2_research.ResearchTests.test_crash_new_process) ... ERROR
+test_end_to_end (test_a2_research.ResearchTests.test_end_to_end) ... ERROR
+test_faults (test_a2_research.ResearchTests.test_faults) ... ok
+test_injection (test_a2_research.ResearchTests.test_injection) ... ERROR
+test_resume_transport_downgrade (test_a2_research.ResearchTests.test_resume_transport_downgrade) ... ok
+test_authority (test_a2_transport.A2Tests.test_authority) ... ok
+test_http_denials (test_a2_transport.A2Tests.test_http_denials) ... ok
+test_incomplete_page (test_a2_transport.A2Tests.test_incomplete_page) ... ok
+test_injection_data (test_a2_transport.A2Tests.test_injection_data) ... ok
+test_secret (test_a2_transport.A2Tests.test_secret) ... ok
+test_write_scope (test_a2_transport.A2Tests.test_write_scope) ... ok
+
+======================================================================
+ERROR: test_confirmed_syntax_defect (test_a2_research.ResearchTests.test_confirmed_syntax_defect)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/tests/test_a2_research.py", line 69, in test_confirmed_syntax_defect
+    out=Path(t)/'demo';state=run(out,'syntax');self.assertEqual(state['state'],'COMPLETED')
+                             ^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/a1/research_demo.py", line 45, in run
+    state=runtime.run();export(runtime,output/'export')
+          ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/a1/runtime.py", line 149, in run
+    return self._save(state,'budget_exhausted',{'dimension':reason})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/a1/runtime.py", line 37, in _save
+    self.store.save(state,event,data)
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/a1/storage.py", line 107, in save
+    if safe(state)!=state or safe(data)!=data: raise IntegrityError('unsafe_journal_data')
+       ^^^^^^^^^^^
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/a1/contracts.py", line 97, in safe
+    if len(canonical(result).encode()) > 131072: raise Denied('payload_limit')
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+a1.contracts.Denied: payload_limit
+
+======================================================================
+ERROR: test_crash_new_process (test_a2_research.ResearchTests.test_crash_new_process)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/tests/test_a2_research.py", line 64, in test_crash_new_process
+    state=r.run();self.assertEqual(state['state'],'COMPLETED');self.assertEqual(state['usage']['calls'],16)
+          ^^^^^^^
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/a1/runtime.py", line 149, in run
+    return self._save(state,'budget_exhausted',{'dimension':reason})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/a1/runtime.py", line 37, in _save
+    self.store.save(state,event,data)
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/a1/storage.py", line 107, in save
+    if safe(state)!=state or safe(data)!=data: raise IntegrityError('unsafe_journal_data')
+       ^^^^^^^^^^^
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/a1/contracts.py", line 97, in safe
+    if len(canonical(result).encode()) > 131072: raise Denied('payload_limit')
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+a1.contracts.Denied: payload_limit
+
+======================================================================
+ERROR: test_end_to_end (test_a2_research.ResearchTests.test_end_to_end)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/tests/test_a2_research.py", line 12, in test_end_to_end
+    out=Path(t)/'demo';state=run(out)
+                             ^^^^^^^^
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/a1/research_demo.py", line 45, in run
+    state=runtime.run();export(runtime,output/'export')
+          ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/a1/runtime.py", line 149, in run
+    return self._save(state,'budget_exhausted',{'dimension':reason})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/a1/runtime.py", line 37, in _save
+    self.store.save(state,event,data)
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/a1/storage.py", line 107, in save
+    if safe(state)!=state or safe(data)!=data: raise IntegrityError('unsafe_journal_data')
+       ^^^^^^^^^^^
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/a1/contracts.py", line 97, in safe
+    if len(canonical(result).encode()) > 131072: raise Denied('payload_limit')
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+a1.contracts.Denied: payload_limit
+
+======================================================================
+ERROR: test_injection (test_a2_research.ResearchTests.test_injection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/tests/test_a2_research.py", line 26, in test_injection
+    state=run(Path(t)/'demo','injection');self.assertEqual(state['state'],'COMPLETED')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/a1/research_demo.py", line 45, in run
+    state=runtime.run();export(runtime,output/'export')
+          ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/a1/runtime.py", line 149, in run
+    return self._save(state,'budget_exhausted',{'dimension':reason})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/a1/runtime.py", line 37, in _save
+    self.store.save(state,event,data)
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/a1/storage.py", line 107, in save
+    if safe(state)!=state or safe(data)!=data: raise IntegrityError('unsafe_journal_data')
+       ^^^^^^^^^^^
+  File "/workspace/gpt-max-a2-2026-10-29/agent-engine-a1/a1/contracts.py", line 97, in safe
+    if len(canonical(result).encode()) > 131072: raise Denied('payload_limit')
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+a1.contracts.Denied: payload_limit
+
+----------------------------------------------------------------------
+Ran 14 tests in 5.828s
+
+FAILED (errors=4)

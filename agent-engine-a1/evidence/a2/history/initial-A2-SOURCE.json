@@ -1,0 +1,10 @@
+{
+  "base": "c085dea86ff38e70b813d7c4b39d2e9be981a02a",
+  "status": "PARTIAL_LIVE_NOT_CONNECTED",
+  "files": {
+    "a1/github_trusted.py": "e574f6c66bb43581724b38761d80494edb08b071d43b07ef5067c768cabe4478",
+    "tests/test_a2_transport.py": "eb2fc9a26b8b52da21d3e446a1e842f719252e8ccecf33e8bb78bd21954a2b21",
+    "A2-CHECKPOINT.md": "2a9302f6d8691a9fff8b58c0557a36db098aa70a77c26beb3397b531e3d75cbf",
+    "evidence/a2/tests-initial.log": "c7788064d54a3afd824ccc445b4b130c6f811f41dea593df86d52829df36893a"
+  }
+}

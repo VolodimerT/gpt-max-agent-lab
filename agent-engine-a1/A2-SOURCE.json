@@ -1,10 +1,34 @@
 {
+  "format": "gptmax.a2.source.v1",
   "base": "c085dea86ff38e70b813d7c4b39d2e9be981a02a",
-  "status": "PARTIAL_LIVE_NOT_CONNECTED",
-  "files": {
-    "a1/github_trusted.py": "e574f6c66bb43581724b38761d80494edb08b071d43b07ef5067c768cabe4478",
-    "tests/test_a2_transport.py": "eb2fc9a26b8b52da21d3e446a1e842f719252e8ccecf33e8bb78bd21954a2b21",
-    "A2-CHECKPOINT.md": "2a9302f6d8691a9fff8b58c0557a36db098aa70a77c26beb3397b531e3d75cbf",
-    "evidence/a2/tests-initial.log": "c7788064d54a3afd824ccc445b4b130c6f811f41dea593df86d52829df36893a"
-  }
+  "tested_implementation": "bd2eef4ca7c4e736da8c14a549601e9a43133e57",
+  "source_pin": "801e4f518d84ccf2c907726849b7769695ca6dec675dc9b0eca98848e86cfeda",
+  "github_reference_heads_rechecked": {
+    "11": "6752f88364a8719c3ca9532b5682211b8279992b",
+    "12": "a51d4d0136b9dd147fbde2b36f1ddb7256cf3d8e",
+    "13": "fe994e698fe508b99eb9cb24e144d5d4ff5bdafc",
+    "16": "8f159da6c15849a0ca290e0e5b2773d8a0a40f54",
+    "17": "c085dea86ff38e70b813d7c4b39d2e9be981a02a"
+  },
+  "unit_tests": 102,
+  "optimized_same_suite": 102,
+  "sdk_tests": 16,
+  "distinct_tests": 118,
+  "a2_scenarios": 11,
+  "skips": 0,
+  "original_a11_test_files_byte_identical": [],
+  "safe_synthetic_json_records_checked": 708,
+  "live_status": "LIVE_NOT_CONNECTED",
+  "broker": "SECURITY_HOLD",
+  "core_recovery": "W2_NOT_ASSUMED_COMPLETE",
+  "production_changed": false,
+  "limits": [
+    "two PRs",
+    "two selected files per PR",
+    "partial patches",
+    "no target test execution",
+    "no general semantic defect proof",
+    "host raw-byte/TLS/no-redirect enforcement prerequisite",
+    "local receipts/anchors not independent owner proof"
+  ]
 }
