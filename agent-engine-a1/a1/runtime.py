@@ -50,8 +50,8 @@ class Runtime:
             pins={p:sha(read_confined(self.project,p)) for p in ('fixtures/github.json','fixtures/project.txt')}
             authority={'format':FORMAT,'repository':REPO,'permissions':allowed,'files':['fixtures/project.txt'],
                        'source_pins':pins,'limits':limits.__dict__,'task_id':task_id,
-                       'execution_profile':'live_read_only' if self.github is not None else 'fixture_only',
-                       'goal_hash':digest(goal),'engine_mode':'sdk_scripted' if self.dispatcher is not None else 'local',
+                       'execution_profile':('contract_fixture' if getattr(self.github,'transport_kind',None)=='contract_fixture' else 'live_read_only') if self.github is not None else 'fixture_only',
+                       'transport_kind':getattr(self.github,'transport_kind',None),'workflow':'a2_research' if self.github is not None and hasattr(self.github,'call') else 'a1','goal_hash':digest(goal),'engine_mode':'sdk_scripted' if self.dispatcher is not None else 'local',
                        'sdk_profile':self.dispatcher.profile if self.dispatcher is not None else None,'engine_source_pin':engine_pin()}
             state={'format':FORMAT,'task_id':task_id,'revision':1,'goal':goal,'authority':authority,
                    'state':State.CREATED.value,'plan':None,'plan_history':[],
@@ -77,7 +77,8 @@ class Runtime:
         if state['plan'] and (not state['plan_history'] or digest(plan_contract(state['plan']))!=digest(plan_contract(state['plan_history'][-1]))):raise IntegrityError('plan_binding_changed')
         for p,h in state['authority']['source_pins'].items():
             if sha(read_confined(self.project,p))!=h: raise IntegrityError('source_pin_changed')
-        if (self.github is not None)!=(state['authority']['execution_profile']=='live_read_only'): raise Denied('execution_profile_changed')
+        if getattr(self.github,'transport_kind',None)!=state['authority'].get('transport_kind'):raise Denied('transport_kind_changed')
+        if (self.github is not None)!=(state['authority']['execution_profile'] in ('live_read_only','contract_fixture')): raise Denied('execution_profile_changed')
         if (self.dispatcher is not None)!=(state['authority']['engine_mode']=='sdk_scripted'):raise Denied('dispatcher_profile_changed')
         if self.dispatcher is not None and self.dispatcher.profile!=state['authority']['sdk_profile']:raise Denied('sdk_profile_changed')
 
@@ -123,7 +124,7 @@ class Runtime:
                     state['state']='CANCELLED';return self._save(state,'cancelled',{'origin':'host_request'})
                 step=ready[0]
                 if step.operation=='evidence.write':
-                    requested=goal_spec(state['goal'])['requested_prs']
+                    requested=[] if state['authority'].get('workflow')=='a2_research' else goal_spec(state['goal'])['requested_prs']
                     observed=next((s.observation['output']['items'] for s in plan.steps if s.operation=='github.prs' and s.status=='done'),[])
                     if not set(requested)<={p['number'] for p in observed}:
                         state['state']='BLOCKED';state['reason']='requested_pr_data_missing';state['plan']=plan.data()
@@ -192,6 +193,12 @@ class Runtime:
                 step.status='done';step.observation={'output':output,'output_hash':digest(output)}
                 usage['context_bytes']+=len(canonical(output).encode());state['inflight']=None;state['plan']=plan.data()
                 self._save(state,'tool_observation',{'step_id':step.id,'call_id':step.call_id,'operation':step.operation,'output':output,'output_hash':digest(output)})
+                if state['authority'].get('workflow')=='a2_research' and self.planner.expand(plan):
+                    history=plan.data()
+                    for entry in history['steps']:
+                        entry.update(observation=None,call_id=None,status='pending',attempt=0)
+                    state['plan_history'].append(history);state['plan']=plan.data()
+                    self._save(state,'replanned',{'version':plan.version,'reason':plan.reason,'plan_hash':digest(plan.data())})
                 if usage['context_bytes']>limits['context_bytes']:
                     state['state']='BLOCKED';state['reason']='budget_context_bytes'
                     return self._save(state,'budget_exhausted',{'dimension':'context_bytes'})
