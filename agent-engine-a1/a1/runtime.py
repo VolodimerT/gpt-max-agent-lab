@@ -4,17 +4,18 @@ import json
 import signal
 import time
 from pathlib import Path
-from .contracts import FORMAT, REPO, State, Limits, Denied, SourceError, IntegrityError, canonical, digest, sha, safe, plan_from
+from .contracts import FORMAT, REPO, State, Limits, Denied, SourceError, IntegrityError, canonical, digest, sha, safe, plan_from, error_code,engine_pin
 from .tools import SPECS, Tools, atomic_json, read_confined
 from .planner import Planner, make_report, goal_spec
 from .storage import Store
+from .provenance import call_binding,plan_contract
 
 TERMINAL={'COMPLETED','FAILED','CANCELLED','BLOCKED','INDETERMINATE'}
 
 class Runtime:
-    def __init__(self,project:Path,run_dir:Path,anchors:Path,*,faults=(),github=None,hook=None):
+    def __init__(self,project:Path,run_dir:Path,anchors:Path,*,faults=(),github=None,hook=None,dispatcher=None):
         self.project=project.resolve();self.store=Store(run_dir,anchors)
-        self.faults=faults;self.github=github;self.hook=hook;self.tools=None;self.planner=Planner()
+        self.faults=faults;self.github=github;self.hook=hook;self.tools=None;self.planner=Planner();self.dispatcher=dispatcher
 
     def close(self):
         if self.tools:self.tools.close()
@@ -40,40 +41,54 @@ class Runtime:
     def create(self,goal,*,limits=None,permissions=None,task_id='lab_a1_task'):
         with self.store.lock():
             if self.store.load() is not None: raise Denied('task_exists')
-            if safe(goal)!=goal: raise Denied('unsafe_goal')
-            if not isinstance(task_id,str) or not __import__('re').fullmatch('[a-zA-Z0-9_-]{1,64}',task_id): raise Denied('task_id')
+            if self.store.anchor_path.exists() or (self.store.anchors/'intent.json').exists():raise IntegrityError('journal_rollback')
+            if not isinstance(goal,str) or safe(goal)!=goal: raise Denied('unsafe_goal')
+            if not isinstance(task_id,str) or not __import__('re').fullmatch('[a-zA-Z0-9_-]{1,64}',task_id) or safe(task_id)!=task_id: raise Denied('task_id')
             limits=limits or Limits();limits.validate()
             allowed=sorted({x.permission for x in SPECS.values()} if permissions is None else permissions)
             if not set(allowed)<={x.permission for x in SPECS.values()}: raise Denied('unknown_permission')
             pins={p:sha(read_confined(self.project,p)) for p in ('fixtures/github.json','fixtures/project.txt')}
             authority={'format':FORMAT,'repository':REPO,'permissions':allowed,'files':['fixtures/project.txt'],
                        'source_pins':pins,'limits':limits.__dict__,'task_id':task_id,
-                       'execution_profile':'live_read_only' if self.github else 'fixture_only'}
+                       'execution_profile':'live_read_only' if self.github is not None else 'fixture_only',
+                       'goal_hash':digest(goal),'engine_mode':'sdk_scripted' if self.dispatcher is not None else 'local',
+                       'sdk_profile':self.dispatcher.profile if self.dispatcher is not None else None,'engine_source_pin':engine_pin()}
             state={'format':FORMAT,'task_id':task_id,'revision':1,'goal':goal,'authority':authority,
                    'state':State.CREATED.value,'plan':None,'plan_history':[],
                    'usage':{'calls':0,'seconds':0.0,'context_bytes':len(goal.encode()),'cost_microusd':0},
                    'verification':None,'reason':None,'inflight':None}
+            plan=None;planning_error=None
+            try:plan=self.planner.plan(goal,authority)
+            except Denied as e:planning_error=e
+            self.store.seal_intent(state,plan)
             atomic_json(self.store.anchors/'grants.json',{'permissions':allowed})
             self._save(state,'created',{'planner':'local_policy','provider_calls':0})
             try:
-                plan=self.planner.plan(goal,authority);state['plan']=plan.data();state['plan_history']=[plan.data()]
+                if planning_error:raise planning_error
+                state['plan']=plan.data();state['plan_history']=[plan.data()]
                 state['state']=State.PLANNED.value;self._save(state,'planned',{'version':1,'plan_hash':digest(plan.data())})
             except Denied as e:
                 state['state']=State.BLOCKED.value;state['reason']=str(e);self._save(state,'blocked',{'reason':str(e)})
             return state
 
     def _check_sources(self,state):
+        self.store.check_intent(state)
+        if state['authority']['engine_source_pin']!=engine_pin():raise IntegrityError('engine_source_changed')
+        if state['plan'] and (not state['plan_history'] or digest(plan_contract(state['plan']))!=digest(plan_contract(state['plan_history'][-1]))):raise IntegrityError('plan_binding_changed')
         for p,h in state['authority']['source_pins'].items():
             if sha(read_confined(self.project,p))!=h: raise IntegrityError('source_pin_changed')
-        if bool(self.github)!=(state['authority']['execution_profile']=='live_read_only'): raise Denied('execution_profile_changed')
+        if (self.github is not None)!=(state['authority']['execution_profile']=='live_read_only'): raise Denied('execution_profile_changed')
+        if (self.dispatcher is not None)!=(state['authority']['engine_mode']=='sdk_scripted'):raise Denied('dispatcher_profile_changed')
+        if self.dispatcher is not None and self.dispatcher.profile!=state['authority']['sdk_profile']:raise Denied('sdk_profile_changed')
 
     def _authorize(self,state,step):
+        self.store.check_intent(state)
         spec=SPECS.get(step.operation)
         if not spec: raise Denied('operation_not_registered')
         spec.validate_input(step.inputs)
         if state['plan']['scope_hash']!=digest(state['authority']): raise Denied('scope_changed')
         if spec.permission not in state['authority']['permissions']: raise Denied('permission_outside_scope')
-        grants=json.loads((self.store.anchors/'grants.json').read_text())['permissions']
+        grants=json.loads(read_confined(self.store.anchors,'grants.json',16384))['permissions']
         if spec.permission not in grants: raise SourceError('approval_required_or_revoked')
         if step.operation.startswith('github.') and step.inputs['repository']!=state['authority']['repository']: raise Denied('repository_scope')
         if step.operation=='file.read' and step.inputs['path'] not in state['authority']['files']: raise Denied('file_scope')
@@ -131,28 +146,37 @@ class Runtime:
                 if reason:
                     state['state']='BLOCKED';state['reason']='budget_'+reason;state['plan']=plan.data()
                     return self._save(state,'budget_exhausted',{'dimension':reason})
-                step.attempt+=1;step.call_id=digest({'task':state['task_id'],'step':step.id,'attempt':step.attempt,'inputs':step.inputs,'scope_hash':digest(state['authority'])})[:32]
+                step.attempt+=1;step.call_id=digest({'task':state['task_id'],'intent_hash':state['intent_hash'],'step':step.id,'attempt':step.attempt,'inputs':step.inputs,'scope_hash':digest(state['authority'])})[:32]
                 step.status='running';reserve=min(15.0,limits['seconds']-usage['seconds'])
                 usage['context_bytes']+=len(canonical(step.inputs).encode())
                 usage['calls']+=1;usage['seconds']+=reserve;usage['cost_microusd']+=spec.cost_microusd
                 state['inflight']={'step_id':step.id,'call_id':step.call_id};state['plan']=plan.data()
-                self._save(state,'tool_intent',{'step_id':step.id,'call_id':step.call_id,'operation':step.operation,'inputs':step.inputs})
+                binding=call_binding(state,plan,step,step.call_id)
+                self._save(state,'tool_intent',{'step_id':step.id,'call_id':step.call_id,'operation':step.operation,'inputs':step.inputs,'binding':binding})
+                tools.set_binding(binding)
                 started=time.monotonic();error=None;output=None
                 def timeout(signum,frame):raise TimeoutError('tool_timeout')
                 old_handler=signal.signal(signal.SIGALRM,timeout);signal.setitimer(signal.ITIMER_REAL,reserve)
                 try:
-                    output=tools.invoke(step.operation,step.inputs,step.call_id)
+                    self._authorize(state,step)
+                    if (self.store.root/'cancel.request').exists():raise Denied('cancel_requested')
+                    output=tools.invoke(step.operation,step.inputs,step.call_id) if self.dispatcher is None else self.dispatcher.invoke(self,state,plan,step,tools)
                     self._check_sources(state)
+                    self._authorize(state,step)
+                    if (self.store.root/'cancel.request').exists():raise Denied('cancel_requested')
                     if self.hook:self.hook('effect_before_checkpoint',state)
-                except (SourceError,Denied,TimeoutError,IntegrityError) as e: error=e
+                except (SourceError,Denied,TimeoutError,IntegrityError) as e: error=type(e)(error_code(e))
                 except Exception: error=SourceError('tool_internal_error')
                 finally:
                     signal.setitimer(signal.ITIMER_REAL,0);signal.signal(signal.SIGALRM,old_handler)
                 usage['seconds']=max(0.0,usage['seconds']-reserve)+min(reserve,time.monotonic()-started)
+                if self.dispatcher is not None and self.dispatcher.last_evidence is not None:
+                    state.setdefault('sdk',{'runs':[],'provider_calls':0})['runs'].append(self.dispatcher.last_evidence)
+                    self._save(state,'sdk_turn',self.dispatcher.last_evidence)
                 if error:
                     known_denial=isinstance(error,Denied) and str(error) in {
                         'task_version_conflict','task_idempotency_conflict','task_status_scope',
-                        'evidence_idempotency_conflict','write_directory_symlink','input_contract','input_type','unsafe_input'}
+                        'evidence_idempotency_conflict','write_directory_symlink','input_contract','input_type','unsafe_input','sdk_pre_dispatch_denied'}
                     unknown_effect=spec.effect!='read' and not known_denial
                     step.status='failed';state['inflight']=state['inflight'] if unknown_effect else None
                     step.observation={'error':str(error),'output':None,'output_hash':digest(None)}
@@ -162,7 +186,7 @@ class Runtime:
                         state['plan_history'].append(plan.data());state['plan']=plan.data()
                         self._save(state,'tool_error',{'step_id':step.id,'call_id':step.call_id,'error':str(error)})
                         self._save(state,'replanned',{'version':plan.version,'reason':plan.reason,'plan_hash':digest(plan.data())});continue
-                    else:state['state']='BLOCKED' if isinstance(error,Denied) else 'FAILED';state['reason']=str(error)
+                    else:state['state']='CANCELLED' if str(error)=='cancel_requested' else 'BLOCKED' if isinstance(error,Denied) else 'FAILED';state['reason']=str(error)
                     state['plan']=plan.data()
                     return self._save(state,'tool_error',{'step_id':step.id,'call_id':step.call_id,'error':str(error)})
                 step.status='done';step.observation={'output':output,'output_hash':digest(output)}
@@ -194,6 +218,7 @@ class Runtime:
             if state['state']!='INDETERMINATE' or state['inflight'] is None or state['inflight']['call_id']!=call_id: raise Denied('manual_resume_identity')
             plan=plan_from(state['plan']);step=next(s for s in plan.steps if s.call_id==call_id)
             self._authorize(state,step)
+            self._tools(state).set_binding(call_binding(state,plan,step,call_id))
             if decision!='accept_local_receipt': raise Denied('manual_retry_forbidden')
             output=self._tools(state).reconcile(step.operation,call_id)
             if output is None:raise Denied('manual_evidence_missing')
