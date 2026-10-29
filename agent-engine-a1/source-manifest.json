@@ -1,0 +1,29 @@
+{
+  "format": "gptmax.a1.source-manifest.v1",
+  "base_commit": "e4996fe756331cb389fbddcbadea31237c644557",
+  "files": {
+    ".gitignore": "f7d57aacc32191d1937990036cf40c2e00f31f3248a7116cfbada177a6d96883",
+    "CAPABILITIES.md": "01c86059c4e6bc6928e991d8507c6103b0dec412aa71d7ee346abda6e1f3b84a",
+    "CORE-INTEGRATION.md": "6362e531239885fb356eb19d3e9550d1574006739d123049f713c131787ddb6e",
+    "README.md": "42a3d4711cd0e5db3b86d9305b3b18ccd1f5032103c0279f0a55dd862d15a24b",
+    "VALIDATION.md": "157952a1121618370a2361c5f9d4075fbae8d872dcf30a56dcfee5aff5f26ba3",
+    "a1/__init__.py": "538ef08ac30b0c9a35dffb820d1b5c81df83ebaa4bceb49d07e3b7d58d8742c4",
+    "a1/__main__.py": "260c7d88b7bbacdcc4da3f525ba23312c356095244338fc1188bdc4d522f4bac",
+    "a1/artifacts.py": "66fcc4051f508ed4e3f265022c0ef16f16f01011016223453178d259c7dd22fd",
+    "a1/contracts.py": "3b271c0b65bc10c074147e94555e9e08ed1c82d29ff1f32d4d0501b3f631f80e",
+    "a1/crash_worker.py": "6efbb832ecbcd71b1d83ac432fce43a2563d0ba341559832eba33793083f48dd",
+    "a1/demos.py": "119908e44782107e4abfd89fb4086b46e1d766afc0c705c0708efd1bb80e84a3",
+    "a1/planner.py": "1ea14b2639b681d2bd3e21378a44b3bf4973a88cca9175eaa83ea55cb01df3dc",
+    "a1/runtime.py": "147eca5301ce296d99be91594bbda97368d5f5e78ae654960977b98d9e68d64c",
+    "a1/sdk.py": "6f8086ba2f63e2622bbf55822d09b72baedb4bc3a183022f6395909683ff4998",
+    "a1/storage.py": "33a0be511a2eb0460f4bb3f8fa28eeac14c1135091d513428c56395348309a68",
+    "a1/tools.py": "e449dba8af60020cd95254e0ec3db74384bf6c10ecb4ab587426b420f48e4580",
+    "a1/verifier.py": "569bd4a0d793ecb1ea79e3fc4102b9c1714f475018adc7ed4b203c68381c93fb",
+    "fixtures/github.json": "ba505f6479296d40864dffc7bb1e6e546adf9f38ae206d986e58e2ecbf997f32",
+    "fixtures/project.txt": "ee0d3a4dcaf3488def2412bcb95a89a03059ef3240c76228e2a5e41239a94433",
+    "pyproject.toml": "e588d34e42f7d273d8e8be19b18b33aea20ca13b2851cda3bd68328397e2a890",
+    "tests/test_engine.py": "045149b316a4055e187695c33620e65f919466f51f71ddc5a91a0d22e3ef51e0",
+    "tests/test_github_adapter.py": "9568b8365b25f9265972eba4965c5bdda13b770b71d5a55d0bfe61e70fd8b9d9",
+    "validate.py": "fdcfaad42f9d57c96feed74622c756884e7909b015c12224e2e041bdc22cc865"
+  }
+}

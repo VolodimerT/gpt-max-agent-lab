@@ -1,0 +1,6 @@
+[project]
+name = "gptmax-agent-engine-a1"
+version = "0.1.0"
+description = "Isolated, fixture-first GPT MAX functional agent runtime"
+requires-python = ">=3.12"
+dependencies = []

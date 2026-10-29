@@ -1,0 +1,3 @@
+GPT MAX Lab A1 scope: repository analysis only. Core contracts are read-only references.
+PR11, PR12 and PR13 are independent open Draft candidates. SECURITY_HOLD remains.
+Production Site31 version 1.0.0 stable revision 14 must remain unchanged.
