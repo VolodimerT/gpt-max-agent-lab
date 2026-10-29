@@ -1,0 +1,178 @@
+{
+  "status": "PASS_STANDALONE_REVIEW_PACKAGE",
+  "zip_sha256": "83c89918c700f67c539a285697473273260df596cac170828f955691238491ac",
+  "zip_bytes": 2091595,
+  "zip_entries": 547,
+  "zip_crc_valid": true,
+  "archive_symlinks": 0,
+  "source_fingerprint_sha256": "869b64065856bff03ee417c14dc0f9841b7cbab3a11e9476ef8e0c28349730fc",
+  "portable_build": {
+    "scope": "local in-memory Worker bundle only; not original full Core release build/deployment",
+    "esbuild_version": "0.25.12",
+    "builds": 2,
+    "byte_identical": true,
+    "sha256": "1bbf22af8290e2fde085f18b9a1275dac3b9ca1e2016d46e11c1566868e34298",
+    "bytes": 389753,
+    "source_release_attestation_updated": false,
+    "production_changed": false
+  },
+  "verifier_tests": {
+    "tests": 19,
+    "pass": 19,
+    "skip": 0,
+    "included_in_harness_70": true
+  },
+  "checks": [
+    {
+      "name": "checksums",
+      "cwd_relative_to_package": ".",
+      "command": [
+        "sha256sum",
+        "-c",
+        "SHA256SUMS"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.016,
+      "log_sha256": "48b097a8f00e1b9a2c340224c1ebfef4e55091a7a3646aca5b600e11ddeab23a",
+      "command_sha256": "544f4384ab55ccb522894ed76c5d8cd460e9528b3fad7d2bf88659ebdb33025f"
+    },
+    {
+      "name": "package",
+      "cwd_relative_to_package": "sdk-harness",
+      "command": [
+        "node",
+        "verify-package.mjs"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.114,
+      "log_sha256": "371b996c7d3ff502fc4e2d025ed1507aa28aaefe2fc6389540c518d09bcf8485",
+      "command_sha256": "a53df6e99338f8b2f7e9e7e9b33fc71612244f237c35125aef2118770db27d34"
+    },
+    {
+      "name": "source",
+      "cwd_relative_to_package": "sdk-harness",
+      "command": [
+        "python3",
+        "verify-source.py"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.114,
+      "log_sha256": "b740d268c860fa2397637fd6ff184ed83548f18f1d16224164109ea4fe245697",
+      "command_sha256": "7cc574c8ffbe12abc5f7b4246038ce7fedb6a61a7e5e881913bcf5d9c1c1a39c"
+    },
+    {
+      "name": "source-optimized",
+      "cwd_relative_to_package": "sdk-harness",
+      "command": [
+        "python3",
+        "-O",
+        "verify-source.py"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.265,
+      "log_sha256": "b740d268c860fa2397637fd6ff184ed83548f18f1d16224164109ea4fe245697",
+      "command_sha256": "172edcc1fa57198fef95acc306b0963a41dc8d9badf3661f29db2856615e955d"
+    },
+    {
+      "name": "source-env-optimized",
+      "cwd_relative_to_package": "sdk-harness",
+      "command": [
+        "env",
+        "PYTHONOPTIMIZE=1",
+        "python3",
+        "verify-source.py"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.265,
+      "log_sha256": "b740d268c860fa2397637fd6ff184ed83548f18f1d16224164109ea4fe245697",
+      "command_sha256": "508c467be84bf8ef4d406719bc499975a370854b4fe7ebd7f6160cea79e74c91"
+    },
+    {
+      "name": "verifier-tests",
+      "cwd_relative_to_package": "sdk-harness",
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=2",
+        "test/source-verifier.test.mjs",
+        "test/p07-provenance.test.mjs"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 6.294,
+      "log_sha256": "43480190abab14ce29b428a19d07edda0662c9ffdd9a1ca85595e1527b46f498",
+      "command_sha256": "627f6a2a3acebac47e3a9680f6358770d9a9298ad6eab944fcdc97a09a78a44f"
+    },
+    {
+      "name": "retained-proof",
+      "cwd_relative_to_package": "sdk-harness",
+      "command": [
+        "node",
+        "verify-proof.mjs",
+        "../evidence/fresh-cli-proof/p0-sdk-broker-fixture.json",
+        "../evidence/fresh-cli-proof/fixture-public-roots.json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.064,
+      "log_sha256": "11a8300488bcb936a3966212e1cb9090f06ce373b880859e1f2c6790f7f676da",
+      "command_sha256": "657606bfab113eb52e77ef3ae05d5896a34448fc76e7b0da3200ab2a5dfba890"
+    },
+    {
+      "name": "npm-ci",
+      "cwd_relative_to_package": "core",
+      "command": [
+        "npm",
+        "ci",
+        "--cache",
+        "/tmp/gptmax-p07-npm-cache",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 2.428,
+      "log_sha256": "406c4506a72256c21feb64893981d70192aa941af207cc45b6520f34e25044e5",
+      "command_sha256": "6d818edff2e0105cbf46986250d88e1c280041c9261309e4b645e18e5b4cb74c"
+    },
+    {
+      "name": "build-root",
+      "cwd_relative_to_package": ".",
+      "command": [
+        "node",
+        "tools/build-local.mjs"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.165,
+      "log_sha256": "a316e7d21c3cbd702314238f37ef3ae342b2f1647d55f3c903e0446a73863c90",
+      "command_sha256": "050b69a689b9b016f929ebe5e5a29ee704be85764240376a013b10e9ca23ce4f"
+    },
+    {
+      "name": "build-core",
+      "cwd_relative_to_package": "core",
+      "command": [
+        "node",
+        "../tools/build-local.mjs"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.164,
+      "log_sha256": "a316e7d21c3cbd702314238f37ef3ae342b2f1647d55f3c903e0446a73863c90",
+      "command_sha256": "a443c6cc2df5554d04a6ea52ffd214d9a7de74e8f2d7e6c3ab63a83a545d1c75"
+    },
+    {
+      "name": "checksums-after-install",
+      "cwd_relative_to_package": ".",
+      "command": [
+        "sha256sum",
+        "-c",
+        "SHA256SUMS"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.016,
+      "log_sha256": "48b097a8f00e1b9a2c340224c1ebfef4e55091a7a3646aca5b600e11ddeab23a",
+      "command_sha256": "544f4384ab55ccb522894ed76c5d8cd460e9528b3fad7d2bf88659ebdb33025f"
+    }
+  ],
+  "full_core_git_verified": false,
+  "full_regression_status": "FULL_REGRESSION_BLOCKED",
+  "payload_commit": "2cb4e6fd72a836434056271b167b2ae87d3ad7ff",
+  "archive_repeated_byte_identical": true
+}

@@ -1,0 +1,27 @@
+✔ P07 all Python modes reject modified reviewed pr13.delta.patch (497.426758ms)
+✔ P07 all Python modes reject modified reviewed p07.delta.patch (505.643299ms)
+✔ P07 all Python modes reject modified reviewed pr13-source-pins.json (498.294226ms)
+✔ P07 Node also rejects removing both runtime source and manifest entry (58.653228ms)
+✔ P07 Node rejects coordinated runtime byte and mutable manifest substitution (48.139189ms)
+✔ P07 partial closure cannot be relabelled a full verified Core (36.374097ms)
+✔ source verifier validates original bytes with normal, -O and PYTHONOPTIMIZE interpreters (624.982125ms)
+✔ optimized source verifier rejects runtime byte tampering (480.241925ms)
+✔ optimized source verifier rejects mismatched archive digest (446.447215ms)
+✔ optimized source verifier rejects stale candidate commit (457.179883ms)
+✔ source verifier cannot silently skip a runtime entry missing Core provenance (471.025233ms)
+✔ both verifiers reject empty runtime manifest (445.211911ms)
+✔ both verifiers reject one omitted runtime pin (450.601196ms)
+✔ source verifier rejects removal of both runtime file and pin (436.37527ms)
+✔ both verifiers reject an unlisted runtime import (496.405165ms)
+✔ both verifiers reject runtime symlink aliases (490.523305ms)
+✔ source verifier rejects alternate archive path even with matching bytes (446.251306ms)
+✔ source verifier rejects substituted candidate manifest digest (448.523578ms)
+✔ source verifier rejects altered historical SDK source archive (458.529729ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6223.415071
