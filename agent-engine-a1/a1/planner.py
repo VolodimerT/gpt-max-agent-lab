@@ -2,6 +2,7 @@
 import re
 from .contracts import Plan, Step, REPO, Denied, digest
 from .tools import SPECS
+from .provenance import source_summary
 
 def goal_spec(goal):
     """Supported intent is explicit and testable; no inferred permission expansion."""
@@ -76,7 +77,11 @@ def make_report(goal,steps):
         if not matches:unchecked.append(f"PR #{pr['number']} head has no matching CI observation")
     profiles=sorted({x['output']['profile'] for x in observations if 'profile' in x['output']})
     if 'fixture_only' in profiles: unchecked.append('Synthetic fixtures: current live GitHub state is not verified')
+    sources=source_summary(observations)
+    if sources['status']=='MIXED':unchecked.append('MIXED live/fixture sources; fixture data is not live-source evidence')
+    if not sources['complete']:unchecked.append('UNVERIFIED or partial source observations remain')
     return {'goal':goal,'goal_spec':spec,'repository':REPO,'main_head':head,'profiles':profiles,
             'pull_requests':prs,'pr_findings':pr_findings,'ci':ci,'alternative_statuses':statuses,'unverified':unchecked,
             'conclusion':f'Observed {len(prs)} PRs; production and security acceptance are outside this analysis.',
-            'evidence':observations}
+            'evidence':observations,'source_status':sources,
+            'binding':{'goal_hash':digest(goal),'intent_hash':observations[0]['output']['binding'].get('intent_hash') if observations else None}}

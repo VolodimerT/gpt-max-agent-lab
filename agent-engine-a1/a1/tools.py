@@ -10,6 +10,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 from .contracts import BASE, REPO, Denied, SourceError, canonical, digest, safe, sha, ensure_safe
+from .provenance import SOURCE_FORMAT,utc_now,payload,validate_source
+from datetime import datetime,timezone
 
 @dataclass(frozen=True)
 class ToolSpec:
@@ -25,7 +27,7 @@ class ToolSpec:
         if any(type(args[k]) is not t for k,t in self.inputs.items()): raise Denied('input_type')
         if safe(args)!=args: raise Denied('unsafe_input')
 
-    def validate_output(self, value):
+    def validate_output(self, value, *, require_source=True):
         if type(value) is not dict or not self.output_fields<=set(value): raise Denied('output_contract')
         if safe(value)!=value: raise Denied('unsafe_output')
         types={'context':str,'path':str,'text':str,'sha256':str,'idempotency_key':str,'task_id':str,'status':str,
@@ -42,6 +44,7 @@ class ToolSpec:
                 for key in ('sha','head','head_sha'):
                     if key in item and not re.fullmatch('[a-f0-9]{40}',item[key]):raise Denied('source_revision_format')
                 if op=='ci' and ('conclusion' not in item or item['conclusion'] is not None and type(item['conclusion']) is not str):raise Denied('ci_contract')
+        if require_source:validate_source(value)
 
 SPECS = {
     s.operation:s for s in [
@@ -143,6 +146,7 @@ class Tools:
     def __init__(self, project: Path, run_dir: Path, fixture: dict, task_id: str, *, github=None, faults=()):
         self.project=project.resolve();self.run_dir=run_dir.resolve();self.fixture=fixture
         self.task_id=task_id;self.github=github;self.faults=set(faults)
+        self.binding={'status':'UNBOUND'}
         self.calls=[]
         if (self.run_dir/'effects.sqlite').is_symlink():raise Denied('effects_database_symlink')
         self.effects=sqlite3.connect(self.run_dir/'effects.sqlite',isolation_level=None)
@@ -151,6 +155,26 @@ class Tools:
         self.effects.execute('INSERT OR IGNORE INTO task VALUES(?,1,?)',(task_id,'created'))
 
     def close(self): self.effects.close()
+
+    def set_binding(self,binding):self.binding=json.loads(canonical(ensure_safe(binding)))
+
+    def _decorate(self,operation,value,call_id,*,observed_at=None):
+        raw=payload(value);ensure_safe(raw,'unsafe_output')
+        if operation.startswith('github.'):
+            expected='live_read_only' if self.github is not None else 'fixture_only'
+            if raw.get('profile')!=expected:raise Denied('source_profile_substitution')
+            if raw.get('source')!='https://github.com/'+REPO:raise Denied('source_uri_scope')
+            profile=expected;uri=('https://api.github.com/repos/' if self.github is not None else 'fixture://')+REPO+'/'+operation.split('.')[1]
+        elif operation=='memory.read':profile='fixture_only';uri='fixture://permitted-memory'
+        elif operation=='file.read':profile='local_fixture_file';uri='fixture://project/'+raw['path']
+        elif operation.startswith('tasks.'):profile='local_state';uri='local://tasks/'+self.task_id
+        else:profile='local_evidence';uri='local://evidence/'+raw['path']
+        source={'format':SOURCE_FORMAT,'profile':profile,'uri':uri,
+            'revision':str(raw.get('revision',raw.get('sha256',digest(raw)))),
+            'sha256':digest(raw),'observed_at':observed_at or utc_now(),
+            'completeness':raw.get('completeness','COMPLETE')}
+        result={**raw,'provenance':source,'binding':{**self.binding,'call_id':call_id}}
+        validate_source(result);return result
 
     def invoke(self, operation, args, call_id):
         spec=SPECS.get(operation)
@@ -161,7 +185,7 @@ class Tools:
         if operation.startswith('github.'):
             if args['repository']!=REPO: raise Denied('repository_scope')
             op=operation.split('.')[1]
-            if self.github: value=self.github.read(op)
+            if self.github is not None: value=self.github.read(op)
             else: value=self.fixture[op]
         elif operation=='memory.read': value=self.fixture['memory']
         elif operation=='file.read':
@@ -180,8 +204,11 @@ class Tools:
             else:
                 target=self.run_dir/'reports'/f'{call_id}.json'
                 atomic_json(target,content)
-                value={'path':f'reports/{call_id}.json','sha256':sha(target.read_bytes()),'idempotency_key':call_id}
+                value=self.reconcile(operation,call_id)
         else: raise Denied('operation_not_registered')
+        spec.validate_output(value,require_source=False)
+        # Only our durable local receipt paths may retain previously bound metadata.
+        if operation not in ('tasks.set','evidence.write'):value=self._decorate(operation,value,call_id)
         spec.validate_output(value)
         return value
 
@@ -197,6 +224,8 @@ class Tools:
                 cursor=self.effects.execute('UPDATE task SET revision=revision+1,status=? WHERE id=? AND revision=?',(args['status'],self.task_id,args['expected_revision']))
                 if cursor.rowcount!=1: raise Denied('task_version_conflict')
                 receipt={'task_id':self.task_id,'revision':args['expected_revision']+1,'status':args['status'],'idempotency_key':idem}
+                receipt=self._decorate('tasks.set',receipt,idem)
+                ensure_safe(receipt,'unsafe_receipt')
                 self.effects.execute('INSERT INTO receipts VALUES(?,?)',(idem,canonical(receipt)))
             self.effects.execute('COMMIT');return receipt
         except BaseException:
@@ -209,7 +238,8 @@ class Tools:
                 raw=read_confined(self.run_dir,f'reports/{idem}.json')
                 data=json.loads(raw)
                 if data.get('idempotency_key')!=idem: raise Denied('receipt_identity')
-                return {'path':f'reports/{idem}.json','sha256':sha(raw),'idempotency_key':idem}
+                observed=datetime.fromtimestamp(path.stat().st_mtime,timezone.utc).isoformat()
+                return self._decorate(operation,{'path':f'reports/{idem}.json','sha256':sha(raw),'idempotency_key':idem},idem,observed_at=observed)
         if operation=='tasks.set':
             row=self.effects.execute('SELECT receipt FROM receipts WHERE idem=?',(idem,)).fetchone()
             if row:return json.loads(row[0])
