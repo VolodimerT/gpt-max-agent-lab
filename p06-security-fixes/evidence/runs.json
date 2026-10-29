@@ -1,0 +1,92 @@
+{
+  "no_real_owner_or_SDK_or_provider_attestation": true,
+  "runs": [
+    {
+      "log": "available-regression-final-pass.log",
+      "tests": 377,
+      "pass": 377,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 100350.155731,
+      "scope": "final corrected candidate",
+      "complete_test_summary_present": true
+    },
+    {
+      "log": "available-regression-final.log",
+      "tests": 377,
+      "pass": 376,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 105669.18896,
+      "scope": "historical/intermediate; retain failures honestly",
+      "complete_test_summary_present": true
+    },
+    {
+      "log": "inventory-final.log",
+      "scope": "historical/intermediate; retain failures honestly",
+      "complete_test_summary_present": false
+    },
+    {
+      "log": "targeted-baseline-final.log",
+      "tests": 178,
+      "pass": 103,
+      "fail": 75,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 23101.207571,
+      "scope": "unchanged baseline final new tests",
+      "complete_test_summary_present": true
+    },
+    {
+      "log": "targeted-baseline.log",
+      "tests": 162,
+      "pass": 99,
+      "fail": 63,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 15751.78325,
+      "scope": "historical/intermediate; retain failures honestly",
+      "complete_test_summary_present": true
+    },
+    {
+      "log": "targeted-first.log",
+      "tests": 109,
+      "pass": 106,
+      "fail": 2,
+      "cancelled": 1,
+      "skipped": 0,
+      "duration_ms": 92296.135899,
+      "scope": "historical/intermediate; retain failures honestly",
+      "complete_test_summary_present": true
+    },
+    {
+      "log": "targeted-second.log",
+      "tests": 162,
+      "pass": 162,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 42291.380286,
+      "scope": "historical/intermediate; retain failures honestly",
+      "complete_test_summary_present": true
+    },
+    {
+      "log": "upstream-first.log",
+      "tests": 199,
+      "pass": 196,
+      "fail": 3,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 79638.639808,
+      "scope": "historical/intermediate; retain failures honestly",
+      "complete_test_summary_present": true
+    }
+  ],
+  "known_full_Core_author_count_not_repeated": 559,
+  "all_original_available_tests_preserved": 199,
+  "new_targeted_assertions_and_parent_tests": 178,
+  "final_total": 377,
+  "full_Core_regression": "BLOCKED_FULL_CORE_TREE_UNAVAILABLE"
+}
