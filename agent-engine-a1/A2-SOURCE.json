@@ -16,7 +16,32 @@
   "distinct_tests": 118,
   "a2_scenarios": 11,
   "skips": 0,
-  "original_a11_test_files_byte_identical": [],
+  "original_a11_test_files_byte_identical": [
+    {
+      "path": "agent-engine-a1/tests/test_a11_integrity.py",
+      "sha256": "903361f6be06a75b99194340cb78be3837cc1194fa5cd15ef05968d53ca46f1c"
+    },
+    {
+      "path": "agent-engine-a1/tests/test_a11_provenance.py",
+      "sha256": "ccb037be60d83e83ddd0291b767dafd04b71a0b5629d29b7083451ce0a3da20d"
+    },
+    {
+      "path": "agent-engine-a1/tests/test_a11_security.py",
+      "sha256": "0d1e9f6e8767c1dc9ae362b8863d8440d3329c266d801529ad46de269885a420"
+    },
+    {
+      "path": "agent-engine-a1/tests/test_engine.py",
+      "sha256": "045149b316a4055e187695c33620e65f919466f51f71ddc5a91a0d22e3ef51e0"
+    },
+    {
+      "path": "agent-engine-a1/tests/test_github_adapter.py",
+      "sha256": "9568b8365b25f9265972eba4965c5bdda13b770b71d5a55d0bfe61e70fd8b9d9"
+    },
+    {
+      "path": "agent-engine-a1/tests_sdk/test_sdk.py",
+      "sha256": "0127a8b718abd7c1b3fd4911e76501f74b45450c7e93e79a8c416474e4082a7f"
+    }
+  ],
   "safe_synthetic_json_records_checked": 708,
   "live_status": "LIVE_NOT_CONNECTED",
   "broker": "SECURITY_HOLD",
@@ -30,5 +55,6 @@
     "no general semantic defect proof",
     "host raw-byte/TLS/no-redirect enforcement prerequisite",
     "local receipts/anchors not independent owner proof"
-  ]
+  ],
+  "preservation_inventory_note": "corrected root-relative Git pathspec after first metadata collection returned no paths; all six original test files now byte-compared explicitly"
 }

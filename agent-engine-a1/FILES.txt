@@ -160,6 +160,8 @@ evidence/a11/release/verify-cancel.log
 evidence/a11/release/verify-denial.log
 evidence/a11/release/verify-revoke.log
 evidence/a11/release/verify-secret.log
+evidence/a2/EXAMPLE-REPORT.json
+evidence/a2/SYNTAX-REPRODUCTION.json
 evidence/a2/development-logs/gpt-max-a2-adapter-tests.log
 evidence/a2/development-logs/gpt-max-a2-final-validation.log
 evidence/a2/development-logs/gpt-max-a2-initial-tests.log
