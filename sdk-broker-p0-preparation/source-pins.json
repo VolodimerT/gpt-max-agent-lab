@@ -498,12 +498,20 @@
       "git_blob": "a1647572dc0421062ca0269e0c46af4cbe86c018"
     },
     "verify-source.py": {
-      "sha256": "fb349f27b0d44c78b6d49fcedeeee19055afec3b0ee1992daff7eb65ea6b1365",
-      "git_blob": "c6a00fd85b9ae0255ebdab22e169e880e46cc8a6"
+      "sha256": "96a0da94adc0bbc73aff4095d56f0629096530651921833c3b004e038aa91951",
+      "git_blob": "56d59c8e1a9e789db62d2a9a7fc84a4c82133ce2"
     },
     "CORE-COMPATIBILITY.md": {
       "sha256": "fd9ce532219037265de270cbe030c2fe89e69301f797df11b47ee6f93969dc77",
       "git_blob": "c22c79b387bae45737212057304f25960fb79c1b"
+    },
+    "test/source-verifier.test.mjs": {
+      "sha256": "e23d7210ec857b35b5606503eaa1fe57d0a927eaaf260d94542fcb05d8fda4d4",
+      "git_blob": "c2853eeefdc3059944ddd4a85e6cfda278cf5036"
+    },
+    "REVIEW-FOLLOWUP.md": {
+      "sha256": "e8c536204279dbab2a3d4f6185713da7b65042f00c7d67f1a1eda08aef1a1d1e",
+      "git_blob": "126b858a2cef860b0c81a905c1b04613498dc13c"
     }
   },
   "source_provenance": {

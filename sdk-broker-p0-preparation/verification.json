@@ -3,10 +3,11 @@
   "core_candidate": "eafd75c9243c12657255564cabdf3642b0ac8dbe",
   "lab_base": "6752f88364a8719c3ca9532b5682211b8279992b",
   "package_tests": {
-    "passed": 50,
+    "passed": 55,
     "failed": 0,
     "skipped": 0,
-    "concurrency": 2
+    "concurrency": 2,
+    "log": "evidence/review-tests.log"
   },
   "baseline_package_tests": {
     "passed": 32,
@@ -17,7 +18,7 @@
   "sandbox_attempt": "Initial network-isolated baseline invocation did not complete; not counted as PASS. Successful runs required host loopback access for Miniflare/mTLS.",
   "runtime_files": 63,
   "source_entries": 78,
-  "package_manifest_sha256": "863127024e63fe1de07f38653be22c25dce8c267f4ca2974f943b7d6d6075015",
+  "package_manifest_sha256": "ae5b0e833f4131076180c2fb7c641fac1795416b2bfd60f81f680c918077d573",
   "source_check": {
     "status": "PASS_ARCHIVE_SOURCE_BYTES",
     "candidate": "eafd75c9243c12657255564cabdf3642b0ac8dbe",
@@ -69,5 +70,24 @@
   "new_actions_jobs": 0,
   "production_changed": false,
   "core_full_regression_rerun": false,
-  "next_gate": "Independent exact-source review of the branch commit, source-pins.json digest, candidate archive provenance and evidence SHA256SUMS; SECURITY_HOLD remains. SDK activation/job requires separate reviewed change and exact owner authorization."
+  "next_gate": "Independent review of latest PR12 commit, current source-pins.json digest and evidence SHA256SUMS, including optimization-mode verifier fix; SECURITY_HOLD remains.",
+  "previous_package_tests": {
+    "passed": 50,
+    "failed": 0,
+    "skipped": 0,
+    "concurrency": 2
+  },
+  "review_followup": {
+    "date": "2026-10-29",
+    "reviewed_commit": "b08359d23f94e1878fc7b625c6af6b26c1a69635",
+    "independent": false,
+    "finding": "Python optimization removed source integrity asserts; fixed with explicit checks and runtime Core-path coverage",
+    "regressions": "5 tests each covering normal Python, -O and PYTHONOPTIMIZE=1",
+    "runtime_snapshots_changed": false,
+    "CLI_cycle_rerun": false,
+    "earlier_cli_cycle": "retained fixture evidence from b08359d; no new SDK or CLI execution claimed",
+    "restricted_sandbox_attempt": "Node child spawning denied with EPERM; not counted as PASS",
+    "source_check_log": "evidence/review-source-check.log",
+    "package_check_log": "evidence/review-package-check.log"
+  }
 }
