@@ -1,5 +1,7 @@
 # Core integration contract and closed activation gates
 
+The PR15 reference mapping below is retained; the A1.1 / P0.7 section at the end is the current follow-up contract. Local synthetic SDK execution is now tested, but no Core or protected Broker activation follows from it.
+
 ## Confirmed source references
 
 Base Lab main: `e4996fe756331cb389fbddcbadea31237c644557`. Read-only security references: PR11 `6752f88364a8719c3ca9532b5682211b8279992b`, PR12 `a51d4d0136b9dd147fbde2b36f1ddb7256cf3d8e`, PR13 `fe994e698fe508b99eb9cb24e144d5d4ff5bdafc`. All three were open Drafts when inspected. None is integrated into A1's ancestry. PR13's available Core is an archive-derived candidate; the full original Core tree/full regression remains unavailable. Do not fabricate a descendant Core commit.
@@ -30,8 +32,25 @@ These are reference identities, not accepted production dependencies. A1 imports
 
 The inspected `scope()` permits only `sha256_synthetic_text` with one fixed synthetic material and zero network/provider calls. A1 repository-analysis operations cannot be placed inside that capability. `Core.issue/current/operation` bind policy/task pins, handoff, owner confirmation, independent witness, lease and result fences. Synthetic fixture grants cannot authorize A1 or live SDK execution.
 
-A future protected A1 transport requires a separate reviewed capability/result schema and operation allowlist, exact source/lock/profile pins, retained continuity anchors and independent owner/witness/audit gates. Never widen the existing hash scope, set unsigned-fixture flags, change source pins or promote `contract_fixture` to `pinned_sdk_scripted` to make A1 run. The present SDK seam remains independent and `SDK_NOT_RUN`; no fifth Actions job is authorized by this deliverable.
+A future protected A1 transport requires a separate reviewed capability/result schema and operation allowlist, exact source/lock/profile pins, retained continuity anchors and independent owner/witness/audit gates. Never widen the existing hash scope, set unsigned-fixture flags, change source pins or promote `contract_fixture` to `pinned_sdk_scripted` to make A1 run. A1.1's independently prepared local synthetic SDK dispatcher is tested; it grants no Core/Broker authority. No Actions job is authorized by this deliverable.
 
 ## Default connection status
 
 Core context: **NOT_CONNECTED**. Core task transitions: **NOT_CONNECTED**. Source import: **NOT_CONNECTED**. Protected Broker: **BLOCKED / SECURITY_HOLD**. Production Site31 1.0.0 stable revision 14: unchanged. A1 is an isolated local execution layer pending separate integration and independent review.
+
+## A1.1 → Core P0.7 follow-up contract
+
+Read-only reference: PR16 **8f159da6c15849a0ca290e0e5b2773d8a0a40f54**, `p07-integration/A1-INTEGRATION-CONTRACT.md`. Its archive-derived Core is not a recovered full Core Git tree; FULL_REGRESSION_BLOCKED and independent acceptance remain. A1.1 copies no P07 runtime code, introduces no endpoint and keeps every Core/production adapter disabled.
+
+| Boundary | Required next implementation / gate |
+|---|---|
+| Context reads | Existing authenticated `agent_tasks`, `agent_handoff`, `project_context`, `source_read`, pinned actor/project/revision. Preserve completeness and source provenance; fail closed on stale/missing/mixed authority. |
+| Intent binding | Preserve exact Core handoff and hash/revision/execution identity alongside A1 intent. Bind reviewed goal/plan/policy/source/engine/SDK/budgets/nonce/TTL; reject rebase/downgrade on resume. A1 canonical hashes do not replace Core wire hashes. |
+| Owner authorization | Existing task/source prepare and owner-review/commit gates; independent owner factor and fresh witness/audit roots. Signing keys/intent display remain outside agent custody. Synthetic local anchors are not owner proof. |
+| Authority issue | Core.approvalReview/Core.issue are trusted host methods, not invented public HTTP endpoints. Agent cannot mint a grant or manufacture owner headers. |
+| Broker | Only reviewed authenticated `/submit` and `/status` from host; Core/Broker peer/lease/source/profile/signature/nonce/TTL/revocation gates remain. Current `sha256_synthetic_text` scope cannot execute arbitrary A1 tools. New scope requires separate review. |
+| Result | Verify exact signed Core receipt with independently pinned roots, capability/run/result/audit bindings. Receipt `task_transition:false` remains; A1 local COMPLETED/RESULT_VERIFIED never maps directly to owner done/verified. |
+| Task acceptance | Evidence source import/agent_task complete is a proposal with approved citations/handoff/idempotency; owner-confirmed commit and separate verify review required. |
+| Unknown outcome | INDETERMINATE freezes execution/writes; exact status/receipt readback and trusted reconciliation only. Never new run/idempotency identity to retry possible effects. |
+
+Required future adapter tests: wrong actor/project/revision, stale handoff/source, unsigned/wrong/expired/revoked owner authority, replay, lost acknowledgement, conflicting receipt, incomplete evidence and denied owner completion. Resolve full accepted Core source, regression, independent review and harness repinning before implementing or activating this connection. Existing local SDK evidence does not remove these blockers.

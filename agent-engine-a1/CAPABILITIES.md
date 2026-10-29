@@ -1,25 +1,23 @@
-# Capability matrix
+# A1.1 capability matrix
 
-Statuses describe this A1 package, not historical SDK jobs or security PR acceptance.
-
-| Capability | Implementation | Validation / connection |
+| Function | Status | Evidence / boundary |
 |---|---|---|
-| Russian/English bounded repository-analysis planner and DAG | IMPLEMENTED | TESTED |
-| Runtime, all requested states, operation permissions and budgets | IMPLEMENTED | TESTED |
-| Adaptive CI-to-status replan and explicit information gaps | IMPLEMENTED | TESTED |
-| SQLite journal, checkpoints, source/task versions, exclusive executor | IMPLEMENTED | TESTED |
-| Real crash/new-process recovery; completed effects not repeated | IMPLEMENTED | TESTED |
-| Unknown effects, no automatic write retry, manual receipt acceptance | IMPLEMENTED | TESTED |
-| Independent deterministic verifier and portable evidence exports | IMPLEMENTED | TESTED |
-| Tamper, transcript rehash and database rollback rejection | IMPLEMENTED | TESTED |
-| Scoped file reader, secret redaction, local evidence writer | IMPLEMENTED | TESTED |
-| Fixture GitHub and memory readers; local task registry | IMPLEMENTED | TESTED |
-| Fixed-endpoint read-only GitHub adapter | IMPLEMENTED | TESTED transport contracts; NOT_CONNECTED live |
-| Official SDK ScriptedModel prepared-runtime seam | IMPLEMENTED | BLOCKED local SDK absent; SDK_NOT_RUN; seam untested |
-| Existing protected SDK Broker | BLOCKED | SECURITY_HOLD preserved; fixture history is not A1 execution |
-| Core context and task adapters | NOT_CONNECTED | Exact follow-up mapping in CORE-INTEGRATION.md |
-| External writes, arbitrary shell/network, account operations | BLOCKED | No registry entries; permission denial tested |
-| Paid provider inference, Actions dispatch, production autonomy | BLOCKED | No calls or activation in A1 |
-| Independent security acceptance / production readiness | BLOCKED | Not claimed |
+| One Planner, DAG, adaptive plan versions | IMPLEMENTED / TESTED | Source-error scenario; no PR14 planner imported |
+| One Runtime, lifecycle/scopes/budgets/cancel/revoke | IMPLEMENTED / TESTED | 80 unit tests include unchanged original57 |
+| Durable journal/checkpoints/crash recovery | IMPLEMENTED / TESTED | Real crash/new process; no completed-effect replay |
+| Unknown outcomes/manual receipt reconciliation | IMPLEMENTED / TESTED | Never automatic write retry |
+| One Verifier; checkpoint vs result | IMPLEMENTED / TESTED | Incomplete tasks fail result acceptance |
+| Goal/plan/policy/source/receipt binding | IMPLEMENTED / TESTED | External initial seal/advancing anchor/per-run nonce |
+| Common bounded credential handling | IMPLEMENTED / TESTED | Synthetic format/encoding/exception tests; heuristic limits |
+| Mandatory provenance/no fixture fallback | IMPLEMENTED / TESTED | Source metadata, MIXED and UNVERIFIED preserved |
+| Actual official SDK Runner/ScriptedModel/function_tool | IMPLEMENTED / TESTED | 16 SDK tests; per-task SDK_RUN; synthetic only |
+| Local file/fixture memory/task adapters | IMPLEMENTED / TESTED | Project/repository scope and safe exports |
+| Read-only GitHub transport adapter | IMPLEMENTED / TESTED offline; NOT_CONNECTED live | Fixed endpoints/transport tests |
+| LLM/provider/general autonomous reasoning | BLOCKED / NOT_IMPLEMENTED | No paid calls; bounded scripted decisions |
+| Core P0.7 / private memory / task transitions | BLOCKED / NOT_CONNECTED | Full accepted Core unavailable; next contract documented |
+| Protected Broker / real grants | BLOCKED / SECURITY_HOLD | Synthetic hash capability is not general authority |
+| Android ChatGPT plugin / production | BLOCKED / NOT_CONNECTED by A1.1 | No deployment/plugin installation claimed |
+| OS isolation / independent owner-device proof | NOT_VERIFIED | Python guard/synthetic anchors are not these proofs |
+| Independent security acceptance | NOT_VERIFIED | Test counts are not security approval |
 
-`VERIFIED` is scoped to local observed execution and derived evidence. Fixtures and fallback statuses retain explicit unverified information. SDK calls for this mission: **0**. Provider calls: **0**. New Actions jobs dispatched: **0**. Deployment/merge: **0**.
+RESULT_VERIFIED means complete scoped laboratory execution/report integrity; live_truth stays UNVERIFIED. Real SDK ScriptedModel calls are not LLM inference. Zero provider calls, production changes, Actions dispatches, merges and real owner confirmations.

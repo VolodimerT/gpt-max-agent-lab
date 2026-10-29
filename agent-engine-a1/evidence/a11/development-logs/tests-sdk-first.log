@@ -1,0 +1,55 @@
+test_actual_runner_function_tools_and_observation_feedback (test_sdk.SDKTests.test_actual_runner_function_tools_and_observation_feedback) ... ok
+test_cancelled_task_has_no_sdk_replay (test_sdk.SDKTests.test_cancelled_task_has_no_sdk_replay) ... ok
+test_crash_new_process_recovers_without_duplicate_report (test_sdk.SDKTests.test_crash_new_process_recovers_without_duplicate_report) ... ok
+test_extra_source_is_rejected_even_if_git_head_matches (test_sdk.SDKTests.test_extra_source_is_rejected_even_if_git_head_matches) ... ok
+test_missing_source_never_returns_sdk_pass (test_sdk.SDKTests.test_missing_source_never_returns_sdk_pass) ... ok
+test_model_cannot_request_an_unregistered_operation (test_sdk.SDKTests.test_model_cannot_request_an_unregistered_operation) ... FAIL
+test_model_success_prose_cannot_complete_without_function_receipt (test_sdk.SDKTests.test_model_success_prose_cannot_complete_without_function_receipt) ... ok
+test_network_attempt_is_denied_before_socket_connection (test_sdk.SDKTests.test_network_attempt_is_denied_before_socket_connection) ... ok
+test_pinned_source_byte_change_is_rejected (test_sdk.SDKTests.test_pinned_source_byte_change_is_rejected) ... ok
+test_revocation_between_steps_denies_and_does_not_reexecute (test_sdk.SDKTests.test_revocation_between_steps_denies_and_does_not_reexecute) ... ok
+test_sdk_task_cannot_resume_as_local_dispatcher (test_sdk.SDKTests.test_sdk_task_cannot_resume_as_local_dispatcher) ... ok
+test_source_error_replans_same_runtime_and_sdk_receives_error (test_sdk.SDKTests.test_source_error_replans_same_runtime_and_sdk_receives_error) ... ok
+test_unknown_effect_does_not_retry_sdk_function (test_sdk.SDKTests.test_unknown_effect_does_not_retry_sdk_function) ... ok
+test_unsafe_source_never_reaches_model_history_or_journal (test_sdk.SDKTests.test_unsafe_source_never_reaches_model_history_or_journal) ... FAIL
+test_wrong_hash_is_denied_without_tool_invocation (test_sdk.SDKTests.test_wrong_hash_is_denied_without_tool_invocation) ... FAIL
+
+======================================================================
+FAIL: test_model_cannot_request_an_unregistered_operation (test_sdk.SDKTests.test_model_cannot_request_an_unregistered_operation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a11-2026-10-29/agent-engine-a1/tests_sdk/test_sdk.py", line 59, in test_model_cannot_request_an_unregistered_operation
+    self.assertEqual(state['state'],'BLOCKED');self.assertEqual(rt.tools.calls,[])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'FAILED' != 'BLOCKED'
+- FAILED
++ BLOCKED
+
+
+======================================================================
+FAIL: test_unsafe_source_never_reaches_model_history_or_journal (test_sdk.SDKTests.test_unsafe_source_never_reaches_model_history_or_journal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a11-2026-10-29/agent-engine-a1/tests_sdk/test_sdk.py", line 63, in test_unsafe_source_never_reaches_model_history_or_journal
+    self.assertEqual(result['state'],'BLOCKED')
+AssertionError: 'FAILED' != 'BLOCKED'
+- FAILED
++ BLOCKED
+
+
+======================================================================
+FAIL: test_wrong_hash_is_denied_without_tool_invocation (test_sdk.SDKTests.test_wrong_hash_is_denied_without_tool_invocation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a11-2026-10-29/agent-engine-a1/tests_sdk/test_sdk.py", line 69, in test_wrong_hash_is_denied_without_tool_invocation
+    rt=self.runtime(model_factory=model);rt.create(GOAL);self.assertEqual(rt.run()['state'],'BLOCKED');self.assertEqual(rt.tools.calls,[])
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'FAILED' != 'BLOCKED'
+- FAILED
++ BLOCKED
+
+
+----------------------------------------------------------------------
+Ran 15 tests in 15.144s
+
+FAILED (failures=3)

@@ -1,0 +1,7 @@
+{
+  "safe_synthetic_json_records_checked": 386,
+  "current_engine_pinned_checkpoints": 13,
+  "result": "PASS",
+  "screen_scope": "bounded common safe-data checks, no claim to detect every unknown credential",
+  "initial_inspection_error": "first packaging-only assertion assumed checkpoint.state was nested; actual flattened checkpoint format inspected and assertion corrected; source and evidence unchanged"
+}

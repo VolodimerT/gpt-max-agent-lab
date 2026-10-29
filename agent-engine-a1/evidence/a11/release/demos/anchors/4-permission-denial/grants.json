@@ -1,0 +1,1 @@
+{"permissions":["evidence:write","files:read","github:branches","github:ci","github:commits","github:prs","github:statuses","memory:read","tasks:read","tasks:write"]}

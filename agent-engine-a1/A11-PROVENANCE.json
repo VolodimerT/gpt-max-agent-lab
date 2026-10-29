@@ -1,0 +1,91 @@
+{
+  "format": "gptmax.a11.provenance.v1",
+  "date": "2026-10-29",
+  "base_pr": 15,
+  "base_commit": "c4040a9a254c46f8f782ed33182a05ee0040de85",
+  "tested_implementation_commit": "0a26adb01dfe6646d400aa069d8a3db42f1dd821",
+  "inspected_pr_heads": {
+    "13": "fe994e698fe508b99eb9cb24e144d5d4ff5bdafc",
+    "14": "0ec4e65bcbffd36ddf6b05df379c30b4d458af44",
+    "15": "c4040a9a254c46f8f782ed33182a05ee0040de85",
+    "16": "8f159da6c15849a0ca290e0e5b2773d8a0a40f54"
+  },
+  "qa_document": {
+    "name": "GPT-MAX-A1-INDEPENDENT-QA-2026-10-29.md",
+    "available": false,
+    "basis": "owner-supplied confirmed QA-01 through QA-05 descriptions"
+  },
+  "engine_source_pin": "de50972641921d7ea658b0acd5528ffd934ad474c923d82d05d36b2e9543c3b8",
+  "canonical_components": {
+    "Planner": [
+      "a1/planner.py"
+    ],
+    "Runtime": [
+      "a1/runtime.py"
+    ]
+  },
+  "canonical_verifier": [
+    "a1/verifier.py"
+  ],
+  "original_tests": [
+    {
+      "path": "tests/test_engine.py",
+      "sha256": "045149b316a4055e187695c33620e65f919466f51f71ddc5a91a0d22e3ef51e0",
+      "base_byte_identical": true
+    },
+    {
+      "path": "tests/test_github_adapter.py",
+      "sha256": "9568b8365b25f9265972eba4965c5bdda13b770b71d5a55d0bfe61e70fd8b9d9",
+      "base_byte_identical": true
+    }
+  ],
+  "sdk": {
+    "repository": "openai/openai-agents-python",
+    "commit": "0dc4cf152bff1f50bdc0e41f28808563406545b2",
+    "version": "0.24.0",
+    "status": "SDK_RUN",
+    "scope": "isolated synthetic ScriptedModel, no protected Broker",
+    "selective_pr14_components": [
+      "requirements.lock",
+      "sdk-source.json",
+      "a1/offline.py",
+      "Runner/function_tool/ScriptedModel API patterns adapted in canonical sdk.py"
+    ],
+    "pr14_engine_imported": false,
+    "provider_calls": 0,
+    "requirements_sha256": "92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9",
+    "source_manifest_sha256": "08d64e80e62c199b8f25fdd3081f68153aa0fa77ed6cfb77c0f57d5c73cecb21"
+  },
+  "official_docs": {
+    "url": "https://developers.openai.com/api/docs/guides/agents/sdk.md",
+    "local": "evidence/a11/official-sdk-guide.md",
+    "sha256": "df1a6382a44c178482464864bf94330a0614dcfb2e50477185349ee528405d78"
+  },
+  "validation": {
+    "unit_tests": 80,
+    "optimized_tests_same_suite": 80,
+    "original_tests_retained": 57,
+    "sdk_tests": 16,
+    "distinct_tests": 96,
+    "skips": 0,
+    "demonstrations": 8,
+    "validator_commands": 15,
+    "command_records": "evidence/a11/release/commands.json"
+  },
+  "unchanged_dispatch_only_workflows": {
+    "bridge-offline.yml": "c2ef3df8cbf0f4d5faca96f1c4eba9e58a454b756b10d2e3186c06499ef23056",
+    "sdk-offline.yml": "41a11725e8159ecf7b52e86e52e8b00a02531e3f63b5e5a794d7894c5b51ec52",
+    "sdk-broker-v2.yml": "55a7ac8557e6bbb21a95491caab3850f219ec56de4f2890d4b18d141140729d6",
+    "sdk-transport.yml": "da6069ed6982f3bcc633a4a7412c52602a93e71d8a95976a78b38cdbbd63d914"
+  },
+  "core_connected": false,
+  "broker": "SECURITY_HOLD",
+  "production_changed": false,
+  "trust_limits": [
+    "synthetic anchors are not independent owner proof",
+    "trusted verifier and all-root replacement/joint rollback outside guarantee",
+    "audit hook is not OS sandbox",
+    "credential scanning is bounded heuristic",
+    "full original Core source/regression remains blocked"
+  ]
+}
