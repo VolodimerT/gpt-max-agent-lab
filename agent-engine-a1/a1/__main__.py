@@ -9,9 +9,12 @@ from .verifier import verify
 
 PROJECT=Path(__file__).resolve().parents[1]
 
+class SafeParser(argparse.ArgumentParser):
+    def error(self,message):raise Denied('invalid_arguments')
+
 
 def main(argv=None):
-    p=argparse.ArgumentParser(description='GPT MAX A1 isolated local agent engine')
+    p=SafeParser(description='GPT MAX A1 isolated local agent engine')
     p.add_argument('command',choices=['plan','run','status','checkpoint','resume','cancel','verify','request-tool','demo','sdk-status','verify-export'])
     p.add_argument('--goal');p.add_argument('--run-dir',type=Path,default=PROJECT/'.runs/current')
     p.add_argument('--anchors',type=Path,default=PROJECT/'.runs/anchors-current')
@@ -19,11 +22,12 @@ def main(argv=None):
     p.add_argument('--operation');p.add_argument('--call-id');p.add_argument('--decision',choices=['accept_local_receipt'])
     p.add_argument('--trace',type=Path);p.add_argument('--output',type=Path)
     p.add_argument('--sdk-root',type=Path,help='Explicit pinned SDK source; synthetic ScriptedModel only')
-    args=p.parse_args(argv)
+    try:args=p.parse_args(argv)
+    except Denied:print(canonical({'error':'invalid_arguments','result_status':'RESULT_NOT_VERIFIED'}));return 4
     if args.command=='sdk-status':print(canonical(sdk_status()));return 0
     if args.command=='verify-export':
         from .artifacts import verify_export
-        if not args.output:p.error('--output must name exported bundle')
+        if not args.output:print(canonical({'error':'invalid_arguments','result_status':'RESULT_NOT_VERIFIED'}));return 4
         result=verify_export(args.output,args.anchors,args.project);print(canonical(result));return 0 if result['verdict']=='VERIFIED' else 4
     if args.command=='demo':
         from .demos import demos
@@ -59,6 +63,7 @@ def main(argv=None):
             result=rt.run()
         if args.trace:rt.store.export(args.trace)
         print(canonical(result))
+        if args.command=='checkpoint':return 0
         if result.get('verdict')=='NOT_VERIFIED':return 4
         return {'COMPLETED':0,'PLANNED':0,'CREATED':0,'BLOCKED':2,'WAITING_APPROVAL':3,'INDETERMINATE':5,'FAILED':1,'CANCELLED':6}.get(result.get('state'),0)
     except (Denied,IntegrityError) as e:

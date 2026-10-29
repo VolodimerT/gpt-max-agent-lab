@@ -3,10 +3,10 @@ from __future__ import annotations
 import json
 import sqlite3
 from pathlib import Path
-from .contracts import BASE, REPO, SDK_COMMIT, IntegrityError, Denied, digest, sha, plan_from
+from .contracts import BASE, REPO, SDK_COMMIT, IntegrityError, Denied, digest, sha, plan_from,engine_pin
 from .planner import Planner, make_report
 from .tools import SPECS, read_confined
-from .provenance import payload,call_binding,source_summary
+from .provenance import payload,call_binding,source_summary,model_observation
 
 
 def require(condition,reason):
@@ -20,6 +20,7 @@ def verify(store,project:Path):
         require(state['state'] in ('VERIFYING','COMPLETED'),'task_not_ready')
         plan=plan_from(state['plan']);plan.validate(SPECS)
         require(authority['goal_hash']==digest(state['goal']),'goal_policy_binding')
+        require(authority['engine_source_pin']==engine_pin(),'engine_source_changed')
         require(state['inflight'] is None,'unfinished_call')
         require(plan.scope_hash==digest(authority),'plan_scope')
         require(authority['repository']==REPO,'repository_scope')
@@ -73,7 +74,7 @@ def verify(store,project:Path):
             require(s.call_id in observations,'missing_actual_call')
             ob=observations[s.call_id];intent=intents[s.call_id]
             require(intent['inputs']==s.inputs and intent['operation']==s.operation,'call_input_changed')
-            expected=digest({'task':state['task_id'],'step':s.id,'attempt':s.attempt,'inputs':s.inputs,'scope_hash':digest(authority)})[:32]
+            expected=digest({'task':state['task_id'],'intent_hash':state['intent_hash'],'step':s.id,'attempt':s.attempt,'inputs':s.inputs,'scope_hash':digest(authority)})[:32]
             require(s.call_id==expected,'call_identity')
             require(s.observation=={'output':ob['output'],'output_hash':ob['output_hash']},'checkpoint_output_changed')
             require(all(next(x for x in plan.steps if x.id==d).status=='done' for d in s.depends_on),'dependency_incomplete')
@@ -132,13 +133,23 @@ def verify(store,project:Path):
                 require(run['status']=='SDK_RUN' if run['call_id'] in observations else run['status']=='SDK_TOOL_ERROR','sdk_observation_status')
                 require(run['network_attempts']==[] and run['scripted_model'] is True and run['real_llm_executed'] is False,'sdk_offline_profile')
                 require(run['runner_calls']==1,'sdk_runner_coverage')
-                if run['status']=='SDK_RUN':require(run['model_calls']==2 and run['function_tool_calls']==1 and run['output_hash']==observations[run['call_id']]['output_hash'],'sdk_result_evidence')
+                require(type(run['model_calls']) is int and 1<=run['model_calls']<=2,'sdk_model_count')
+                require(len(run['model_inputs'])==run['model_calls'],'sdk_request_coverage')
+                first=json.loads(run['model_inputs'][0][0]['content'])
+                intent=intents[run['call_id']]
+                require(first['goal']==state['goal'] and first['intent_hash']==state['intent_hash'],'sdk_goal_binding')
+                require(first['current_step']=={'operation':intent['operation'],'inputs_hash':digest(intent['inputs']),'call_id':run['call_id']},'sdk_tool_binding')
+                require(run['binding']==intent['binding'],'sdk_intent_binding')
+                if run['status']=='SDK_RUN':
+                    require(run['model_calls']==2 and run['function_tool_calls']==1 and run['output_hash']==observations[run['call_id']]['output_hash'],'sdk_result_evidence')
+                    results=[x for x in run['model_inputs'][1] if isinstance(x,dict) and x.get('type')=='function_call_output']
+                    require(len(results)==1 and json.loads(results[0]['output'])==model_observation(observations[run['call_id']]['output']),'sdk_actual_observation')
         return {'verdict':'VERIFIED','checkpoint_status':checkpoint,'result_status':'RESULT_VERIFIED',
                 'meaning':'complete scoped laboratory execution and report integrity; live truth remains separately labelled',
                 'actual_calls':len(intents),'completed_steps':sum(s.status=='done' for s in plan.steps),
                 'profile':authority['execution_profile'],'unverified':report['unverified'],'source_pins':authority['source_pins'],
                 'source_status':report['source_status'],'intent_hash':state['intent_hash'],
                 'sdk_status':'SDK_RUN' if sdk_runs else 'SDK_NOT_RUN','provider_calls':0}
-    except (ValueError,KeyError,TypeError,StopIteration,OSError,sqlite3.Error) as e:
+    except (ValueError,KeyError,TypeError,IndexError,AttributeError,StopIteration,OSError,sqlite3.Error) as e:
         reason=str(e) if isinstance(e,(IntegrityError,Denied)) else 'verification_contract_error'
         return {'verdict':'NOT_VERIFIED','checkpoint_status':checkpoint,'result_status':'RESULT_NOT_VERIFIED','reason':reason}

@@ -4,7 +4,7 @@ import json
 import signal
 import time
 from pathlib import Path
-from .contracts import FORMAT, REPO, State, Limits, Denied, SourceError, IntegrityError, canonical, digest, sha, safe, plan_from, error_code
+from .contracts import FORMAT, REPO, State, Limits, Denied, SourceError, IntegrityError, canonical, digest, sha, safe, plan_from, error_code,engine_pin
 from .tools import SPECS, Tools, atomic_json, read_confined
 from .planner import Planner, make_report, goal_spec
 from .storage import Store
@@ -43,7 +43,7 @@ class Runtime:
             if self.store.load() is not None: raise Denied('task_exists')
             if self.store.anchor_path.exists() or (self.store.anchors/'intent.json').exists():raise IntegrityError('journal_rollback')
             if not isinstance(goal,str) or safe(goal)!=goal: raise Denied('unsafe_goal')
-            if not isinstance(task_id,str) or not __import__('re').fullmatch('[a-zA-Z0-9_-]{1,64}',task_id): raise Denied('task_id')
+            if not isinstance(task_id,str) or not __import__('re').fullmatch('[a-zA-Z0-9_-]{1,64}',task_id) or safe(task_id)!=task_id: raise Denied('task_id')
             limits=limits or Limits();limits.validate()
             allowed=sorted({x.permission for x in SPECS.values()} if permissions is None else permissions)
             if not set(allowed)<={x.permission for x in SPECS.values()}: raise Denied('unknown_permission')
@@ -52,16 +52,16 @@ class Runtime:
                        'source_pins':pins,'limits':limits.__dict__,'task_id':task_id,
                        'execution_profile':'live_read_only' if self.github is not None else 'fixture_only',
                        'goal_hash':digest(goal),'engine_mode':'sdk_scripted' if self.dispatcher is not None else 'local',
-                       'sdk_profile':self.dispatcher.profile if self.dispatcher is not None else None}
+                       'sdk_profile':self.dispatcher.profile if self.dispatcher is not None else None,'engine_source_pin':engine_pin()}
             state={'format':FORMAT,'task_id':task_id,'revision':1,'goal':goal,'authority':authority,
                    'state':State.CREATED.value,'plan':None,'plan_history':[],
                    'usage':{'calls':0,'seconds':0.0,'context_bytes':len(goal.encode()),'cost_microusd':0},
                    'verification':None,'reason':None,'inflight':None}
-            atomic_json(self.store.anchors/'grants.json',{'permissions':allowed})
             plan=None;planning_error=None
             try:plan=self.planner.plan(goal,authority)
             except Denied as e:planning_error=e
             self.store.seal_intent(state,plan)
+            atomic_json(self.store.anchors/'grants.json',{'permissions':allowed})
             self._save(state,'created',{'planner':'local_policy','provider_calls':0})
             try:
                 if planning_error:raise planning_error
@@ -73,6 +73,7 @@ class Runtime:
 
     def _check_sources(self,state):
         self.store.check_intent(state)
+        if state['authority']['engine_source_pin']!=engine_pin():raise IntegrityError('engine_source_changed')
         if state['plan'] and (not state['plan_history'] or digest(plan_contract(state['plan']))!=digest(plan_contract(state['plan_history'][-1]))):raise IntegrityError('plan_binding_changed')
         for p,h in state['authority']['source_pins'].items():
             if sha(read_confined(self.project,p))!=h: raise IntegrityError('source_pin_changed')
@@ -145,7 +146,7 @@ class Runtime:
                 if reason:
                     state['state']='BLOCKED';state['reason']='budget_'+reason;state['plan']=plan.data()
                     return self._save(state,'budget_exhausted',{'dimension':reason})
-                step.attempt+=1;step.call_id=digest({'task':state['task_id'],'step':step.id,'attempt':step.attempt,'inputs':step.inputs,'scope_hash':digest(state['authority'])})[:32]
+                step.attempt+=1;step.call_id=digest({'task':state['task_id'],'intent_hash':state['intent_hash'],'step':step.id,'attempt':step.attempt,'inputs':step.inputs,'scope_hash':digest(state['authority'])})[:32]
                 step.status='running';reserve=min(15.0,limits['seconds']-usage['seconds'])
                 usage['context_bytes']+=len(canonical(step.inputs).encode())
                 usage['calls']+=1;usage['seconds']+=reserve;usage['cost_microusd']+=spec.cost_microusd

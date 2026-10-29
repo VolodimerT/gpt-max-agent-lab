@@ -24,6 +24,14 @@ class IntentTests(unittest.TestCase):
   self.assertEqual(result['checkpoint_status'],'CHECKPOINT_VALID')
   self.assertEqual(result['result_status'],'RESULT_NOT_VERIFIED')
   self.assertEqual(result['verdict'],'NOT_VERIFIED')
+ def test_checkpoint_cli_checks_integrity_without_claiming_result_acceptance(self):
+  from a1.__main__ import main
+  from contextlib import redirect_stdout
+  from io import StringIO
+  self.rt.create(GOAL);output=StringIO()
+  with redirect_stdout(output):code=main(['checkpoint','--run-dir',str(self.rt.store.root),'--anchors',str(self.rt.store.anchors)])
+  value=json.loads(output.getvalue());self.assertEqual(code,0)
+  self.assertEqual(value['checkpoint_status'],'CHECKPOINT_VALID');self.assertEqual(value['result_status'],'NOT_EVALUATED')
  def test_blocked_cancelled_and_partial_tasks_never_verify_result(self):
   self.rt.create(GOAL,limits=Limits(calls=1));self.rt.run()
   result=verify(self.rt.store,PROJECT)
@@ -76,3 +84,11 @@ class IntentTests(unittest.TestCase):
    self.assertEqual(binding['policy_hash'],digest(state['authority']))
    self.assertEqual(binding['source_pins_hash'],digest(state['authority']['source_pins']))
    self.assertTrue(binding['plan_hash']);self.assertEqual(binding['call_id'],step['call_id'])
+ def test_identical_goal_and_task_id_have_distinct_execution_identities(self):
+  self.rt.create(GOAL);first=self.rt.run()
+  other=Runtime(PROJECT,self.root/'other-run',self.root/'other-anchors')
+  try:
+   other.create(GOAL);second=other.run()
+   self.assertNotEqual(first['intent_hash'],second['intent_hash'])
+   self.assertNotEqual(first['plan']['steps'][0]['call_id'],second['plan']['steps'][0]['call_id'])
+  finally:other.close()

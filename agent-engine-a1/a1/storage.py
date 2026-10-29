@@ -3,6 +3,8 @@ from __future__ import annotations
 import fcntl
 import json
 import sqlite3
+import os
+import secrets
 from contextlib import contextmanager
 from pathlib import Path
 from .contracts import IntegrityError, canonical, digest, safe
@@ -50,16 +52,27 @@ class Store:
     def seal_intent(self,state,initial_plan):
         path=self.anchors/'intent.json'
         if path.exists() or self.anchor_path.exists():raise IntegrityError('intent_already_exists')
-        document={'format':'gptmax.a11.intent.v1','task_id':state['task_id'],
+        document={'format':'gptmax.a11.intent.v1','task_id':state['task_id'],'nonce':secrets.token_hex(16),
             'goal_hash':digest(state['goal']),'policy_hash':digest(state['authority']),
             'source_pins_hash':digest(state['authority']['source_pins']),
             'initial_plan_hash':digest(plan_contract(initial_plan)) if initial_plan else None}
-        state['intent_hash']=digest(document);atomic_json(path,document)
+        if safe(document)!=document:raise IntegrityError('unsafe_intent')
+        state['intent_hash']=digest(document)
+        # Exclusive creation: two roots cannot race to overwrite the same trusted intent.
+        try:fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+        except FileExistsError:raise IntegrityError('intent_already_exists') from None
+        with os.fdopen(fd,'w') as stream:
+            stream.write(canonical(document)+'\n');stream.flush();os.fsync(stream.fileno())
+        directory=os.open(self.anchors,os.O_RDONLY|os.O_DIRECTORY)
+        try:os.fsync(directory)
+        finally:os.close(directory)
 
     def check_intent(self,state):
         try:document=json.loads(read_confined(self.anchors,'intent.json',8192))
         except (OSError,ValueError):raise IntegrityError('external_intent_missing') from None
-        expected={'format':'gptmax.a11.intent.v1','task_id':state['task_id'],
+        nonce=document.get('nonce')
+        if not isinstance(nonce,str) or len(nonce)!=32 or set(nonce)-set('0123456789abcdef'):raise IntegrityError('intent_nonce_contract')
+        expected={'format':'gptmax.a11.intent.v1','task_id':state['task_id'],'nonce':document.get('nonce'),
             'goal_hash':digest(state['goal']),'policy_hash':digest(state['authority']),
             'source_pins_hash':digest(state['authority']['source_pins']),
             'initial_plan_hash':digest(plan_contract(state['plan_history'][0])) if state['plan_history'] else document['initial_plan_hash']}

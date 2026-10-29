@@ -61,3 +61,17 @@ class SecurityTests(unittest.TestCase):
    with self.assertRaises(Denied):safe(value)
   value=[];value.append(value)
   with self.assertRaises(Denied):safe(value)
+ def test_sensitive_task_id_never_enters_external_intent(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   rt=Runtime(PROJECT,Path(tmp)/'run',Path(tmp)/'anchors')
+   try:
+    with self.assertRaises(Denied):rt.create(GOAL,task_id=TOKENS['aws'])
+    self.assertFalse((rt.store.anchors/'intent.json').exists())
+   finally:rt.close()
+ def test_cli_parse_error_does_not_echo_sensitive_arguments(self):
+  from a1.__main__ import main
+  from contextlib import redirect_stdout,redirect_stderr
+  from io import StringIO
+  stdout,stderr=StringIO(),StringIO()
+  with redirect_stdout(stdout),redirect_stderr(stderr):code=main([TOKENS['aws']])
+  self.assertEqual(code,4);self.assertNotIn(TOKENS['aws'],stdout.getvalue()+stderr.getvalue())
