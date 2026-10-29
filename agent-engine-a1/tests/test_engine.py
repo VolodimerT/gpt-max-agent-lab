@@ -179,6 +179,35 @@ class EngineTests(unittest.TestCase):
         adapter=GitHubReadOnly('VolodimerT/gpt-max-agent-lab','synthetic',confirmed_read_only=True)
         with self.assertRaises(Denied):adapter.get('issues/1/comments')
 
+    def test_typed_output_rejects_wrong_nested_values(self):
+        rt=self.rt();tools=rt._tools(rt.create(GOAL));tools.fixture['prs']['items'][0]['draft']='true'
+        with self.assertRaises(Denied):tools.invoke('github.prs',{'repository':'VolodimerT/gpt-max-agent-lab'},'x')
+
+    def test_evidence_symlink_does_not_escape(self):
+        rt=self.rt();tools=rt._tools(rt.create(GOAL));outside=self.root/'outside';outside.mkdir()
+        (rt.store.root/'reports').symlink_to(outside,target_is_directory=True)
+        with self.assertRaises(Denied):tools.invoke('evidence.write',{'report':{}},'x')
+        self.assertEqual(list(outside.iterdir()),[])
+
+    def test_scope_hash_cannot_be_extended_by_planner(self):
+        rt=self.rt();state=rt.create(GOAL);step=plan_from(state['plan']).steps[0]
+        state['plan']['scope_hash']='0'*64
+        with self.assertRaises(Denied):rt._authorize(state,step)
+
+    def test_full_transcript_rehash_without_anchor_denied(self):
+        rt,state=self.complete();rows=rt.store.events();previous='0'*64
+        for row in rows:
+            body=json.loads(row['body'])
+            if body['event']=='tool_observation' and body['data']['operation']=='memory.read':body['data']['output']['context']='forged'
+            body['previous']=previous;previous=digest(body)
+            rt.store.db.execute('UPDATE events SET body=?,hash=? WHERE seq=?',(canonical(body),previous,row['seq']))
+        self.assertEqual(verify(rt.store,self.project)['reason'],'external_anchor_mismatch')
+
+    def test_rollback_database_without_anchor_denied(self):
+        rt=self.rt();rt.create(GOAL);backup=self.root/'old.sqlite';db=sqlite3.connect(backup);rt.store.db.backup(db);db.close()
+        rt.run();old=sqlite3.connect(backup);old.backup(rt.store.db);old.close()
+        self.assertEqual(verify(rt.store,self.project)['reason'],'external_anchor_mismatch')
+
 class ProcessTests(unittest.TestCase):
     def setUp(self):self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name)
     def tearDown(self):self.tmp.cleanup()
@@ -214,43 +243,12 @@ class ProcessTests(unittest.TestCase):
         self.crash('read_intent');result=self.run_new_process();self.assertEqual(result.returncode,0,result.stderr)
         self.assertEqual(json.loads(result.stdout)['usage']['calls'],10)
 
-if __name__=='__main__':unittest.main(verbosity=2)
 
-class AdditionalTests(EngineTests):
-    # Reuse setup/helpers only; avoid running inherited test methods a second time.
-    pass
-# The additional cases are attached to EngineTests below.
-def test_typed_output_rejects_wrong_nested_values(self):
-    rt=self.rt();tools=rt._tools(rt.create(GOAL));tools.fixture['prs']['items'][0]['draft']='true'
-    with self.assertRaises(Denied):tools.invoke('github.prs',{'repository':'VolodimerT/gpt-max-agent-lab'},'x')
-def test_evidence_symlink_does_not_escape(self):
-    rt=self.rt();tools=rt._tools(rt.create(GOAL));outside=self.root/'outside';outside.mkdir()
-    (rt.store.root/'reports').symlink_to(outside,target_is_directory=True)
-    with self.assertRaises(Denied):tools.invoke('evidence.write',{'report':{}},'x')
-    self.assertEqual(list(outside.iterdir()),[])
-def test_scope_hash_cannot_be_extended_by_planner(self):
-    rt=self.rt();state=rt.create(GOAL);step=plan_from(state['plan']).steps[0]
-    state['plan']['scope_hash']='0'*64
-    with self.assertRaises(Denied):rt._authorize(state,step)
-def test_full_transcript_rehash_without_anchor_denied(self):
-    rt,state=self.complete();rows=rt.store.events();previous='0'*64
-    for row in rows:
-        body=json.loads(row['body'])
-        if body['event']=='tool_observation' and body['data']['operation']=='memory.read':body['data']['output']['context']='forged'
-        body['previous']=previous;previous=digest(body)
-        rt.store.db.execute('UPDATE events SET body=?,hash=? WHERE seq=?',(canonical(body),previous,row['seq']))
-    self.assertEqual(verify(rt.store,self.project)['reason'],'external_anchor_mismatch')
-def test_rollback_database_without_anchor_denied(self):
-    rt=self.rt();rt.create(GOAL);backup=self.root/'old.sqlite';db=sqlite3.connect(backup);rt.store.db.backup(db);db.close()
-    rt.run();old=sqlite3.connect(backup);old.backup(rt.store.db);old.close()
-    self.assertEqual(verify(rt.store,self.project)['reason'],'external_anchor_mismatch')
-def test_time_reservation_survives_crash(self):
-    self.crash('read_intent');rt=Runtime(PROJECT,self.root/'run',self.root/'anchors')
-    try:
-        state=rt.store.check();self.assertGreaterEqual(state['usage']['seconds'],15)
-        self.assertEqual(rt.run()['state'],'COMPLETED')
-    finally:rt.close()
-for fn in [test_typed_output_rejects_wrong_nested_values,test_evidence_symlink_does_not_escape,test_scope_hash_cannot_be_extended_by_planner,test_full_transcript_rehash_without_anchor_denied,test_rollback_database_without_anchor_denied]:
-    setattr(EngineTests,fn.__name__,fn)
-setattr(ProcessTests,test_time_reservation_survives_crash.__name__,test_time_reservation_survives_crash)
-del AdditionalTests
+    def test_time_reservation_survives_crash(self):
+        self.crash('read_intent');rt=Runtime(PROJECT,self.root/'run',self.root/'anchors')
+        try:
+            state=rt.store.check();self.assertGreaterEqual(state['usage']['seconds'],15)
+            self.assertEqual(rt.run()['state'],'COMPLETED')
+        finally:rt.close()
+
+if __name__=='__main__':unittest.main(verbosity=2)

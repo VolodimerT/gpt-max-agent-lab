@@ -31,11 +31,11 @@ def verify(store,project:Path):
         require(state['plan_history'][0]==baseline.data(),'initial_plan_changed')
         bodies=[json.loads(x['body']) for x in store.events()]
         require(bodies[0]['event']=='created','genesis')
-        intents={};observations={};errors=set()
+        intents={};observations={};errors=set();intent_seq={};observation_seq={}
         for body in bodies:
             d=body['data']
             if body['event']=='tool_intent':
-                require(d['call_id'] not in intents,'duplicate_intent');intents[d['call_id']]=d
+                require(d['call_id'] not in intents,'duplicate_intent');intents[d['call_id']]=d;intent_seq[d['call_id']]=body['seq']
                 require(d['operation'] in SPECS,'unregistered_call')
                 SPECS[d['operation']].validate_input(d['inputs'])
                 require(SPECS[d['operation']].permission in authority['permissions'],'call_permission')
@@ -45,18 +45,30 @@ def verify(store,project:Path):
                 require(d['operation']==intents[d['call_id']]['operation'],'observation_operation')
                 require(d['step_id']==intents[d['call_id']]['step_id'],'observation_step')
                 require(d['output_hash']==digest(d['output']),'observation_hash')
-                SPECS[d['operation']].validate_output(d['output']);observations[d['call_id']]=d
+                SPECS[d['operation']].validate_output(d['output']);observations[d['call_id']]=d;observation_seq[d['call_id']]=body['seq']
             elif body['event']=='tool_error':errors.add(d['call_id'])
         require(len(intents)==state['usage']['calls'],'actual_call_count')
+        expected_plan=Planner().plan(state['goal'],authority)
+        if 'ci_alternative' in plan.required:
+            Planner().replan(expected_plan,next(s for s in expected_plan.steps if s.id=='ci'))
+        require([s.id for s in plan.steps]==[s.id for s in expected_plan.steps],'plan_step_set')
+        for actual,expected_step in zip(plan.steps,expected_plan.steps):
+            for field in ('operation','depends_on','mandatory','evidence'):
+                require(getattr(actual,field)==getattr(expected_step,field),'plan_contract_changed')
+            if actual.operation not in ('evidence.write','tasks.set'):
+                require(actual.inputs==expected_step.inputs,'plan_input_changed')
         for s in plan.steps:
             if s.status!='done':continue
             require(s.call_id in observations,'missing_actual_call')
             ob=observations[s.call_id];intent=intents[s.call_id]
             require(intent['inputs']==s.inputs and intent['operation']==s.operation,'call_input_changed')
-            expected=digest({'task':state['task_id'],'step':s.id,'attempt':s.attempt,'inputs':s.inputs})[:32]
+            expected=digest({'task':state['task_id'],'step':s.id,'attempt':s.attempt,'inputs':s.inputs,'scope_hash':digest(authority)})[:32]
             require(s.call_id==expected,'call_identity')
             require(s.observation=={'output':ob['output'],'output_hash':ob['output_hash']},'checkpoint_output_changed')
             require(all(next(x for x in plan.steps if x.id==d).status=='done' for d in s.depends_on),'dependency_incomplete')
+            for dep in s.depends_on:
+                dep_step=next(x for x in plan.steps if x.id==dep)
+                require(observation_seq[dep_step.call_id]<intent_seq[s.call_id],'dependency_execution_order')
             output=ob['output']
             if s.operation.startswith('github.'):
                 require(s.inputs['repository']==REPO,'tool_repository')

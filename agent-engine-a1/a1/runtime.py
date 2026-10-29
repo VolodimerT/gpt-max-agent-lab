@@ -21,6 +21,17 @@ class Runtime:
         self.store.close()
 
     def _save(self,state,event,data=None):
+        previous=self.store.load()
+        transitions={
+            'CREATED':{'CREATED','PLANNED','BLOCKED'},
+            'PLANNED':{'PLANNED','RUNNING','BLOCKED','CANCELLED'},
+            'RUNNING':{'RUNNING','WAITING_APPROVAL','VERIFYING','BLOCKED','FAILED','CANCELLED','INDETERMINATE'},
+            'WAITING_APPROVAL':{'WAITING_APPROVAL','RUNNING','BLOCKED','CANCELLED'},
+            'VERIFYING':{'COMPLETED','FAILED'},
+            'INDETERMINATE':{'INDETERMINATE','PLANNED'},
+            'BLOCKED':{'CANCELLED'},'FAILED':{'CANCELLED'},'CANCELLED':{'CANCELLED'},'COMPLETED':set(),
+        }
+        if previous and state['state'] not in transitions[previous['state']]:raise Denied('state_transition')
         state['revision']+=1
         self.store.save(state,event,data)
         if self.hook:self.hook(event,state)
@@ -114,7 +125,7 @@ class Runtime:
                 if reason:
                     state['state']='BLOCKED';state['reason']='budget_'+reason;state['plan']=plan.data()
                     return self._save(state,'budget_exhausted',{'dimension':reason})
-                step.attempt+=1;step.call_id=digest({'task':state['task_id'],'step':step.id,'attempt':step.attempt,'inputs':step.inputs})[:32]
+                step.attempt+=1;step.call_id=digest({'task':state['task_id'],'step':step.id,'attempt':step.attempt,'inputs':step.inputs,'scope_hash':digest(state['authority'])})[:32]
                 step.status='running';reserve=min(15.0,limits['seconds']-usage['seconds'])
                 usage['context_bytes']+=len(canonical(step.inputs).encode())
                 usage['calls']+=1;usage['seconds']+=reserve;usage['cost_microusd']+=spec.cost_microusd
