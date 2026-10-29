@@ -1,6 +1,6 @@
 {
   "format": "gptmax.p0-sdk-harness-preparation-plan.v1",
-  "core_candidate": "b2a40653b86983bc3bfa0b0829eea250abbbe9f5",
+  "core_candidate": "eafd75c9243c12657255564cabdf3642b0ac8dbe",
   "SDK_execution_authorized": false,
   "workflow_registration_authorized": false,
   "workflow_candidate_created": false,

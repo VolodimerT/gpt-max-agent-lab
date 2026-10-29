@@ -427,7 +427,7 @@ export default{async fetch(req,env){
  }catch(e){
   const code=e instanceof Refused||e instanceof WriteRefused||e instanceof CheckReceiptError?e.message:e instanceof SyntaxError?'invalid_json':'backend_or_input_unavailable';
   const status=e instanceof Refused||e instanceof WriteRefused||e instanceof CheckReceiptError?e.status:e instanceof SyntaxError?400:503;
-  try{if(!env.DB)throw Error();await audit(env.DB,id,actor,project,event,code);}catch{return json({error:'audit_unavailable',request_id:id},503,id);}
+  try{if(!env.DB)throw Error();await audit(env.DB,id,actor,project,event,code);}catch{return json({error:'audit_unavailable',request_id:id,...(e.retry_policy?{retry_policy:e.retry_policy}:{})},503,id);}
   const data={error:code,request_id:id,...(e.retry_policy?{retry_policy:e.retry_policy}:{})};
   if(url.pathname==='/mcp'&&(event.startsWith('automation_check.')||['work_review','project_status','memory_search','memory_save','critic_review','project_next_steps','source_import','source_read','project_context','critic_max','research_review','agent_tasks','agent_handoff','agent_task','automation_save','automation_preview','automation_check','automation_runs','release_status','acceptance_check'].includes(event)))return json({jsonrpc:'2.0',id:rpcId,result:{content:[{type:'text',text:JSON.stringify(data)}],structuredContent:data,isError:true}},200,id);
   return json(data,status,id);

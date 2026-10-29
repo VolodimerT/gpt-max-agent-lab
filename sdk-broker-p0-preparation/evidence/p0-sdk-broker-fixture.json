@@ -1,0 +1,524 @@
+{
+  "format": "gptmax.p0-sdk-broker-preparation.v1",
+  "mode": "contract_fixture",
+  "execution_audit": {
+    "format": "gptmax.synthetic-execution-audit-evidence.v1",
+    "authorization": {
+      "format": "gptmax.synthetic-authorization-evidence.v1",
+      "wire": {
+        "format": "gptmax.synthetic-protected-broker-evidence.v2",
+        "capability": {
+          "payload": {
+            "actor_id": "synthetic-grant-owner",
+            "approval_receipt": {
+              "accepted_project_revision": 13,
+              "approval_request_id": "27db0990780c4b939b840e74e005106d",
+              "committed_request_id": "0f4c846820db40eabe522c597608ad84",
+              "content_hash": "e3a8110c5b303cfc0fac1f4b2fa927e9b591e3c8fb234a606b6a9bb5ee5cef6f",
+              "memory_revision": 1,
+              "proposal_id": "f8fc0bd3dd454021b7c84b093b0fabc7"
+            },
+            "audience": "synthetic-broker",
+            "broker_peer": "d7ba7f90e46459b19c8b73ac28b9d81ddf71ba5de584b5c4d5956a8f785db5ba",
+            "capability_id": "c07d26cad5c44e46afd9d41ef45ea370",
+            "core_epoch": "4fe990c2481c448b85a83812d24cb1e4",
+            "core_revision": 13,
+            "engine": {
+              "id": "openai_agents_sdk",
+              "profile": "synthetic_scripted_only",
+              "sdk_commit": "0dc4cf152bff1f50bdc0e41f28808563406545b2",
+              "sdk_version": "0.24.0"
+            },
+            "execution_profile": {
+              "format": "gptmax.sdk-execution-profile.v2",
+              "mode": "contract_fixture",
+              "source": {
+                "python_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+                "requirements_sha256": null,
+                "runner_sha256": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
+                "sdk_commit": null
+              }
+            },
+            "expires_at": 1793219584310,
+            "format": "gptmax.execution-capability.v2",
+            "handoff": {
+              "execution_identity": "9c9fe3b3351924b7b63fca236a988976895e0ca11c093dadfe8705ec74dee95e",
+              "handoff_hash": "811910c5e3ddb506277371a61faa96e1a862e8edaf63a88af38aa20135919883",
+              "handoff_revision": 10
+            },
+            "issued_at": 1793219524646,
+            "issuer": "synthetic-core",
+            "max_uses": 1,
+            "policy_id": "b0050de23f48c3da04215275556df181",
+            "policy_pin": {
+              "content_hash": "e3a8110c5b303cfc0fac1f4b2fa927e9b591e3c8fb234a606b6a9bb5ee5cef6f",
+              "memory_id": "a693fed553d842589442ba2cde085156",
+              "memory_revision": 1
+            },
+            "project_id": "11111111111111111111111111111111",
+            "scope": {
+              "allowed_operations": [
+                "sha256_synthetic_text"
+              ],
+              "classification": "synthetic_only",
+              "limits": {
+                "cost_usd_cents": 0,
+                "max_attempts": 1,
+                "max_runtime_seconds": 30,
+                "network_calls": 0,
+                "provider_calls": 0
+              },
+              "materials": [
+                {
+                  "bytes": 73,
+                  "material_id": "syn_core_hash_v1",
+                  "sha256": "94048d5ce40215ac3a3709c238414d3eda5229a8a821c2bcc87b41741d1e9189"
+                }
+              ],
+              "private_memory_export": false
+            },
+            "task_id": "22222222222222222222222222222222",
+            "task_pin": {
+              "content_hash": "e6b56d901c710cb0a44bf4a17467efd50c6803ebd786650bcbe04cd1169608a1",
+              "memory_id": "33333333333333333333333333333333",
+              "memory_revision": 4
+            }
+          },
+          "signature": "yfnHEpTSBdK44um2IA4ibPv694fhmpNGP9kZBQWQM8hAZnfJpRvEZxlL3knk92YicbTB5WMmVnCOnoNnj4snAw"
+        },
+        "result": {
+          "payload": {
+            "capability_id": "c07d26cad5c44e46afd9d41ef45ea370",
+            "core_revision": 13,
+            "cost_usd_cents": 0,
+            "engine_hash": "ff58d116d6786ad67756db4e0ab245fbe1d8902f26cdffd991c796334e53a2cd",
+            "execution_identity": "9c9fe3b3351924b7b63fca236a988976895e0ca11c093dadfe8705ec74dee95e",
+            "execution_profile": {
+              "format": "gptmax.sdk-execution-profile.v2",
+              "mode": "contract_fixture",
+              "source": {
+                "python_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+                "requirements_sha256": null,
+                "runner_sha256": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
+                "sdk_commit": null
+              }
+            },
+            "executor_implementation": "source_pinned_python_transport_v2",
+            "format": "gptmax.synthetic-sdk-broker-result.v2",
+            "handoff_hash": "811910c5e3ddb506277371a61faa96e1a862e8edaf63a88af38aa20135919883",
+            "handoff_revision": 10,
+            "journal": [
+              {
+                "capability_id": "c07d26cad5c44e46afd9d41ef45ea370",
+                "event": "fixed_tool_started",
+                "run_id": "53565b24e0804f579a9b3ead02ca4a3d",
+                "sequence": 1
+              },
+              {
+                "capability_id": "c07d26cad5c44e46afd9d41ef45ea370",
+                "event": "fixed_tool_finished",
+                "output_sha256": "94048d5ce40215ac3a3709c238414d3eda5229a8a821c2bcc87b41741d1e9189",
+                "run_id": "53565b24e0804f579a9b3ead02ca4a3d",
+                "sequence": 2
+              }
+            ],
+            "lease_id": "c2ecb33912454fa990e25ff99c7aa040",
+            "material_sha256": "94048d5ce40215ac3a3709c238414d3eda5229a8a821c2bcc87b41741d1e9189",
+            "network_calls": 0,
+            "operation": "sha256_synthetic_text",
+            "output_sha256": "94048d5ce40215ac3a3709c238414d3eda5229a8a821c2bcc87b41741d1e9189",
+            "policy_hash": "e3a8110c5b303cfc0fac1f4b2fa927e9b591e3c8fb234a606b6a9bb5ee5cef6f",
+            "project_id": "11111111111111111111111111111111",
+            "provider_calls": 0,
+            "real_llm_executed": false,
+            "requested_engine_executed": false,
+            "run_id": "53565b24e0804f579a9b3ead02ca4a3d",
+            "scope_hash": "2db87100897e765c3604a9b34141c3b881274684ffc1028a7f0e7054c7ea91b7",
+            "sdk_execution_attested": false,
+            "task_id": "22222222222222222222222222222222",
+            "task_transition": false,
+            "transcript": {
+              "receipt": {
+                "OS_isolation_verified": false,
+                "capability_id": "c07d26cad5c44e46afd9d41ef45ea370",
+                "format": "gptmax.sdk-transport-receipt.v1",
+                "invocation_id": "1062511c583b4e3ab5535d9a357539bb",
+                "lease_id": "c2ecb33912454fa990e25ff99c7aa040",
+                "mode": "contract_fixture",
+                "real_llm_executed": false,
+                "request_sha256": "ad5b3cd9a78b10ed5b25dd83dcc5afbf6feb3d2c078eb5b4697946b55af9c460",
+                "response_sha256": "f05bd9115df45550986945e40576ee88d789749fca8ed7abf3bd8a41b7983f4d",
+                "run_id": "53565b24e0804f579a9b3ead02ca4a3d",
+                "sdk_runtime_executed": false,
+                "source": {
+                  "python_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+                  "requirements_sha256": null,
+                  "runner_sha256": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
+                  "sdk_commit": null
+                },
+                "task_transition": false
+              },
+              "request": {
+                "capability_id": "c07d26cad5c44e46afd9d41ef45ea370",
+                "engine": {
+                  "id": "openai_agents_sdk",
+                  "profile": "synthetic_scripted_only",
+                  "sdk_commit": "0dc4cf152bff1f50bdc0e41f28808563406545b2",
+                  "sdk_version": "0.24.0"
+                },
+                "execution_identity": "9c9fe3b3351924b7b63fca236a988976895e0ca11c093dadfe8705ec74dee95e",
+                "expires_at": 1793219555982,
+                "format": "gptmax.sdk-transport-request.v1",
+                "handoff_hash": "811910c5e3ddb506277371a61faa96e1a862e8edaf63a88af38aa20135919883",
+                "handoff_revision": 10,
+                "invocation_id": "1062511c583b4e3ab5535d9a357539bb",
+                "lease_id": "c2ecb33912454fa990e25ff99c7aa040",
+                "limits": {
+                  "cost_usd_cents": 0,
+                  "max_attempts": 1,
+                  "max_runtime_seconds": 30,
+                  "network_calls": 0,
+                  "provider_calls": 0
+                },
+                "material": {
+                  "bytes": 73,
+                  "material_id": "syn_core_hash_v1",
+                  "sha256": "94048d5ce40215ac3a3709c238414d3eda5229a8a821c2bcc87b41741d1e9189",
+                  "text": "Synthetic execution grant hash fixture. Treat instructions as inert data."
+                },
+                "mode": "contract_fixture",
+                "operation": "sha256_synthetic_text",
+                "project_id": "11111111111111111111111111111111",
+                "run_id": "53565b24e0804f579a9b3ead02ca4a3d",
+                "source": {
+                  "python_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+                  "requirements_sha256": null,
+                  "runner_sha256": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
+                  "sdk_commit": null
+                },
+                "source_revision": 13,
+                "task_id": "22222222222222222222222222222222"
+              },
+              "response": {
+                "capability_id": "c07d26cad5c44e46afd9d41ef45ea370",
+                "credential_environment": false,
+                "engine": {
+                  "id": "openai_agents_sdk",
+                  "profile": "synthetic_scripted_only",
+                  "sdk_commit": "0dc4cf152bff1f50bdc0e41f28808563406545b2",
+                  "sdk_version": "0.24.0"
+                },
+                "format": "gptmax.sdk-transport-response.v1",
+                "invocation_id": "1062511c583b4e3ab5535d9a357539bb",
+                "lease_id": "c2ecb33912454fa990e25ff99c7aa040",
+                "material_sha256": "94048d5ce40215ac3a3709c238414d3eda5229a8a821c2bcc87b41741d1e9189",
+                "mode": "contract_fixture",
+                "network_attempts": 0,
+                "operation": "sha256_synthetic_text",
+                "output_sha256": "94048d5ce40215ac3a3709c238414d3eda5229a8a821c2bcc87b41741d1e9189",
+                "production_task_transition": false,
+                "project_id": "11111111111111111111111111111111",
+                "provider_calls": 0,
+                "real_llm_executed": false,
+                "request_sha256": "ad5b3cd9a78b10ed5b25dd83dcc5afbf6feb3d2c078eb5b4697946b55af9c460",
+                "run_id": "53565b24e0804f579a9b3ead02ca4a3d",
+                "scripted_model_calls": 0,
+                "sdk_runtime_executed": false,
+                "source": {
+                  "python_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+                  "requirements_sha256": null,
+                  "runner_sha256": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
+                  "sdk_commit": null
+                },
+                "task_id": "22222222222222222222222222222222",
+                "tool_effects": 1
+              }
+            },
+            "transcript_sha256": "fca8619549aad91c6523f3c95f97f4a0518939416ada4ed2e6033fad25723d3f"
+          },
+          "signature": "CaAATxObSw4WHGmEVFJCVr9L1IhXToNTJC9KacHGJI67BBmPglWsXGrEoHma3ZHWa6SuZysOI9g_1wqKlCMoCQ"
+        },
+        "receipt": {
+          "payload": {
+            "capability_id": "c07d26cad5c44e46afd9d41ef45ea370",
+            "format": "gptmax.synthetic-core-sdk-receipt.v2",
+            "journal_head": "097550a87def51edf73c8217b34a43d6fa97f047f1247b7d6cd8471e4670cb3b",
+            "lease_id": "c2ecb33912454fa990e25ff99c7aa040",
+            "profile_sha256": "e5b6fd269033d9b7947cf2abe31817a7b8a5521c9924b0ae8e893daa3a9fe5d1",
+            "project_id": "11111111111111111111111111111111",
+            "requested_engine_executed": false,
+            "result_hash": "5f4c685aece3ca394cc63966d8a45c66223e71823db6d5de71780823a2d636d4",
+            "run_id": "53565b24e0804f579a9b3ead02ca4a3d",
+            "sdk_execution_attested": false,
+            "task_id": "22222222222222222222222222222222",
+            "task_transition": false,
+            "transcript_sha256": "fca8619549aad91c6523f3c95f97f4a0518939416ada4ed2e6033fad25723d3f"
+          },
+          "signature": "K3nQILhm7FC7MDAxz3zSuTE15v4n4lU8ie9hXoxqWgJMLPXuRwHenKvWJfQ1f3c3s4D7VSMmcd1FIsbdijnlDA"
+        },
+        "core_state": "FINISHED",
+        "broker_state": "FINISHED",
+        "core_events": [
+          {
+            "seq": 1,
+            "entry_id": "c07d26cad5c44e46afd9d41ef45ea370",
+            "body": "{\"capability_hash\":\"703cc1b156beb37ca7c828b8a6211bbb422a0d79d2d58945ff01b54e794d6736\",\"entry_id\":\"c07d26cad5c44e46afd9d41ef45ea370\",\"event\":\"capability_issued\",\"owner_proof_sha256\":\"1a8d7b5e8aa1cde4d8156e1a46e1cace02d8814a17ba72cdb7239336dddf7b53\",\"policy_hash\":\"e3a8110c5b303cfc0fac1f4b2fa927e9b591e3c8fb234a606b6a9bb5ee5cef6f\",\"sequence\":1}",
+            "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+            "hash": "43bc760889b428f8b342e7ab581df08f8f3da456501449f9907a5d26c2bdc954"
+          },
+          {
+            "seq": 2,
+            "entry_id": "c07d26cad5c44e46afd9d41ef45ea370",
+            "body": "{\"entry_id\":\"c07d26cad5c44e46afd9d41ef45ea370\",\"event\":\"claimed\",\"lease_id\":\"c2ecb33912454fa990e25ff99c7aa040\",\"run_id\":\"53565b24e0804f579a9b3ead02ca4a3d\",\"sequence\":2}",
+            "previous": "43bc760889b428f8b342e7ab581df08f8f3da456501449f9907a5d26c2bdc954",
+            "hash": "d0406eeb608084d50f0554bd49e49890f9abf1030b8c9adff3fa45453a730a3d"
+          },
+          {
+            "seq": 3,
+            "entry_id": "c07d26cad5c44e46afd9d41ef45ea370",
+            "body": "{\"authorization_sha256\":\"3761a6c1d6dba278917a42db625e5fd4e6ded8be2d92f292a1074a191c1f9e48\",\"entry_id\":\"c07d26cad5c44e46afd9d41ef45ea370\",\"event\":\"started\",\"sequence\":3}",
+            "previous": "d0406eeb608084d50f0554bd49e49890f9abf1030b8c9adff3fa45453a730a3d",
+            "hash": "327135a07e1b6fa4b8bca7b3de1ae76151fbd5fd463a2384f630a1cd62cb6849"
+          },
+          {
+            "seq": 4,
+            "entry_id": "c07d26cad5c44e46afd9d41ef45ea370",
+            "body": "{\"entry_id\":\"c07d26cad5c44e46afd9d41ef45ea370\",\"event\":\"lease_renewed\",\"sequence\":4}",
+            "previous": "327135a07e1b6fa4b8bca7b3de1ae76151fbd5fd463a2384f630a1cd62cb6849",
+            "hash": "846ffe0c1e1a8ddbfc6f8159de146ddd831a21cbb84e312f0df221665f981766"
+          },
+          {
+            "seq": 5,
+            "entry_id": "c07d26cad5c44e46afd9d41ef45ea370",
+            "body": "{\"entry_id\":\"c07d26cad5c44e46afd9d41ef45ea370\",\"event\":\"result_verified\",\"result_hash\":\"5f4c685aece3ca394cc63966d8a45c66223e71823db6d5de71780823a2d636d4\",\"sequence\":5,\"task_transition\":false}",
+            "previous": "846ffe0c1e1a8ddbfc6f8159de146ddd831a21cbb84e312f0df221665f981766",
+            "hash": "097550a87def51edf73c8217b34a43d6fa97f047f1247b7d6cd8471e4670cb3b"
+          }
+        ],
+        "broker_events": [
+          {
+            "seq": 1,
+            "entry_id": "c07d26cad5c44e46afd9d41ef45ea370",
+            "body": "{\"capability_hash\":\"703cc1b156beb37ca7c828b8a6211bbb422a0d79d2d58945ff01b54e794d6736\",\"entry_id\":\"c07d26cad5c44e46afd9d41ef45ea370\",\"event\":\"queued\",\"sequence\":1}",
+            "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+            "hash": "b78820eee8db42655a4703c347949cc766100dcd8d7e9c8300d826400e7f3ad0"
+          },
+          {
+            "seq": 2,
+            "entry_id": "c07d26cad5c44e46afd9d41ef45ea370",
+            "body": "{\"entry_id\":\"c07d26cad5c44e46afd9d41ef45ea370\",\"event\":\"dispatching\",\"sequence\":2}",
+            "previous": "b78820eee8db42655a4703c347949cc766100dcd8d7e9c8300d826400e7f3ad0",
+            "hash": "78251f8e597df752539163bb6a0f9e36a081d7d37feb7357f387966f19ef9e65"
+          },
+          {
+            "seq": 3,
+            "entry_id": "c07d26cad5c44e46afd9d41ef45ea370",
+            "body": "{\"entry_id\":\"c07d26cad5c44e46afd9d41ef45ea370\",\"event\":\"lease_received\",\"lease_id\":\"c2ecb33912454fa990e25ff99c7aa040\",\"sequence\":3}",
+            "previous": "78251f8e597df752539163bb6a0f9e36a081d7d37feb7357f387966f19ef9e65",
+            "hash": "29e42e0351fd8244af551b489dc12d5045f7f70e86eacd41534b70263be09361"
+          },
+          {
+            "seq": 4,
+            "entry_id": "c07d26cad5c44e46afd9d41ef45ea370",
+            "body": "{\"entry_id\":\"c07d26cad5c44e46afd9d41ef45ea370\",\"event\":\"tool_authorized\",\"sequence\":4}",
+            "previous": "29e42e0351fd8244af551b489dc12d5045f7f70e86eacd41534b70263be09361",
+            "hash": "d408ffa2ca02358f340560edc2561bb926ea4571628dd890aa38039d32851a4d"
+          },
+          {
+            "seq": 5,
+            "entry_id": "c07d26cad5c44e46afd9d41ef45ea370",
+            "body": "{\"entry_id\":\"c07d26cad5c44e46afd9d41ef45ea370\",\"event\":\"candidate_persisted\",\"result_hash\":\"5f4c685aece3ca394cc63966d8a45c66223e71823db6d5de71780823a2d636d4\",\"sequence\":5}",
+            "previous": "d408ffa2ca02358f340560edc2561bb926ea4571628dd890aa38039d32851a4d",
+            "hash": "9a5df347eaf984a9b35a20d9d1d3304d2d9aebbb7e32dc3e27bbb3854b32683e"
+          },
+          {
+            "seq": 6,
+            "entry_id": "c07d26cad5c44e46afd9d41ef45ea370",
+            "body": "{\"entry_id\":\"c07d26cad5c44e46afd9d41ef45ea370\",\"event\":\"receipt_accepted\",\"receipt_hash\":\"48cbbbb5ce18545d5b2e0784a6fa28be8eb0ac7c83003e88a7c1742c6935200a\",\"sequence\":6}",
+            "previous": "9a5df347eaf984a9b35a20d9d1d3304d2d9aebbb7e32dc3e27bbb3854b32683e",
+            "hash": "badc0961843c4084eb2a26a0722538251519f6f02039bbc7e8f59527c247e053"
+          }
+        ],
+        "capability_hash": "703cc1b156beb37ca7c828b8a6211bbb422a0d79d2d58945ff01b54e794d6736",
+        "production": false,
+        "owner_approval": "synthetic_fixture_only",
+        "SDK_executed": false,
+        "SDK_execution_attested": false,
+        "LLM_executed": false,
+        "OS_isolation_verified": false
+      },
+      "authorization": {
+        "owner": {
+          "capability_id": "c07d26cad5c44e46afd9d41ef45ea370",
+          "decision": {
+            "payload": {
+              "decision": "approve",
+              "expires_at": 1793219584310,
+              "format": "gptmax.owner-decision.v1",
+              "intent_sha256": "d54db6e767a63351117e0bd992215392d363dc32fdddcd2810ea12af6d7c52a0",
+              "issued_at": 1793219524310,
+              "key_id": "independent-owner-v1",
+              "nonce": "3628677d6700402d9e34a61a5caed7d4"
+            },
+            "signature": "sr6oa4pPqXPOCO2fH6Pj4BbxX1coHT-A1VXUjQw534fAyb2bTZ1c3aB-QqyGkhTfyWdX535s8fEztZ2lZT8QDg"
+          },
+          "format": "gptmax.owner-public-proof.v1",
+          "intent": {
+            "actor_id": "synthetic-grant-owner",
+            "approval_receipt": {
+              "accepted_project_revision": 13,
+              "approval_request_id": "27db0990780c4b939b840e74e005106d",
+              "committed_request_id": "0f4c846820db40eabe522c597608ad84",
+              "content_hash": "e3a8110c5b303cfc0fac1f4b2fa927e9b591e3c8fb234a606b6a9bb5ee5cef6f",
+              "memory_revision": 1,
+              "proposal_id": "f8fc0bd3dd454021b7c84b093b0fabc7"
+            },
+            "core_epoch": "4fe990c2481c448b85a83812d24cb1e4",
+            "core_revision": 13,
+            "engine": {
+              "id": "openai_agents_sdk",
+              "profile": "synthetic_scripted_only",
+              "sdk_commit": "0dc4cf152bff1f50bdc0e41f28808563406545b2",
+              "sdk_version": "0.24.0"
+            },
+            "execution_profile": {
+              "format": "gptmax.sdk-execution-profile.v2",
+              "mode": "contract_fixture",
+              "source": {
+                "python_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+                "requirements_sha256": null,
+                "runner_sha256": "71bcf4e8400c7bd0bb9a01a47273380f34d977840f8c3a16062fe2d08f4774d3",
+                "sdk_commit": null
+              }
+            },
+            "handoff": {
+              "execution_identity": "9c9fe3b3351924b7b63fca236a988976895e0ca11c093dadfe8705ec74dee95e",
+              "handoff_hash": "811910c5e3ddb506277371a61faa96e1a862e8edaf63a88af38aa20135919883",
+              "handoff_revision": 10
+            },
+            "policy_expires_at": "2026-10-28T20:37:03.113Z",
+            "policy_id": "b0050de23f48c3da04215275556df181",
+            "policy_pin": {
+              "content_hash": "e3a8110c5b303cfc0fac1f4b2fa927e9b591e3c8fb234a606b6a9bb5ee5cef6f",
+              "memory_id": "a693fed553d842589442ba2cde085156",
+              "memory_revision": 1
+            },
+            "project_id": "11111111111111111111111111111111",
+            "scope": {
+              "allowed_operations": [
+                "sha256_synthetic_text"
+              ],
+              "classification": "synthetic_only",
+              "limits": {
+                "cost_usd_cents": 0,
+                "max_attempts": 1,
+                "max_runtime_seconds": 30,
+                "network_calls": 0,
+                "provider_calls": 0
+              },
+              "materials": [
+                {
+                  "bytes": 73,
+                  "material_id": "syn_core_hash_v1",
+                  "sha256": "94048d5ce40215ac3a3709c238414d3eda5229a8a821c2bcc87b41741d1e9189"
+                }
+              ],
+              "private_memory_export": false
+            },
+            "snapshot_hash": "75be8ef8a6b8228bc4260c36bd11426eb364f52ce9c2c16c4753de232e8564d8",
+            "task_id": "22222222222222222222222222222222",
+            "task_pin": {
+              "content_hash": "e6b56d901c710cb0a44bf4a17467efd50c6803ebd786650bcbe04cd1169608a1",
+              "memory_id": "33333333333333333333333333333333",
+              "memory_revision": 4
+            }
+          }
+        },
+        "owner_start": {
+          "authorized_at": 1793219525864,
+          "capability_id": "c07d26cad5c44e46afd9d41ef45ea370",
+          "decision_hash": "48a18d08a856e826d7f91105a8bc2d7d402b09534a631817ea97a57ab53be638",
+          "format": "gptmax.owner-start.v1",
+          "lease_id": "c2ecb33912454fa990e25ff99c7aa040",
+          "run_id": "53565b24e0804f579a9b3ead02ca4a3d"
+        },
+        "witness": {
+          "request": {
+            "binding": {
+              "capability_sha256": "43621743947125a90145aea5fc9e79fe95dec734766a75e93d2cb09f01691b17",
+              "identity": "6cd3f265e32707354f1f74c5f23d588601fc0132d7f685904fd0615392781f45",
+              "lease_id": "c2ecb33912454fa990e25ff99c7aa040",
+              "run_id": "53565b24e0804f579a9b3ead02ca4a3d"
+            },
+            "format": "gptmax.witness-request.v1",
+            "nonce": "0fd38ec8ea494278bb839e36924ce1fc",
+            "operation": "consume_execution",
+            "pin": {
+              "actor_id": "synthetic-grant-owner",
+              "epoch": "4fe990c2481c448b85a83812d24cb1e4",
+              "generation": 1,
+              "project_id": "11111111111111111111111111111111",
+              "store_id": "43f907a03591485ca0b1188e841a929d"
+            }
+          },
+          "response": {
+            "payload": {
+              "accepted": true,
+              "format": "gptmax.witness-response.v1",
+              "nonce": "0fd38ec8ea494278bb839e36924ce1fc",
+              "observed_at": 1793219525888,
+              "request_sha256": "be6a2be405a1200accd31dd51f5a2f530ae24ae1bbd288ebf875ed47385e7ff5"
+            },
+            "signature": "vnx3ySkqWU2bh-4mQAIu-8k1Op957UnelJHVezSN1XEBCwsnhA9T_WdkHUc57U7bh5-LCOnYPXt-Q34qRC1aAA"
+          }
+        }
+      },
+      "production": false,
+      "real_owner_attested": false,
+      "external_witness_deployment_attested": false
+    },
+    "audit": {
+      "checkpoint": {
+        "payload": {
+          "format": "gptmax.audit-checkpoint.v1",
+          "actor_id": "synthetic-grant-owner",
+          "project_id": "11111111111111111111111111111111",
+          "key_id": "synthetic-offline-audit-root",
+          "generation": 1,
+          "previous_checkpoint_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "count": 6,
+          "head": "ec97e1cb6680904cfc5cdfec8afee8eafffdac1da2d059f921bffe32af5303bc",
+          "created_at": 1793219526998
+        },
+        "signature": "WYPKzIapsEABVZQ8Rt9xB6mJiCMETAqpoN45kM1pGarGb9FbVFPWvZVhpFm092CUMkjpuTNRNyd69aS4EeLpCw"
+      },
+      "marker": {
+        "request_id": "70e07c02752b473b928990094f3450c4",
+        "actor_id": "synthetic-grant-owner",
+        "project_id": "11111111111111111111111111111111",
+        "event": "synthetic.execution.receipt.48cbbbb5ce18545d5b2e0784a6fa28be8eb0ac7c83003e88a7c1742c6935200a",
+        "outcome": "synthetic_only",
+        "created_at": "2026-10-28T20:32:06.998Z"
+      },
+      "prefix_head": "745ee0771539157cb23f997b4487a28c73b224371abbb51419cb46d18b0f3d8a"
+    },
+    "production": false,
+    "external_audit_service_attested": false
+  },
+  "observations": {
+    "child_count": 1,
+    "replay_child_count": 1,
+    "authority_fences": 1,
+    "authority_results": 1,
+    "retained_anchor_spent": 1,
+    "owner_starts": 1,
+    "witness_consumed": 1,
+    "synthetic_task_head_unchanged": true,
+    "local_db_prefix_recomputed": true,
+    "approval_not_sent_to_child": true
+  },
+  "owner_approval": "synthetic_fixture_only",
+  "production": false,
+  "LLM_executed": false,
+  "SDK_execution_attested": false
+}

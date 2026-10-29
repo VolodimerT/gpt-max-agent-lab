@@ -1,0 +1,31 @@
+{
+  "format": "gptmax.synthetic-harness-public-roots.v1",
+  "origin": "synthetic_host_generated_test_roots",
+  "trust": {
+    "authorization": {
+      "core_public_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEArGvVPLJ9TkQH3qXIQWAkWlE3ka57yQlvr+1xbRcGlOc=\n-----END PUBLIC KEY-----\n",
+      "broker_public_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAG8V32RuDFvuZttG7KdJ8Gon2xWkTdoECch85FexojAs=\n-----END PUBLIC KEY-----\n",
+      "owner_public_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAa9dfr88FrioxLJanBRsw5SLEp6C0Cp4ZeV/cMPhXgzc=\n-----END PUBLIC KEY-----\n",
+      "witness_public_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEASbuhfo7vPrWVGRNNuS/LI7puKw6o+RC7QizgqX/y61E=\n-----END PUBLIC KEY-----\n",
+      "owner_key_id": "independent-owner-v1",
+      "authority_pin": {
+        "project_id": "11111111111111111111111111111111",
+        "actor_id": "synthetic-grant-owner",
+        "store_id": "43f907a03591485ca0b1188e841a929d",
+        "generation": 1,
+        "epoch": "4fe990c2481c448b85a83812d24cb1e4"
+      }
+    },
+    "audit": {
+      "public_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA440qgHXnBaJ6uxO9mA2tHfK0DV++Aga7Y69RMd9Jo7M=\n-----END PUBLIC KEY-----\n",
+      "key_id": "synthetic-offline-audit-root",
+      "generation": 1,
+      "expected_checkpoint_sha256": "87ee3bbeb26062c6132b4732344be6a960907dcf7593903f3c19d9326025573d",
+      "previous_checkpoint_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "as_of": 1793219527029,
+      "max_age_ms": 60000
+    }
+  },
+  "real_owner_attested": false,
+  "external_services_attested": false
+}

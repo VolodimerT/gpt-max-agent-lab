@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {verifyExecutionAuditEvidence} from './runtime/experimental/protected-execution/verify-execution-audit.mjs';
-export const CORE='b2a40653b86983bc3bfa0b0829eea250abbbe9f5',REPO='VolodimerT/gpt-max-agent-lab',WORKFLOW='.github/workflows/sdk-broker-p0.yml',MARKER='GPTMAX_P0_SDK_BROKER_EVIDENCE_V1 ';
+export const CORE='eafd75c9243c12657255564cabdf3642b0ac8dbe',REPO='VolodimerT/gpt-max-agent-lab',WORKFLOW='.github/workflows/sdk-broker-p0.yml',MARKER='GPTMAX_P0_SDK_BROKER_EVIDENCE_V1 ';
 export const canonical=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
 export const sha=x=>createHash('sha256').update(typeof x==='string'||Buffer.isBuffer(x)?x:canonical(x)).digest('hex');
 const check=(v,m)=>{if(!v)throw Error(m);},same=(a,b)=>canonical(a)===canonical(b),id=v=>Number.isSafeInteger(v)&&v>0,hex=(v,n)=>typeof v==='string'&&new RegExp('^[a-f0-9]{'+n+'}$').test(v);
