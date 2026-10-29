@@ -17,7 +17,7 @@
   },
   "sandbox_attempt": "Initial network-isolated baseline invocation did not complete; not counted as PASS. Successful runs required host loopback access for Miniflare/mTLS.",
   "runtime_files": 63,
-  "source_entries": 78,
+  "source_entries": 81,
   "package_manifest_sha256": "e86b7cb6ebe7f2a23a93382b8b0509114051357977d147ea3f42260eac48f79b",
   "source_check": {
     "status": "PASS_ARCHIVE_SOURCE_BYTES",
