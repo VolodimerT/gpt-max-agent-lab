@@ -1,0 +1,33 @@
+{
+  "patch_applies_exact_base": "c4040a9a254c46f8f782ed33182a05ee0040de85",
+  "patched_code_files_match_package": 24,
+  "portable_exports": [
+    {
+      "demo": "1-project-analyst",
+      "exit_code": 0,
+      "log_sha256": "b9f53465e292def43fcb1281438089ee6ba5a454c828fc8d907bdec77954bf3e"
+    },
+    {
+      "demo": "2-adaptive-planning",
+      "exit_code": 0,
+      "log_sha256": "518344956a0f9e05f158eca43c2421d7827245c80d4eb9ba855c07381f0a335e"
+    },
+    {
+      "demo": "3-crash-recovery",
+      "exit_code": 0,
+      "log_sha256": "dc618526d11b037d992fead76508d443dc9bbe1db58875b3c57441ead93ae735"
+    },
+    {
+      "demo": "5-evidence-integrity",
+      "exit_code": 0,
+      "log_sha256": "de1331d9cf06a29b05d0351dcf4c99ef1d96f911ca7d28f4c2216d127f93ce73"
+    },
+    {
+      "demo": "7-mixed-source-profiles",
+      "exit_code": 0,
+      "log_sha256": "88e55c9a221ee207378c7dfefb314143470257660f41dec72f32a3231855b485"
+    }
+  ],
+  "result": "PASS",
+  "initial_packaging_cwd_error": "first extraction call selected a not-yet-created working directory; no command executed; retried from existing delivery directory"
+}

@@ -1,0 +1,36 @@
+{
+  "format": "gptmax.a11.review-package.v1",
+  "payload_commit": "502503c36472742aacff388a8c2d83dd10aa3f9b",
+  "tested_implementation_commit": "0a26adb01dfe6646d400aa069d8a3db42f1dd821",
+  "base_commit": "c4040a9a254c46f8f782ed33182a05ee0040de85",
+  "payload_subtree": "a03d6924f3b0016d7d3d3ac3c317a20731c8233f",
+  "base_pr": 15,
+  "upstream_pr_heads": {
+    "13": "fe994e698fe508b99eb9cb24e144d5d4ff5bdafc",
+    "14": "0ec4e65bcbffd36ddf6b05df379c30b4d458af44",
+    "15": "c4040a9a254c46f8f782ed33182a05ee0040de85",
+    "16": "8f159da6c15849a0ca290e0e5b2773d8a0a40f54"
+  },
+  "files_from_git": 244,
+  "inner_manifest_sha256": "910e079a0581dce505acd3e1805f129e6f94686c27cbc188f4dd570f503334de",
+  "purpose": "independent changed-area review of one canonical engine; no production or owner acceptance",
+  "contains_user_data": false,
+  "sdk_evidence": "real official Runner with ScriptedModel, synthetic inputs only, provider_calls=0",
+  "patch_scope": "only source/tests/SDK lock and validator; apply to exact base with git apply --check; full source/docs/evidence provided separately",
+  "zip_name": "GPT-MAX-A11-CANONICAL-REVIEW.zip",
+  "zip_sha256": "dede89e0c0cf061b238e9e63f4a180bcd58edeb6eca2e7a73a5b5bbb63ad31d2",
+  "zip_bytes": 612913,
+  "zip_files": 249,
+  "repeated_exports_byte_identical": true,
+  "fresh_unpack_validation": {
+    "unit_tests": 80,
+    "skips": 0,
+    "result": "PASS",
+    "not_additional_distinct_tests": true,
+    "unit_log_sha256": "6321fd44975383ab5ff53eaa13527010040728ce3b01437e51969ad7563ff488",
+    "portable_exports_verified": 5,
+    "patch_exact_base_applies": true,
+    "patched_source_files_match": 24,
+    "detail": "fresh-checks.json"
+  }
+}
