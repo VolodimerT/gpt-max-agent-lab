@@ -1,0 +1,13 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "test/p07-write-failure.test.mjs"
+  ],
+  "cwd_relative_to_package": "core",
+  "started_utc": "2026-10-29T13:22:36.900874+00:00",
+  "elapsed_seconds": 2.378,
+  "exit_code": 0,
+  "log_sha256": "259e6a088e888f9ee6db446d8db6fd30948fbcde90fd9299f25990bf91cae78a",
+  "command_sha256": "319b05e40358cb6146719d20d3ce03e96f0e30fe02ea9356a0d9c4e0999dda2c"
+}

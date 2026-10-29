@@ -1,0 +1,13 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "test/p07-host-identities.test.mjs"
+  ],
+  "cwd_relative_to_package": "core",
+  "started_utc": "2026-10-29T13:29:57.094428+00:00",
+  "elapsed_seconds": 0.617,
+  "exit_code": 1,
+  "log_sha256": "3cf9232c66af5accf8f14242c81bb80ec79def46e6876c43e26c2f83f293a3ed",
+  "command_sha256": "3d00cf19d2c5affe0c3380eacf848e42c93d7773181ea9ea6b1c254501415d09"
+}

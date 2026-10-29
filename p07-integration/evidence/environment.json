@@ -1,0 +1,27 @@
+{
+  "node": "24.19.0",
+  "python": "3.12.14",
+  "git": "2.52.0",
+  "openssl": "3.5.7",
+  "esbuild": "0.25.12",
+  "miniflare": "4.20260730.0",
+  "npm_ci_command": [
+    "npm",
+    "ci",
+    "--cache",
+    "/tmp/gptmax-p07-npm-cache",
+    "--ignore-scripts",
+    "--no-audit",
+    "--no-fund"
+  ],
+  "npm_ci_exit_code": 0,
+  "original_lockfile_changed": false,
+  "real_sdk_executed": false,
+  "provider_calls": 0,
+  "actions_dispatches": 0,
+  "initial_attempts": {
+    "clone_default_sandbox": "proxy connection failed; succeeded with permitted network access",
+    "npm_default_cache": "unwritable /home/agent/.npm; succeeded using /tmp cache",
+    "first_default_sandbox_regression": "stopped before output; not counted as PASS"
+  }
+}

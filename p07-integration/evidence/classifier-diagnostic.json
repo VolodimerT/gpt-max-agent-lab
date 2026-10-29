@@ -1,0 +1,15 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-name-pattern",
+    "actual missing approval",
+    "test/source-write-outcome.test.mjs"
+  ],
+  "cwd_relative_to_package": "core",
+  "started_utc": "2026-10-29T13:24:23.825115+00:00",
+  "elapsed_seconds": 1.372,
+  "exit_code": 1,
+  "log_sha256": "76cfb882a7b34f6caaaffae0104462239217b64aea086f46b038714469ed6296",
+  "command_sha256": "d0f85ad40ef5d209704ae0ae21c926abd8d9d5dbb34509ed082c957317c2f6a3"
+}

@@ -1,0 +1,12 @@
+{
+  "command": [
+    "node",
+    "tools/build-local.mjs"
+  ],
+  "cwd_relative_to_package": ".",
+  "started_utc": "2026-10-29T13:34:31.133678+00:00",
+  "elapsed_seconds": 0.165,
+  "exit_code": 0,
+  "log_sha256": "365ec22f06b12560c460353f68a8ec00a87d21dd52c96ea7ea3981475ac2f0e7",
+  "command_sha256": "050b69a689b9b016f929ebe5e5a29ee704be85764240376a013b10e9ca23ce4f"
+}

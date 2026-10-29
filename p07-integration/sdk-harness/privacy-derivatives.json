@@ -1,0 +1,12 @@
+{
+  "core_candidate": "b2a40653b86983bc3bfa0b0829eea250abbbe9f5",
+  "files": [
+    {
+      "path": "runtime/worker/release-approval.mjs",
+      "original_sha256": "578de20fab49589ee34638f65f996ac451da27ef0aaadcf64ad3c411e699b278",
+      "reason": "real owner identity/chat attestation omitted; marked fail-closed derivative, not exact source"
+    }
+  ],
+  "production_deployable": false,
+  "full_core_test_archive": false
+}

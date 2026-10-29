@@ -1,0 +1,103 @@
+✖ P07 ambiguous adapter message remains unknown: transport lost after commit; constraint status unknown (4.404883ms)
+✖ P07 ambiguous adapter message remains unknown: UNIQUE response unavailable after write (0.500121ms)
+✖ P07 ambiguous adapter message remains unknown: remote immutable_storage temporarily unavailable (0.250336ms)
+✖ P07 ambiguous adapter message remains unknown: source_head_changed readback unavailable (2.714716ms)
+✔ P07 exact known denial remains409: source_head_changed (0.284818ms)
+✔ P07 exact known denial remains409: D1_ERROR: source_revision_changed: SQLITE_CONSTRAINT (0.171377ms)
+✔ P07 exact known denial remains409: commit_approval_or_stale_revision (0.24017ms)
+✔ P07 exact known denial remains409: D1_ERROR: approval_binding_or_expiry: SQLITE_CONSTRAINT (0.161603ms)
+✔ P07 exact known denial remains409: immutable_replace (0.210296ms)
+✔ P07 prepare lost acknowledgement plus ambiguous constraint and unavailable readback stays503 (1740.229256ms)
+✔ P07 commit lost acknowledgement plus ambiguous constraint and unavailable readback stays503 (1721.74662ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 7
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3992.767461
+
+✖ failing tests:
+
+test at test/p07-write-failure.test.mjs:6:217
+✖ P07 ambiguous adapter message remains unknown: transport lost after commit; constraint status unknown (4.404883ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  409 !== 503
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p07/p07-integration/core/test/p07-write-failure.test.mjs:7:47)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 503,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p07-write-failure.test.mjs:6:217
+✖ P07 ambiguous adapter message remains unknown: UNIQUE response unavailable after write (0.500121ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  409 !== 503
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p07/p07-integration/core/test/p07-write-failure.test.mjs:7:47)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 503,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p07-write-failure.test.mjs:6:217
+✖ P07 ambiguous adapter message remains unknown: remote immutable_storage temporarily unavailable (0.250336ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  409 !== 503
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p07/p07-integration/core/test/p07-write-failure.test.mjs:7:47)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 503,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p07-write-failure.test.mjs:6:217
+✖ P07 ambiguous adapter message remains unknown: source_head_changed readback unavailable (2.714716ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  409 !== 503
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p07/p07-integration/core/test/p07-write-failure.test.mjs:7:47)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 503,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

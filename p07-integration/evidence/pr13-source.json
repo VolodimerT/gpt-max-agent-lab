@@ -1,0 +1,14 @@
+{
+  "command": [
+    "python3",
+    "tools/verify-source.py",
+    "--baseline",
+    "../p07-integration/baseline"
+  ],
+  "cwd_relative_to_package": "../p06-security-fixes",
+  "started_utc": "2026-10-29T13:22:08.548153+00:00",
+  "elapsed_seconds": 0.165,
+  "exit_code": 0,
+  "log_sha256": "fcb5d00fe6ec75cc76c5df5107145db9c1d6cecd81496a48ea67f82237ef3d12",
+  "command_sha256": "cab23ab5598eebc97ea002721e9b41bf3cf20c5c8720be39d3c3b6b45f20d6c8"
+}

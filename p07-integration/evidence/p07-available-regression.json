@@ -1,0 +1,14 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-concurrency=2",
+    "test/*.test.mjs"
+  ],
+  "cwd_relative_to_package": "core",
+  "started_utc": "2026-10-29T13:27:56.692043+00:00",
+  "elapsed_seconds": 102.214,
+  "exit_code": 0,
+  "log_sha256": "e0b42348cd0f5df19d3bafa063e1a44cceb9ba32601dfaa27d97c5ca529ed5a5",
+  "command_sha256": "6144a587bc0062f5d4a127a76b1168e59a964c4be12453486e128f5db6708da7"
+}

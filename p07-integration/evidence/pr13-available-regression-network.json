@@ -1,0 +1,18 @@
+{
+  "command": [
+    "timeout",
+    "180",
+    "node",
+    "tools/run-tests.mjs"
+  ],
+  "cwd_relative_to_package": "../p06-security-fixes",
+  "exit_code": 0,
+  "tests": 377,
+  "pass": 377,
+  "skip": 0,
+  "started_utc": null,
+  "metadata_note": "Recorded after observed tool exit0; start timestamp not recorded. Duration below comes from the test log.",
+  "duration_ms": 98250.337191,
+  "log_sha256": "7191131afaed4bf71066f17c1cf6967ad5162e8a6c9ade009a89b9d111329083",
+  "command_sha256": "1eedecd702d9f1f6bb0fc440a830392f979fe7e27cf9f0c1b2608858d82aa840"
+}

@@ -1,0 +1,7 @@
+{
+  "status": "PASS_AVAILABLE_SOURCE_AND_SCOPED_DELTA",
+  "base_files": 79,
+  "corrected_files": 87,
+  "patch_applied_and_bytes_verified": true,
+  "full_Core_Git_object_verified": false
+}

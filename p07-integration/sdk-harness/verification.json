@@ -1,0 +1,13 @@
+{
+  "status": "PASS_LOCAL_FIXTURE_ONLY",
+  "tests": 70,
+  "pass": 70,
+  "skipped": 0,
+  "runtime_files": 90,
+  "full_core_git_verified": false,
+  "full_regression_status": "FULL_REGRESSION_BLOCKED",
+  "source_fingerprint_sha256": "869b64065856bff03ee417c14dc0f9841b7cbab3a11e9476ef8e0c28349730fc",
+  "SDK_execution_authorized": false,
+  "workflow_registration_authorized": false,
+  "evidence": "../evidence/harness-tests.log"
+}

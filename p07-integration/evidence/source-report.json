@@ -1,0 +1,12 @@
+{
+  "command": [
+    "python3",
+    "tools/source-report.py"
+  ],
+  "cwd_relative_to_package": ".",
+  "started_utc": "2026-10-29T13:35:07.507262+00:00",
+  "elapsed_seconds": 0.216,
+  "exit_code": 0,
+  "log_sha256": "43bfcc12ae23cf2e97f70f5ece2ae1eff88db2b6195cf94c4bc5cee321a3a4ac",
+  "command_sha256": "058126932eee2607faa123b4c9fe46e0bc4b83601a14bf02f7645be1122d5464"
+}

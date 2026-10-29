@@ -1,0 +1,14 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-concurrency=2",
+    "test/*.test.mjs"
+  ],
+  "cwd_relative_to_package": "sdk-harness",
+  "started_utc": "2026-10-29T13:32:27.302680+00:00",
+  "elapsed_seconds": 25.906,
+  "exit_code": 0,
+  "log_sha256": "39123322bececedd232e6c0cfad6a901ee8e28518d4286f5f188bdc1b5a98c39",
+  "command_sha256": "5e70702ff653e1a2e30df36feb4d72ab2a3b9cb1863c1bb4a00aa7a37145b052"
+}

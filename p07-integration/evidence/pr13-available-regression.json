@@ -1,0 +1,11 @@
+{
+  "command": [
+    "node",
+    "tools/run-tests.mjs"
+  ],
+  "cwd_relative_to_package": "../p06-security-fixes",
+  "exit_code": 143,
+  "status": "STOPPED_BEFORE_TEST_OUTPUT_NOT_PASS",
+  "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "command_sha256": "17a5797370341796160b8c2b73a555f0da18434d38549e66ad070cb7e937226d"
+}

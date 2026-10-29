@@ -1,0 +1,16 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-concurrency=2",
+    "test/p07-write-failure.test.mjs",
+    "test/source-write-outcome.test.mjs",
+    "test/security-p0.test.mjs"
+  ],
+  "cwd_relative_to_package": "core",
+  "started_utc": "2026-10-29T13:24:59.539110+00:00",
+  "elapsed_seconds": 17.615,
+  "exit_code": 0,
+  "log_sha256": "423a229f2fb13e0d13179cefe8b096f0f003d361b0766b92f2ec9b607001154d",
+  "command_sha256": "9e5d7c70fa7db14f02283bb7ed03a0a98c042b5a415da23195faefd7340a9dad"
+}

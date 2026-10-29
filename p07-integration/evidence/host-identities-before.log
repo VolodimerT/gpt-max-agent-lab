@@ -1,0 +1,52 @@
+✖ P07 host Store UPDATE OR REPLACE cannot erase a capability through identity keys; save stays legal (4.17752ms)
+✖ P07 host owner decision transition cannot REPLACE a consumed capability belonging to another nonce (2.643647ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 515.014214
+
+✖ failing tests:
+
+test at test/p07-host-identities.test.mjs:4:1
+✖ P07 host Store UPDATE OR REPLACE cannot erase a capability through identity keys; save stays legal (4.17752ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p07/p07-integration/core/test/p07-host-identities.test.mjs:11:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p07-host-identities.test.mjs:17:1
+✖ P07 host owner decision transition cannot REPLACE a consumed capability belonging to another nonce (2.643647ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p07/p07-integration/core/test/p07-host-identities.test.mjs:24:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,29 @@
+{
+  "format": "gptmax.p0-sdk-harness-preparation-plan.v1",
+  "core_candidate": "p07-partial-closure-sha256:869b64065856bff03ee417c14dc0f9841b7cbab3a11e9476ef8e0c28349730fc",
+  "SDK_execution_authorized": false,
+  "workflow_registration_authorized": false,
+  "workflow_candidate_created": false,
+  "implemented_mode": "contract_fixture",
+  "job_limit": {
+    "jobs": 1,
+    "standard_linux_minutes": 10,
+    "provider_calls": 0,
+    "network_calls_during_tool": 0,
+    "real_user_actions": 0
+  },
+  "gate": {
+    "independent_source_review": "NOT_VERIFIED",
+    "owner_exact_job_permission": "NOT_GRANTED",
+    "required_included_minutes": 10,
+    "paid_overages_must_be_blocked": true,
+    "fresh_quota_verified": false,
+    "registered_main_sha": null,
+    "new_workflow_sha256": null
+  },
+  "proposed_future_workflow_path": ".github/workflows/sdk-broker-p0.yml",
+  "historical_workflow": ".github/workflows/sdk-broker-v2.yml",
+  "historical_workflow_status": "SECURITY_HOLD_DO_NOT_REPIN_OR_RERUN",
+  "new_actions_jobs": 0,
+  "full_regression_status": "FULL_REGRESSION_BLOCKED"
+}

@@ -1,0 +1,95 @@
+✔ P07 ambiguous adapter message remains unknown: transport lost after commit; constraint status unknown (1.077858ms)
+✔ P07 ambiguous adapter message remains unknown: UNIQUE response unavailable after write (0.181192ms)
+✔ P07 ambiguous adapter message remains unknown: remote immutable_storage temporarily unavailable (0.118227ms)
+✔ P07 ambiguous adapter message remains unknown: source_head_changed readback unavailable (0.088683ms)
+✔ P07 exact known denial remains409: source_head_changed (0.148613ms)
+✔ P07 exact known denial remains409: D1_ERROR: source_revision_changed: SQLITE_CONSTRAINT (0.101402ms)
+✔ P07 exact known denial remains409: commit_approval_or_stale_revision (0.096896ms)
+✔ P07 exact known denial remains409: D1_ERROR: approval_binding_or_expiry: SQLITE_CONSTRAINT (0.0801ms)
+✔ P07 exact known denial remains409: immutable_replace (0.231948ms)
+✔ P07 prepare lost acknowledgement plus ambiguous constraint and unavailable readback stays503 (1258.433549ms)
+✔ P07 commit lost acknowledgement plus ambiguous constraint and unavailable readback stays503 (1311.284428ms)
+✔ browser session alone can approve a synthetic policy but new SDK issuance is fail-closed (2248.009199ms)
+✔ separate owner key signs exact digest; agent/Core signing key cannot approve itself (11.465863ms)
+✔ owner gate refuses digest (3.798021ms)
+✔ owner gate refuses expiry (3.496739ms)
+✔ owner gate refuses nonce (3.342038ms)
+✔ owner gate refuses deny (3.445553ms)
+✔ owner gate refuses future assertion (3.239904ms)
+✔ approval replay after verifier restart, expiry and explicit revocation are denied (8.105067ms)
+✔ owner timeout and stale policy cannot consume a challenge for new authority (5.28193ms)
+✔ SDK requires a separately configured witness and rejects owner key shared with Core (2.24469ms)
+✔ changing the independently configured owner public key invalidates old consumed approvals (6.2281ms)
+✔ externally retained consume survives loss of acknowledgement and rollback of all local host ledgers (4774.921162ms)
+✔ witness rejects old generation and unavailable service, not a local fallback (1787.466387ms)
+✔ fresh nonce blocks replay of a previously signed witness response (1.545651ms)
+✔ audit candidate migration blocks DB-writer UPDATE/DELETE; external pin catches DDL-admin forgery (922.561399ms)
+✔ audit checkpoint rollback, wrong key/generation and expired checkpoint fail closed (737.017713ms)
+✔ credential guard blocks synthetic AWS in raw/encoded/split representations (0.625098ms)
+✔ credential guard blocks synthetic temporaryAWS in raw/encoded/split representations (0.127692ms)
+✔ credential guard blocks synthetic Slack in raw/encoded/split representations (0.071398ms)
+✔ credential guard blocks synthetic Google in raw/encoded/split representations (0.090496ms)
+✔ credential guard blocks synthetic JWT in raw/encoded/split representations (0.093631ms)
+✔ credential guard blocks synthetic PEM in raw/encoded/split representations (0.078909ms)
+✔ credential guard blocks synthetic generic in raw/encoded/split representations (0.066049ms)
+✔ public source pins, signatures, innocuous prose and public PEM remain admissible (0.428373ms)
+✔ guard rejects synthetic credential BEFORE immutable proposal insertion and source admission (807.21712ms)
+✔ legacy synthetic credential in immutable proposal blocks history, backup and restore export paths (2005.081018ms)
+✔ commit failures distinguish permanent denial and unknown outcome without leaking DB text (1.244328ms)
+✔ legacy source read remains available for public bytes and refuses recognized stored credentials (907.778557ms)
+✔ actual Worker commit path labels unknown DB outcome as status-only reconciliation (1068.880532ms)
+✔ signed prompt-injection tool escalation never enters Broker executor (4.457421ms)
+✔ source prepare unknown write is503/status-only without automatic retry (1036.442109ms)
+✔ source commit unknown write is503/status-only without automatic retry (1150.427084ms)
+✔ lost prepare acknowledgement reconciles durable proposal without another write (980.355504ms)
+✔ lost commit acknowledgement reconciles the one durable receipt (1305.095325ms)
+✔ unknown prepare with unavailable readback stays503/status-only (1017.811432ms)
+✔ unknown commit with unavailable readback stays503/status-only (1175.438664ms)
+✔ approval-only UI unknown write returns503 with safe retry metadata (1145.129765ms)
+✔ one-click UI unknown commit returns503 instead of stale approval denial (1212.116769ms)
+✖ actual missing approval trigger remains409 permanent denial (973.736101ms)
+✔ successful commit with unavailable receipt read remains status-only, dedup never writes twice (1402.243486ms)
+✔ lost approval acknowledgement leaves one durable approval and denies form replay (1222.920617ms)
+✔ MCP keeps tool-error protocol and exposes safe no-write-retry policy (1083.715513ms)
+✔ audit outage after unknown commit preserves no-write-retry policy in503 fallback (1062.665443ms)
+ℹ tests 54
+ℹ suites 0
+ℹ pass 53
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18089.707162
+
+✖ failing tests:
+
+test at test/source-write-outcome.test.mjs:12:1
+✖ actual missing approval trigger remains409 permanent denial (973.736101ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: source_commit_outcome_unknown
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///workspace/gpt-max-p07/p07-integration/core/test/source-write-outcome.test.mjs:12:138
+      at async file:///workspace/gpt-max-p07/p07-integration/core/test/fixtures/source-write-outcome-fixture.mjs:15:2
+      at async grantFixture (file:///workspace/gpt-max-p07/p07-integration/core/test/fixtures/execution-grant-fixture.mjs:50:3)
+      at async withSource (file:///workspace/gpt-max-p07/p07-integration/core/test/fixtures/source-write-outcome-fixture.mjs:7:38)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: source_commit_outcome_unknown
+        at writeFailure (file:///workspace/gpt-max-p07/p07-integration/core/worker/sources.mjs:12:240)
+        at commit (file:///workspace/gpt-max-p07/p07-integration/core/worker/sources.mjs:88:528)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async sourceTool (file:///workspace/gpt-max-p07/p07-integration/core/worker/sources.mjs:102:35)
+        at async waitForActual (node:assert:646:5)
+        at async strict.rejects (node:assert:769:25)
+        at async file:///workspace/gpt-max-p07/p07-integration/core/test/source-write-outcome.test.mjs:12:138
+        at async file:///workspace/gpt-max-p07/p07-integration/core/test/fixtures/source-write-outcome-fixture.mjs:15:2
+        at async grantFixture (file:///workspace/gpt-max-p07/p07-integration/core/test/fixtures/execution-grant-fixture.mjs:50:3)
+        at async withSource (file:///workspace/gpt-max-p07/p07-integration/core/test/fixtures/source-write-outcome-fixture.mjs:7:38),
+    operator: 'rejects',
+    diff: 'simple'
+  }

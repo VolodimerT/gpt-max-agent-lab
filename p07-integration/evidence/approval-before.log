@@ -1,0 +1,72 @@
+✖ P07 sqlite gpt_p31_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (16.911946ms)
+✖ P07 sqlite gpt_p33_source_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (5.522997ms)
+✖ P07 d1 gpt_p31_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (1100.063567ms)
+✖ P07 d1 gpt_p33_source_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (986.995938ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2471.882096
+
+✖ failing tests:
+
+test at test/p07-approval-transitions.test.mjs:4:105
+✖ P07 sqlite gpt_p31_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (16.911946ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p07/p07-integration/core/test/p07-approval-transitions.test.mjs:10:3)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /immutable/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at test/p07-approval-transitions.test.mjs:4:105
+✖ P07 sqlite gpt_p33_source_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (5.522997ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p07/p07-integration/core/test/p07-approval-transitions.test.mjs:10:3)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /immutable/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at test/p07-approval-transitions.test.mjs:4:105
+✖ P07 d1 gpt_p31_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (1100.063567ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p07/p07-integration/core/test/p07-approval-transitions.test.mjs:10:3)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /immutable/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at test/p07-approval-transitions.test.mjs:4:105
+✖ P07 d1 gpt_p33_source_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (986.995938ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/gpt-max-p07/p07-integration/core/test/p07-approval-transitions.test.mjs:10:3)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /immutable/,
+    operator: 'rejects',
+    diff: 'simple'
+  }

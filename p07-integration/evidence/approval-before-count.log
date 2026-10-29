@@ -1,0 +1,84 @@
+✖ P07 sqlite gpt_p31_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (11.180867ms)
+✖ P07 sqlite gpt_p33_source_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (5.891156ms)
+✖ P07 d1 gpt_p31_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (1127.555329ms)
+✖ P07 d1 gpt_p33_source_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (1067.640487ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2546.83608
+
+✖ failing tests:
+
+test at test/p07-approval-transitions.test.mjs:4:105
+✖ P07 sqlite gpt_p31_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (11.180867ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p07/p07-integration/core/test/p07-approval-transitions.test.mjs:11:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p07-approval-transitions.test.mjs:4:105
+✖ P07 sqlite gpt_p33_source_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (5.891156ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p07/p07-integration/core/test/p07-approval-transitions.test.mjs:11:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p07-approval-transitions.test.mjs:4:105
+✖ P07 d1 gpt_p31_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (1127.555329ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p07/p07-integration/core/test/p07-approval-transitions.test.mjs:11:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/p07-approval-transitions.test.mjs:4:105
+✖ P07 d1 gpt_p33_source_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (1067.640487ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///workspace/gpt-max-p07/p07-integration/core/test/p07-approval-transitions.test.mjs:11:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

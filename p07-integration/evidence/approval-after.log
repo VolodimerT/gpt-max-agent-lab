@@ -1,0 +1,12 @@
+✔ P07 sqlite gpt_p31_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (15.80319ms)
+✔ P07 sqlite gpt_p33_source_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (5.800205ms)
+✔ P07 d1 gpt_p31_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (1347.116661ms)
+✔ P07 d1 gpt_p33_source_approvals UPDATE OR REPLACE cannot erase another approval; consumption stays legal (1192.18045ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2911.453572
