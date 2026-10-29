@@ -27,7 +27,7 @@ python3 -m a1 status --run-dir /tmp/a1-task --anchors /tmp/a1-trust
 python3 -m a1 verify --run-dir /tmp/a1-task --anchors /tmp/a1-trust
 ```
 
-`run --goal ...` also creates a new task. Natural-language planning supports repository/PR/CI analysis in Russian and English, within the fixed Lab repository. It uses a deterministic local policy planner, not an LLM. Unsupported, ambiguous or mutating goals return a specific `BLOCKED` reason. The full analysis conservatively collects context, task state, project scope, branches, PRs, commits and CI; a source failure can change the remaining graph.
+`run --goal ...` also creates a new task. Natural-language planning supports repository/PR/CI analysis in Russian and English, within the fixed Lab repository. It uses a deterministic local policy planner, not an LLM. Unsupported, ambiguous or mutating goals return a specific `BLOCKED` reason. General analysis collects context, task state, project scope, branches, PRs, commits and CI. Targeted PR or commit goals select the corresponding tool subset; explicit PR numbers filter the report, and missing requested PR data blocks completion. A source failure can change the remaining graph.
 
 CLI outputs JSON. Exit codes: `0` completed/planned/read success, `1` failed, `2` blocked, `3` waiting approval, `4` integrity/contract rejection, `5` indeterminate, `6` cancelled. The verifier's `VERIFIED` means local execution and derived report integrity; `unverified` preserves gaps in the underlying information. Fixtures never establish current GitHub truth.
 

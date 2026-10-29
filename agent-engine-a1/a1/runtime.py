@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 from .contracts import FORMAT, REPO, State, Limits, Denied, SourceError, IntegrityError, canonical, digest, sha, safe, plan_from
 from .tools import SPECS, Tools, atomic_json, read_confined
-from .planner import Planner, make_report
+from .planner import Planner, make_report, goal_spec
 from .storage import Store
 
 TERMINAL={'COMPLETED','FAILED','CANCELLED','BLOCKED','INDETERMINATE'}
@@ -107,7 +107,13 @@ class Runtime:
                 if (self.store.root/'cancel.request').exists():
                     state['state']='CANCELLED';return self._save(state,'cancelled',{'origin':'host_request'})
                 step=ready[0]
-                if step.operation=='evidence.write': step.inputs={'report':make_report(state['goal'],plan.steps)}
+                if step.operation=='evidence.write':
+                    requested=goal_spec(state['goal'])['requested_prs']
+                    observed=next((s.observation['output']['items'] for s in plan.steps if s.operation=='github.prs' and s.status=='done'),[])
+                    if not set(requested)<={p['number'] for p in observed}:
+                        state['state']='BLOCKED';state['reason']='requested_pr_data_missing';state['plan']=plan.data()
+                        return self._save(state,'blocked',{'requested_prs':requested})
+                    step.inputs={'report':make_report(state['goal'],plan.steps)}
                 if step.operation=='tasks.set':
                     task=next(x for x in plan.steps if x.id=='task').observation['output']
                     step.inputs['expected_revision']=task['revision']

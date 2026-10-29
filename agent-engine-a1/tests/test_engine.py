@@ -208,6 +208,23 @@ class EngineTests(unittest.TestCase):
         rt.run();old=sqlite3.connect(backup);old.backup(rt.store.db);old.close()
         self.assertEqual(verify(rt.store,self.project)['reason'],'external_anchor_mismatch')
 
+
+    def test_targeted_pr_goal_selects_subset_of_tools(self):
+        rt=self.rt();rt.create('Review repository PR #11 only');state=rt.run()
+        self.assertEqual(state['state'],'COMPLETED')
+        operations=[x['operation'] for x in rt.tools.calls]
+        self.assertNotIn('github.ci',operations);self.assertNotIn('github.commits',operations)
+        report=json.loads(next((rt.store.root/'reports').glob('*.json')).read_text())['report']
+        self.assertEqual([p['number'] for p in report['pull_requests']],[11])
+    def test_commits_goal_selects_commits_without_prs(self):
+        rt=self.rt();rt.create('Analyze repository commits');state=rt.run()
+        self.assertEqual(state['state'],'COMPLETED')
+        self.assertNotIn('github.prs',[x['operation'] for x in rt.tools.calls])
+    def test_requested_pr_missing_blocks_without_writing_report(self):
+        rt=self.rt();rt.create('Analyze repository PR #999');state=rt.run()
+        self.assertEqual(state['state'],'BLOCKED');self.assertEqual(state['reason'],'requested_pr_data_missing')
+        self.assertFalse(any(x['operation']=='evidence.write' for x in rt.tools.calls))
+
 class ProcessTests(unittest.TestCase):
     def setUp(self):self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name)
     def tearDown(self):self.tmp.cleanup()

@@ -3,6 +3,15 @@ import re
 from .contracts import Plan, Step, REPO, Denied, digest
 from .tools import SPECS
 
+def goal_spec(goal):
+    """Supported intent is explicit and testable; no inferred permission expansion."""
+    ids=sorted({int(x) for x in re.findall(r'(?:PR\s*#?\s*|pull request\s*#?\s*)(\d+)',goal,re.I)})
+    pr=bool(re.search(r'\bPR\b|pull request|пул.?реквест',goal,re.I))
+    ci=bool(re.search(r'\bCI\b|actions|сборк|провер.*pipeline',goal,re.I))
+    commits=bool(re.search(r'commit|коммит',goal,re.I))
+    general=not (pr or ci or commits)
+    return {'requested_prs':ids,'needs_prs':pr or ci or general,'needs_ci':ci or general,'needs_commits':commits or ci or general}
+
 class Planner:
     def plan(self,goal,authority):
         if not isinstance(goal,str) or not 1<=len(goal)<=2048: raise Denied('goal_length')
@@ -23,6 +32,13 @@ class Planner:
             Step('report','evidence.write',{'report':{}},['project','task','branches','prs','commits','ci'],'derived report SHA256'),
             Step('task_status','tasks.set',{'status':'analyzed','expected_revision':1},['report'],'durable local status receipt'),
         ]
+        spec=goal_spec(goal)
+        omit=set()
+        if not spec['needs_prs']:omit.add('prs')
+        if not spec['needs_ci']:omit.add('ci')
+        if not spec['needs_commits']:omit.add('commits')
+        steps=[s for s in steps if s.id not in omit]
+        for step in steps:step.depends_on=[d for d in step.depends_on if d not in omit]
         plan=Plan(1,digest(authority),steps,[s.id for s in steps]);plan.validate(SPECS);return plan
 
     def replan(self,plan,failed):
@@ -42,6 +58,8 @@ def make_report(goal,steps):
                    'output_hash':s.observation['output_hash'],'call_id':s.call_id}
                   for s in steps if s.status=='done' and s.operation not in ('evidence.write','tasks.set')]
     prs=next((x['output']['items'] for x in observations if x['operation']=='github.prs'),[])
+    spec=goal_spec(goal)
+    if spec['requested_prs']:prs=[p for p in prs if p['number'] in spec['requested_prs']]
     ci=next((x['output']['items'] for x in observations if x['operation']=='github.ci'),None)
     statuses=next((x['output']['items'] for x in observations if x['operation']=='github.statuses'),None)
     branches=next((x['output']['items'] for x in observations if x['operation']=='github.branches'),[])
@@ -58,7 +76,7 @@ def make_report(goal,steps):
         if not matches:unchecked.append(f"PR #{pr['number']} head has no matching CI observation")
     profiles=sorted({x['output']['profile'] for x in observations if 'profile' in x['output']})
     if 'fixture_only' in profiles: unchecked.append('Synthetic fixtures: current live GitHub state is not verified')
-    return {'goal':goal,'repository':REPO,'main_head':head,'profiles':profiles,
+    return {'goal':goal,'goal_spec':spec,'repository':REPO,'main_head':head,'profiles':profiles,
             'pull_requests':prs,'pr_findings':pr_findings,'ci':ci,'alternative_statuses':statuses,'unverified':unchecked,
             'conclusion':f'Observed {len(prs)} PRs; production and security acceptance are outside this analysis.',
             'evidence':observations}
