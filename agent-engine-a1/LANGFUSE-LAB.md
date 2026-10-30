@@ -16,7 +16,7 @@ A Langfuse secret key was pasted into a conversation. **Revoke the exposed key**
 ## Offline verification (no credentials, network, or external services)
 From `agent-engine-a1`:
 ```sh
-python3 -B -m unittest tests.test_langfuse_metadata -v
+python3 -B -m unittest discover -s tests -p 'test_langfuse_metadata.py' -v
 python3 -B -m unittest discover -s tests -v
 ```
 Run all A2 original regression commands after checkout in a clean environment. Tests use synthetic keys and fake client objects.
