@@ -1,0 +1,236 @@
+[
+  {
+    "path": "agent-engine-a1/A11-PROVENANCE.json",
+    "expected_git_blob": "21c89f91f11f1a161bc53b4a35907f2d2c4f60b1",
+    "actual_git_blob": "21c89f91f11f1a161bc53b4a35907f2d2c4f60b1",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/A2-SOURCE.json",
+    "expected_git_blob": "c26c4e87d3a051ca6e270fc2fffd201ec062d226",
+    "actual_git_blob": "c26c4e87d3a051ca6e270fc2fffd201ec062d226",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/README.md",
+    "expected_git_blob": "29807116b909d9608969f68230c7f12231f9d098",
+    "actual_git_blob": "29807116b909d9608969f68230c7f12231f9d098",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/VALIDATION.md",
+    "expected_git_blob": "c002eb2103e18101bce76b75b66c6e40fafba9cb",
+    "actual_git_blob": "c002eb2103e18101bce76b75b66c6e40fafba9cb",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/a1/__init__.py",
+    "expected_git_blob": "33d7f398a4d1a15d74cf71f78b87928dec036e81",
+    "actual_git_blob": "33d7f398a4d1a15d74cf71f78b87928dec036e81",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/a1/__main__.py",
+    "expected_git_blob": "485c620afa0e28acdd8468d579aa99cb078bb2bb",
+    "actual_git_blob": "485c620afa0e28acdd8468d579aa99cb078bb2bb",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/a1/artifacts.py",
+    "expected_git_blob": "56b2989ef60016873d72501e3f83efc9c69a765c",
+    "actual_git_blob": "56b2989ef60016873d72501e3f83efc9c69a765c",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/a1/contracts.py",
+    "expected_git_blob": "ae49d718d7329bb1a1a63c5ed9ccf8dc36a3002a",
+    "actual_git_blob": "ae49d718d7329bb1a1a63c5ed9ccf8dc36a3002a",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/a1/crash_worker.py",
+    "expected_git_blob": "16d455a92b93f3b6573e8320111effff1d15251e",
+    "actual_git_blob": "16d455a92b93f3b6573e8320111effff1d15251e",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/a1/demos.py",
+    "expected_git_blob": "5e19be2a66f97fc1e2ff1dc61e70d4c81575642d",
+    "actual_git_blob": "5e19be2a66f97fc1e2ff1dc61e70d4c81575642d",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/a1/github_trusted.py",
+    "expected_git_blob": "215dfbd98ff3d29987e0d358f192b1ce7341d219",
+    "actual_git_blob": "215dfbd98ff3d29987e0d358f192b1ce7341d219",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/a1/langfuse_metadata.py",
+    "expected_git_blob": "08d1a7c016e167d259fa60a4d1dfd4206c4a4d84",
+    "actual_git_blob": "d0b345f130ce2c6a4165757f277e830efaf61a00",
+    "exact": false
+  },
+  {
+    "path": "agent-engine-a1/a1/offline.py",
+    "expected_git_blob": "2bb6af33b3bedc9174f6640f4c428a1b7d91a5bd",
+    "actual_git_blob": "2bb6af33b3bedc9174f6640f4c428a1b7d91a5bd",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/a1/planner.py",
+    "expected_git_blob": "ef53dcecd6004569f01bbf5b86474a0ca3578570",
+    "actual_git_blob": "ef53dcecd6004569f01bbf5b86474a0ca3578570",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/a1/provenance.py",
+    "expected_git_blob": "1536ed0aba35cc40c26864892757394b7d6456c8",
+    "actual_git_blob": "1536ed0aba35cc40c26864892757394b7d6456c8",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/a1/research.py",
+    "expected_git_blob": "363e571bcffc8d3b006a81b4bb03b782edb6d78b",
+    "actual_git_blob": "363e571bcffc8d3b006a81b4bb03b782edb6d78b",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/a1/research_demo.py",
+    "expected_git_blob": "ce9e5311d4f342b7ab48c64b441274b60deb0cf5",
+    "actual_git_blob": "ce9e5311d4f342b7ab48c64b441274b60deb0cf5",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/a1/runtime.py",
+    "expected_git_blob": "03637169a312ea4f6961c6457c4b45a44af18a19",
+    "actual_git_blob": "03637169a312ea4f6961c6457c4b45a44af18a19",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/a1/sdk.py",
+    "expected_git_blob": "b8558c5a5aa210d59b864be483ad0dcd543e55ab",
+    "actual_git_blob": "b8558c5a5aa210d59b864be483ad0dcd543e55ab",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/a1/storage.py",
+    "expected_git_blob": "b30339cba1b878f056b9963270cd6880c5f95f26",
+    "actual_git_blob": "b30339cba1b878f056b9963270cd6880c5f95f26",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/a1/tools.py",
+    "expected_git_blob": "d49ac5bf3ffa3c8543a8913dd6f8dd3820d262b6",
+    "actual_git_blob": "d49ac5bf3ffa3c8543a8913dd6f8dd3820d262b6",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/a1/verifier.py",
+    "expected_git_blob": "b0e99ce08d39bfdbf91d726157cff09650dbf1e2",
+    "actual_git_blob": "b0e99ce08d39bfdbf91d726157cff09650dbf1e2",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/fixtures/github.json",
+    "expected_git_blob": "e94a47c76e0d7ec29d4c02085521631fdd71d0e6",
+    "actual_git_blob": "e94a47c76e0d7ec29d4c02085521631fdd71d0e6",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/fixtures/project.txt",
+    "expected_git_blob": "f4756a86da7b280d2f3c99f97a84815aa86e531a",
+    "actual_git_blob": "f4756a86da7b280d2f3c99f97a84815aa86e531a",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/pyproject.toml",
+    "expected_git_blob": "3a11f2105bd4e470d25ede4a77722d5789d08fa0",
+    "actual_git_blob": "3a11f2105bd4e470d25ede4a77722d5789d08fa0",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/requirements.lock",
+    "expected_git_blob": "b88358bf39c252ab1a608c4f435ebf4622f6c2ba",
+    "actual_git_blob": "b88358bf39c252ab1a608c4f435ebf4622f6c2ba",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/sdk-source.json",
+    "expected_git_blob": "66bcdb6a43653bd22159f76f68246bd261a3adb2",
+    "actual_git_blob": "66bcdb6a43653bd22159f76f68246bd261a3adb2",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/source-manifest.json",
+    "expected_git_blob": "242108eb36e62cdd7d21450148aecb4162b3e78f",
+    "actual_git_blob": "242108eb36e62cdd7d21450148aecb4162b3e78f",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/tests/test_a11_integrity.py",
+    "expected_git_blob": "d791036648953d68146bdc74da91e95101c4fb49",
+    "actual_git_blob": "d791036648953d68146bdc74da91e95101c4fb49",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/tests/test_a11_provenance.py",
+    "expected_git_blob": "28c8a2d4e29d03d3ea12c16599484a3b51f95fef",
+    "actual_git_blob": "28c8a2d4e29d03d3ea12c16599484a3b51f95fef",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/tests/test_a11_security.py",
+    "expected_git_blob": "5dbe61a16def91bc369a0c8e9968dc4301c92ea7",
+    "actual_git_blob": "5dbe61a16def91bc369a0c8e9968dc4301c92ea7",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/tests/test_a2_research.py",
+    "expected_git_blob": "e49e97c9e0936f352827c08eef5db853b603578c",
+    "actual_git_blob": "e49e97c9e0936f352827c08eef5db853b603578c",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/tests/test_a2_transport.py",
+    "expected_git_blob": "d7400d3c98d4a6662fd62da704fd839216c059cb",
+    "actual_git_blob": "d7400d3c98d4a6662fd62da704fd839216c059cb",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/tests/test_engine.py",
+    "expected_git_blob": "5ec3d4b181f114891c3ab4a367a4ce4d7b9566da",
+    "actual_git_blob": "5ec3d4b181f114891c3ab4a367a4ce4d7b9566da",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/tests/test_github_adapter.py",
+    "expected_git_blob": "0f2846f9d7bcad8744cc89f2636d8b0a197bc399",
+    "actual_git_blob": "0f2846f9d7bcad8744cc89f2636d8b0a197bc399",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/tests/test_langfuse_metadata.py",
+    "expected_git_blob": "eab6407932d7a7b63f32ec68ae4da899027c064b",
+    "actual_git_blob": "104ce80784ab3c5c1421559607338c0c6f358aea",
+    "exact": false
+  },
+  {
+    "path": "agent-engine-a1/tests_sdk/test_sdk.py",
+    "expected_git_blob": "90c366c12c14e8012811722e712a2f0122ef1deb",
+    "actual_git_blob": "90c366c12c14e8012811722e712a2f0122ef1deb",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/validate.py",
+    "expected_git_blob": "8420a374da0f3e63dcdabc9a1d35ab825526a538",
+    "actual_git_blob": "8420a374da0f3e63dcdabc9a1d35ab825526a538",
+    "exact": true
+  },
+  {
+    "path": "agent-engine-a1/validate_a2.py",
+    "expected_git_blob": "ee416acf6d6b460bcd10354a42467e6da459d888",
+    "actual_git_blob": "ee416acf6d6b460bcd10354a42467e6da459d888",
+    "exact": true
+  }
+]

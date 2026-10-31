@@ -90,3 +90,34 @@ class LangfuseMetadataTests(unittest.TestCase):
                 raise RuntimeError("offline")
         self.assertFalse(EnabledObserver(Broken()).record("task_started", state="started"))
         self.assertFalse(EnabledObserver(Broken()).flush())
+
+    def test_validated_configuration_is_bound_to_client(self):
+        from unittest.mock import patch
+        received = []
+        def factory(**kw):
+            received.append(kw)
+            return FakeClient()
+        with patch.dict("os.environ", {
+            "LANGFUSE_PUBLIC_KEY": "different-public",
+            "LANGFUSE_SECRET_KEY": "different-secret",
+            "LANGFUSE_BASE_URL": "https://unapproved.invalid",
+        }, clear=True):
+            self.assertTrue(create_observer(ENV, client_factory=factory).enabled)
+        self.assertEqual(received[0]["public_key"], ENV["LANGFUSE_PUBLIC_KEY"])
+        self.assertEqual(received[0]["secret_key"], ENV["LANGFUSE_SECRET_KEY"])
+        self.assertEqual(received[0]["base_url"], ENV["LANGFUSE_BASE_URL"])
+        self.assertIs(received[0]["should_export_span"], only_safe_spans)
+
+    def test_constructor_failure_has_fixed_public_error(self):
+        import traceback
+        def factory(**kw):
+            raise RuntimeError("synthetic-private-constructor-detail")
+        try:
+            create_observer(ENV, client_factory=factory)
+        except RuntimeError as error:
+            self.assertEqual(str(error), "observer_initialization_failed")
+            self.assertNotIn("synthetic-private-constructor-detail",
+                             "".join(traceback.format_exception(error)))
+        else:
+            self.fail("constructor failure must fail closed")
+

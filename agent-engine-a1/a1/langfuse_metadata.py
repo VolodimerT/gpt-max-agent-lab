@@ -80,7 +80,20 @@ def create_observer(env: Mapping[str, str] | None = None,
         raise RuntimeError("unapproved_region")
     if not cfg.get("LANGFUSE_PUBLIC_KEY") or not cfg.get("LANGFUSE_SECRET_KEY"):
         raise RuntimeError("credentials_not_configured")
-    if client_factory is None:
-        from langfuse import Langfuse  # optional import; no import while disabled
-        client_factory = Langfuse
-    return EnabledObserver(client_factory(should_export_span=only_safe_spans))
+    # Bind the values actually reviewed above. Relying on the SDK's ambient
+    # environment would silently ignore an explicitly supplied configuration.
+    try:
+        if client_factory is None:
+            from langfuse import Langfuse  # optional import; none while disabled
+            client_factory = Langfuse
+        client = client_factory(
+            public_key=cfg["LANGFUSE_PUBLIC_KEY"],
+            secret_key=cfg["LANGFUSE_SECRET_KEY"],
+            base_url=EU_HOST,
+            should_export_span=only_safe_spans,
+        )
+    except Exception:
+        # SDK constructor/import errors may include URLs, credentials or paths.
+        raise RuntimeError("observer_initialization_failed") from None
+    return EnabledObserver(client)
+
