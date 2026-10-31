@@ -1,0 +1,40 @@
+test_validated_configuration_is_bound_to_client (test_langfuse_metadata.LangfuseMetadataTests.test_validated_configuration_is_bound_to_client) ... ERROR
+test_constructor_failure_has_fixed_public_error (test_langfuse_metadata.LangfuseMetadataTests.test_constructor_failure_has_fixed_public_error) ... FAIL
+
+======================================================================
+ERROR: test_validated_configuration_is_bound_to_client (test_langfuse_metadata.LangfuseMetadataTests.test_validated_configuration_is_bound_to_client)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/486a70b7bece/gptmax/agent-engine-a1/tests/test_langfuse_metadata.py", line 106, in test_validated_configuration_is_bound_to_client
+    self.assertEqual(received[0]["public_key"], ENV["LANGFUSE_PUBLIC_KEY"])
+                     ~~~~~~~~~~~^^^^^^^^^^^^^^
+KeyError: 'public_key'
+
+======================================================================
+FAIL: test_constructor_failure_has_fixed_public_error (test_langfuse_metadata.LangfuseMetadataTests.test_constructor_failure_has_fixed_public_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/486a70b7bece/gptmax/agent-engine-a1/tests/test_langfuse_metadata.py", line 116, in test_constructor_failure_has_fixed_public_error
+    create_observer(ENV, client_factory=factory)
+  File "/workspace/scratch/486a70b7bece/gptmax-baseline-negative/a1/langfuse_metadata.py", line 86, in create_observer
+    return EnabledObserver(client_factory(should_export_span=only_safe_spans))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/486a70b7bece/gptmax/agent-engine-a1/tests/test_langfuse_metadata.py", line 114, in factory
+    raise RuntimeError("synthetic-private-constructor-detail")
+RuntimeError: synthetic-private-constructor-detail
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/scratch/486a70b7bece/gptmax/agent-engine-a1/tests/test_langfuse_metadata.py", line 118, in test_constructor_failure_has_fixed_public_error
+    self.assertEqual(str(error), "observer_initialization_failed")
+AssertionError: 'synthetic-private-constructor-detail' != 'observer_initialization_failed'
+- synthetic-private-constructor-detail
++ observer_initialization_failed
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.024s
+
+FAILED (failures=1, errors=1)
+EXPECTED_FAILURES 2
