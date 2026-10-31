@@ -1,0 +1,14 @@
+{
+  "file": "GPT-MAX-A3-ANDROID-CONTROL.zip",
+  "sha256": "c6265fff39cf1e098cc3058d9f110e92355271d1f4a524e57b7ac94d94dfe3fe",
+  "bytes": 1416414,
+  "files": 505,
+  "payload_commit": "f183a13b4cd9ad0b087e752f0a01c425a8dcad9a",
+  "repeated_export_identical": true,
+  "fresh_unpack": {
+    "tests": 19,
+    "result": "PASS",
+    "renderer": "PASS",
+    "test_log_sha256": "d5ba4cd2a382229b3dc4c4ac2cc274a6b681a6400fd5926d00fd8569ce944d14"
+  }
+}
