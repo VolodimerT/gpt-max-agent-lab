@@ -22,7 +22,7 @@ Open http://127.0.0.1:8765/agent or /max on the host browser. SQLite lives at yo
 
 ## Tested
 
-19 control service tests pass. Original A2 engine regression102/102 passes with all engine sources unchanged. Chromium mobile viewport390x844 passes11 browser checks: plan, explicit confirmation, default-off/double Run, refresh, offline warning/no false completion, reconnect, /max restoration, cancel, width containment and close/reopen view. Screenshots: evidence/mobile-plan.png, mobile-blocked.png, mobile-offline.png. These are real browser captures, not generated mockups. Physical Android acceptance has NOT been performed.
+19 control service tests pass. Original A2 engine regression102/102 passes with all engine sources unchanged. Chromium mobile viewport390x844 passes11 browser checks: plan, explicit confirmation, default-off/double Run, refresh, offline warning/no false completion, reconnect, /max restoration, cancel, width containment and close/reopen view. Screenshots: evidence/mobile-plan.png, mobile-blocked.png, mobile-offline.png. These are real browser captures, not generated mockups. Physical Android acceptance has NOT been performed. Additional real HTTP checks pass: CSRF403, foreign project403, stale HEAD409, bad approval403 and HTML-in-goal rendered as text only.
 
 ```sh
 python3 -B -m unittest discover -s android-control-a3 -v
