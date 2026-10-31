@@ -1,0 +1,24 @@
+test_actor_acl (test_control.Tests.test_actor_acl) ... ok
+test_boolean_revision (test_control.Tests.test_boolean_revision) ... ok
+test_cancel_revokes (test_control.Tests.test_cancel_revokes) ... ok
+test_canonical_plan (test_control.Tests.test_canonical_plan) ... ok
+test_client_flag_cannot_enable_executor (test_control.Tests.test_client_flag_cannot_enable_executor) ... ok
+test_csrf (test_control.Tests.test_csrf) ... ok
+test_double_run (test_control.Tests.test_double_run) ... ok
+test_expiry (test_control.Tests.test_expiry) ... ok
+test_explicit (test_control.Tests.test_explicit) ... ok
+test_head (test_control.Tests.test_head) ... ok
+test_idempotency_conflict (test_control.Tests.test_idempotency_conflict) ... ok
+test_invalid_body (test_control.Tests.test_invalid_body) ... ok
+test_no_approval (test_control.Tests.test_no_approval) ... ok
+test_no_result (test_control.Tests.test_no_result) ... ok
+test_project_acl (test_control.Tests.test_project_acl) ... ok
+test_restart (test_control.Tests.test_restart) ... ok
+test_revision (test_control.Tests.test_revision) ... ok
+test_run_off (test_control.Tests.test_run_off) ... ok
+test_wrong_approval (test_control.Tests.test_wrong_approval) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.020s
+
+OK
