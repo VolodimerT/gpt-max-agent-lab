@@ -1,0 +1,1 @@
+{"result":"PASS","viewport":"390x844","tests":["plan","explicit_lab_confirmation","run_default_off","double_run","refresh","offline_no_false_completion","reconnect","max_route_restore","cancel","no_horizontal_overflow","close_reopen_view"],"physical_android_tested":false}

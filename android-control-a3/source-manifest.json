@@ -1,51 +1,18 @@
 {
-  "format": "gptmax.a3.source.v1",
-  "date": "2026-10-31",
-  "base_a2": "59e84cef19cc805be588cf67873ffb00ad90f55f",
-  "reference_pr17": "c085dea86ff38e70b813d7c4b39d2e9be981a02a",
-  "reference_pr16": "8f159da6c15849a0ca290e0e5b2773d8a0a40f54",
-  "tested_implementation": "08dce1d6bc2baa0710c59f5a9acabb37049ba599",
-  "source_files": {
-    "android-control-a3/.gitignore": "6e6b6c6fcb03124ea714e22c09845447929d1c1064809b33539bbc2c5ff77e92",
-    "android-control-a3/API-CONTRACT.md": "6128daf06b864012851dd3f9f0fdc7b2096f45d3aa930998fc21f05a5107c017",
-    "android-control-a3/README.md": "b5102e63b372b5c14635212383542f33c9cbea96ce902dbc75c5af96dba10b96",
-    "android-control-a3/browser-test.cjs": "b597cf7af1018ac9346031745d35d0303d70f159d69f87e6711c2edc2dcecb7e",
-    "android-control-a3/control.js": "5958eb86956c167fbfcd8045224fac34105ce0c79c114e1be74d46d6d15e1fb6",
-    "android-control-a3/control.py": "435593b85736a71414cf8081ad02b66b59db994ffc135d9ae47500f88d1f9a00",
-    "android-control-a3/evidence/browser.log": "8493985023686c7a7c9a9d2a59d6e6b093b4e2a8b1cce84dc5fb3dd7cf58d88f",
-    "android-control-a3/evidence/engine-regression.log": "bb9a695e6e55acdbf659a34ce248655b749dd75164a9fa65011297f3d50a67fe",
-    "android-control-a3/evidence/http-security.log": "b3ef5c056f63a789eb963defc15949186e7ce614e6553cf8c8d57ab9f6d4bf38",
-    "android-control-a3/evidence/mobile-blocked.png": "ff318edeaf15fd6e98106f5fc13c58fcb45cd775bc5f59fa5155d53ce7f5c967",
-    "android-control-a3/evidence/mobile-offline.png": "f27cdbd9e57c625e38bf46cc537732cecb7077b7e1a2ef519351b74e34a51a07",
-    "android-control-a3/evidence/mobile-plan.png": "ebe76bec24929a0f5f514cbe9e9fd238ff2abcce33ff5b0b21871a2048269842",
-    "android-control-a3/evidence/tests-initial.log": "9291d63a73e4e2d0e9319c70f0b538ec1602974876d9373adb24a3f1400b1d3a",
-    "android-control-a3/evidence/tests.log": "d99e761a371890e016b528e88fe3e97120168a93ec19f81fb78bb3b52ae6ea2b",
-    "android-control-a3/http-security.cjs": "11f73be95cd12c5a6c3b22b304147f7dcf13823c945bd2c084243e7224ac3c84",
-    "android-control-a3/panel.mjs": "0da3ce3f21653c20745c452bf597138f4994d00fc057b69a50c9ba78d333c047",
-    "android-control-a3/server.py": "a11d285e3580b23920a14f06b8af8c41081fe36a2e2b1a9e8581806954b740a6",
-    "android-control-a3/test_control.py": "e5bc809784da6ac236ef044b98437d4744a4a250752af33ecc9ae668f0cb4fc3"
-  },
-  "unchanged_dependencies": {
-    "sdk-broker-smoke/runtime/worker/ui-save.mjs": "f5568c07113d083968efb0a13bf184b463c4340647c4ae6b8406e0ef43b315d1",
-    "agent-engine-a1/a1/planner.py": "784be421742145020ab9154cbcf326bdc707f5c8d4ffe7d29a41d8333a7632ff",
-    "agent-engine-a1/a1/contracts.py": "2f09fefc257c78043330f0d9cd26fe56a69302e92dd597b181eb47fd2ed7cfe8",
-    "agent-engine-a1/a1/tools.py": "c93fe57a162cd89f57b1001255525dd5e7101768aa0ff7c471d7e4695f728b8d"
-  },
-  "validation": {
-    "service_tests": 19,
-    "engine_regression": 102,
-    "mobile_browser_checks": 11,
-    "http_security_checks": 5,
-    "viewport": "390x844",
-    "physical_android_tested": false
-  },
-  "mode": "LAB / SIMULATED",
-  "executor": "NOT_CONNECTED",
-  "broker": "SECURITY_HOLD",
-  "owner_confirmation": "LAB_ONLY_NOT_INDEPENDENT_OWNER_AUTHORITY",
-  "production_changed": false,
-  "initial_environment_events": [
-    "Initial local socket denied by sandbox; authorized loopback-only escalation succeeded",
-    "One correction command used wrong working directory and changed no files; corrected before final tests"
-  ]
+  "format": "gptmax.a4.component.v1",
+  "authority": "../a4-integration/source-manifest.json",
+  "base": "de4b2682410d4f17b4c4f03e48f582e7e05b4918",
+  "engine_pin": "0766b36b4ae9d4ee0f2807bdece9b33ed5e1d3bf7e2dee6ea98a979a4929156c",
+  "files": {
+    ".gitignore": "6e6b6c6fcb03124ea714e22c09845447929d1c1064809b33539bbc2c5ff77e92",
+    "API-CONTRACT.md": "6128daf06b864012851dd3f9f0fdc7b2096f45d3aa930998fc21f05a5107c017",
+    "README.md": "6738cd9073dba227317da6d7eed0f2be0312317f0299ff51975779fedcdf96f8",
+    "browser-test.cjs": "b597cf7af1018ac9346031745d35d0303d70f159d69f87e6711c2edc2dcecb7e",
+    "control.js": "5958eb86956c167fbfcd8045224fac34105ce0c79c114e1be74d46d6d15e1fb6",
+    "control.py": "772d3659db9c902fb5608eb921474fb47fcaccdec8baa4d3ba604978009912b1",
+    "http-security.cjs": "11f73be95cd12c5a6c3b22b304147f7dcf13823c945bd2c084243e7224ac3c84",
+    "panel.mjs": "0da3ce3f21653c20745c452bf597138f4994d00fc057b69a50c9ba78d333c047",
+    "server.py": "a11d285e3580b23920a14f06b8af8c41081fe36a2e2b1a9e8581806954b740a6",
+    "test_control.py": "0415037636e32ba62c1b08639192a25496d4ffba6844444ea44e7aea7b15c48f"
+  }
 }

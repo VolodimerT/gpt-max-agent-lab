@@ -1,3 +1,5 @@
+Current unified candidate: ../a4-integration/README.md and its test matrix. The component description/evidence below is retained as baseline history; current counts and source authority are A4.
+
 # A3 Android Agent Control — isolated route candidate
 
 Extends existing GPT MAX /agent and /max as a LAB overlay, reusing the exact existing ui-save.mjs shell from sdk-broker-smoke/runtime/worker. No Core files, production routes, A1.1/A2 engine or Broker are rewritten. panel.mjs exports agentControlPanel for future existing-router mounting. The Python loopback host is only an isolated acceptance harness for these two paths, not a new deployed application.

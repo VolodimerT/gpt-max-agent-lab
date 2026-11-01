@@ -474,6 +474,7 @@ tests/test_a11_provenance.py
 tests/test_a11_security.py
 tests/test_a2_research.py
 tests/test_a2_transport.py
+tests/test_a4_w3.py
 tests/test_engine.py
 tests/test_github_adapter.py
 tests_sdk/test_sdk.py

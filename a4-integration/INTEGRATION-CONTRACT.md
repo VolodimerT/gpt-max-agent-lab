@@ -1,0 +1,13 @@
+# Exact next protected integration / handoff
+
+A3 User Intent → canonical A1.1 Planner → existing Core policy review → independent owner/witness/audit authority → Broker → narrowly allowlisted A2 GET tools → signed evidence/receipts → canonical Verifier → A3 Results. Current candidate connects the lab planning/testing/view portions only. Run remains hard-off.
+
+No new deployed Core HTTP API is invented. A3 lab POST methods are not production endpoints or owner enrollment. Replace synthetic session minting with existing authenticated actor/project ACL/CSRF. Bind mission ID, goal/plan/policy hashes, task/source/handoff revisions, engine/SDK/tool allowlist fingerprints, budgets, nonce/expiry and stable idempotency to the exact independently displayed owner intent. No agent self-approval, unsigned fixture downgrade or automatic grant replacement.
+
+Current Core synthetic sha256_synthetic_text gate cannot execute A2 tools. Require accepted full recovered Core Git/source and full regression plus independent review, separately reviewed GET capability schema and host adapter. Retain Core/Broker peer/audience/run/lease/scope signatures, independent witness and audit continuity/freshness, revocation before each dispatch. PR19/20 tracing is not authority or included here.
+
+Credentials stay in approved host transport outside LLM, journal and reports. Fixed api.github.com GET only, TLS/peer verification, no redirects/arbitrary URL, raw-byte/decode limits and rate policy. Error/timeout before confirmed dispatch fails closed. Lost acknowledgement/uncertain effect freezes execution; reconcile exact status/receipt only, never new execution identity to retry. Existing immutable receipt/result fences must preserve signatures and external trust anchors; local mutable SQLite/hash receipts do not replace those guarantees.
+
+Task acceptance stays owner-controlled. Core receipt task_transition:false does not complete/verify mission. A3 VERIFIED must require scoped evidence verification plus any separate owner acceptance defined by Core. Local RESULT_VERIFIED only establishes recorded lab execution/report integrity; live truth remains separately UNVERIFIED.
+
+Next Codex: start from published A4 HEAD, read source-manifest/TEST-MATRIX and baseline failure logs; do not reapply PR17/18 to ancestor PR21. Reproduce normal/optimized/SDK/Control/browser suites before any integration. Use synthetic sources only until the missing owner-approved transport/authority contracts are actually bound. Do not transplant local lab-owner cookie/session code into production. Preserve all old tests and proof records. No deploy/merge/migration/Actions/paid API/real grant without separate owner authorization.

@@ -1,0 +1,391 @@
+test_compare_base (test_a4_w3.W3Tests.test_compare_base) ... ok
+test_compare_correct (test_a4_w3.W3Tests.test_compare_correct) ... ok
+test_compare_missing (test_a4_w3.W3Tests.test_compare_missing) ... FAIL
+test_compare_wrong (test_a4_w3.W3Tests.test_compare_wrong) ... FAIL
+test_encoded_credentials (test_a4_w3.W3Tests.test_encoded_credentials) ... 
+  test_encoded_credentials (test_a4_w3.W3Tests.test_encoded_credentials) (encoded=True) ... FAIL
+  test_encoded_credentials (test_a4_w3.W3Tests.test_encoded_credentials) (encoded=True) ... FAIL
+  test_encoded_credentials (test_a4_w3.W3Tests.test_encoded_credentials) (encoded=True) ... FAIL
+test_limits_not_secret (test_a4_w3.W3Tests.test_limits_not_secret) ... ok
+test_no_persistent_json (test_a4_w3.W3Tests.test_no_persistent_json) ... FAIL
+test_safe_hashes (test_a4_w3.W3Tests.test_safe_hashes) ... ok
+test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) ... 
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='id_', suffix='', kind='AKIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='id_', suffix='', kind='ASIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='id_', suffix='_suffix', kind='AKIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='id_', suffix='_suffix', kind='ASIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='id_', suffix='abc', kind='AKIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='id_', suffix='abc', kind='ASIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='id_', suffix='-', kind='AKIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='id_', suffix='-', kind='ASIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='identifier', suffix='', kind='AKIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='identifier', suffix='', kind='ASIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='identifier', suffix='_suffix', kind='AKIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='identifier', suffix='_suffix', kind='ASIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='identifier', suffix='abc', kind='AKIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='identifier', suffix='abc', kind='ASIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='identifier', suffix='-', kind='AKIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='identifier', suffix='-', kind='ASIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='-', suffix='_suffix', kind='AKIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='-', suffix='_suffix', kind='ASIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='-', suffix='abc', kind='AKIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='-', suffix='abc', kind='ASIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='/', suffix='_suffix', kind='AKIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='/', suffix='_suffix', kind='ASIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='/', suffix='abc', kind='AKIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='/', suffix='abc', kind='ASIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='prefix_', suffix='', kind='AKIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='prefix_', suffix='', kind='ASIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='prefix_', suffix='_suffix', kind='AKIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='prefix_', suffix='_suffix', kind='ASIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='prefix_', suffix='abc', kind='AKIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='prefix_', suffix='abc', kind='ASIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='prefix_', suffix='-', kind='AKIA') ... FAIL
+  test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='prefix_', suffix='-', kind='ASIA') ... FAIL
+
+======================================================================
+FAIL: test_compare_missing (test_a4_w3.W3Tests.test_compare_missing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 34, in test_compare_missing
+    with self.assertRaises(SourceError):self.compare(missing=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: SourceError not raised
+
+======================================================================
+FAIL: test_compare_wrong (test_a4_w3.W3Tests.test_compare_wrong)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 32, in test_compare_wrong
+    with self.assertRaises(SourceError):self.compare(head='f'*40)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: SourceError not raised
+
+======================================================================
+FAIL: test_encoded_credentials (test_a4_w3.W3Tests.test_encoded_credentials) (encoded=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 17, in test_encoded_credentials
+    with self.subTest(encoded=True),self.assertRaises(Denied):ensure_safe(x)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_encoded_credentials (test_a4_w3.W3Tests.test_encoded_credentials) (encoded=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 17, in test_encoded_credentials
+    with self.subTest(encoded=True),self.assertRaises(Denied):ensure_safe(x)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_encoded_credentials (test_a4_w3.W3Tests.test_encoded_credentials) (encoded=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 17, in test_encoded_credentials
+    with self.subTest(encoded=True),self.assertRaises(Denied):ensure_safe(x)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_no_persistent_json (test_a4_w3.W3Tests.test_no_persistent_json)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 21, in test_no_persistent_json
+    with self.assertRaises(Denied):atomic_json(p,{'receipt':{'text':'id_'+'AKIA'+'X'*16}})
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='id_', suffix='', kind='AKIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='id_', suffix='', kind='ASIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='id_', suffix='_suffix', kind='AKIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='id_', suffix='_suffix', kind='ASIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='id_', suffix='abc', kind='AKIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='id_', suffix='abc', kind='ASIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='id_', suffix='-', kind='AKIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='id_', suffix='-', kind='ASIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='identifier', suffix='', kind='AKIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='identifier', suffix='', kind='ASIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='identifier', suffix='_suffix', kind='AKIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='identifier', suffix='_suffix', kind='ASIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='identifier', suffix='abc', kind='AKIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='identifier', suffix='abc', kind='ASIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='identifier', suffix='-', kind='AKIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='identifier', suffix='-', kind='ASIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='-', suffix='_suffix', kind='AKIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='-', suffix='_suffix', kind='ASIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='-', suffix='abc', kind='AKIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='-', suffix='abc', kind='ASIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='/', suffix='_suffix', kind='AKIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='/', suffix='_suffix', kind='ASIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='/', suffix='abc', kind='AKIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='/', suffix='abc', kind='ASIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='prefix_', suffix='', kind='AKIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='prefix_', suffix='', kind='ASIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='prefix_', suffix='_suffix', kind='AKIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='prefix_', suffix='_suffix', kind='ASIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='prefix_', suffix='abc', kind='AKIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='prefix_', suffix='abc', kind='ASIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='prefix_', suffix='-', kind='AKIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+======================================================================
+FAIL: test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) (prefix='prefix_', suffix='-', kind='ASIA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_a4_w3.py", line 13, in test_wrapped_credentials
+    with self.subTest(prefix=prefix,suffix=suffix,kind=kind),self.assertRaises(Denied):ensure_safe(prefix+kind+'X'*16+suffix)
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Denied not raised
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.007s
+
+FAILED (failures=38)
