@@ -50,7 +50,7 @@ def engine_pin() -> str:
     files=list((root/'a1').glob('*.py'))+[p for p in (root/'requirements.lock',root/'sdk-source.json') if p.is_file()]
     return digest({p.relative_to(root).as_posix():sha(p.read_bytes()) for p in sorted(files)})
 
-SECRET = re.compile(r'(?:sk-(?:proj-)?[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9_]{12,}|github_pat_[A-Za-z0-9_]+|Bearer\s+[^\s"\\]+|-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|\bxox[baprs]-[A-Za-z0-9-]{10,}|\bAIza[A-Za-z0-9_-]{30,}|\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}|\bsk_(?:live|test)_[A-Za-z0-9]{16,}|\b(?:api[_-]?key|access[_-]?token|password|client[_-]?secret|secret[_-]?access[_-]?key)\s*[:=]\s*[\"\']?[^\s\"\',}]{8,})', re.I)
+SECRET = re.compile(r'(?:sk-(?:proj-)?[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9_]{12,}|github_pat_[A-Za-z0-9_]+|Bearer\s+[^\s"\\]+|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:AKIA|ASIA)[A-Z0-9]{16}|\bxox[baprs]-[A-Za-z0-9-]{10,}|\bAIza[A-Za-z0-9_-]{30,}|\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}|\bsk_(?:live|test)_[A-Za-z0-9]{16,}|\b(?:api[_-]?key|access[_-]?token|password|client[_-]?secret|secret[_-]?access[_-]?key)\s*[:=]\s*[\"\']?[^\s\"\',}]{8,})', re.I)
 SENSITIVE = re.compile(r'^(?:authorization|cookie|password|secret|access_token|refresh_token|api_key|private_key|client_secret|secret_access_key|aws_secret_access_key)$', re.I)
 
 

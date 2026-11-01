@@ -49,3 +49,13 @@ class Tests(unittest.TestCase):
   with self.assertRaises(Refused):self.c.call('agent.plan',[])
  def test_boolean_revision(self):
   with self.assertRaises(Refused):self.c.call('agent.request_approval',self.args(revision=True,confirmed=True))
+
+ def test_replayed_run_after_cancel_is_not_stale_snapshot(self):
+  self.approve();args=self.args('run-key-123',nonce=self.m['approval']['nonce']);self.c.call('agent.run',args)
+  self.c.call('agent.cancel',self.args('cancel-key'))
+  with self.assertRaisesRegex(Refused,'stale_idempotent_response'):self.c.call('agent.run',args)
+ def test_engine_drift_invalidates_confirmation(self):
+  from unittest.mock import patch
+  self.approve()
+  with patch('control.engine_pin',return_value='changed'):
+   with self.assertRaisesRegex(Refused,'engine_source_drift'):self.c.call('agent.run',self.args('run-key-123',nonce=self.m['approval']['nonce']))

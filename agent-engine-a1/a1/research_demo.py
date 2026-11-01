@@ -31,7 +31,7 @@ class ContractTransport:
   elif tail.startswith('commits/'):
    body={'sha':tail.split('/')[1],'files':[]}
   elif tail.startswith('compare/'):
-   body={'base_commit':{'sha':BASE},'files':[]}
+   body={'base_commit':{'sha':BASE},'head_commit':{'sha':tail.split('...')[1]},'files':[]}
   else:raise ValueError('contract_fixture_unknown_path')
   return Response(200,{},body)
 

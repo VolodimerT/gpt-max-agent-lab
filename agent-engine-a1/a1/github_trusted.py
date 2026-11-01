@@ -90,7 +90,7 @@ class TrustedGitHub:
    pr=head()
    if pr.get('changed_files')!=len(body):raise SourceError('github_files_incomplete')
   if operation=='github.diff.read':
-   if body.get('base_commit',{}).get('sha')!=args['base'] or len(body['files'])>=300:raise SourceError('github_compare_incomplete')
+   if body.get('base_commit',{}).get('sha')!=args['base'] or body.get('head_commit',{}).get('sha')!=sha or len(body['files'])>=300:raise SourceError('github_compare_incomplete')
    # Compare files are first-page-only; reject an ambiguous capped response.
   if operation=='github.commits.read' and body.get('sha')!=sha:raise SourceError('github_commit_mismatch')
   if operation=='github.actions.status':

@@ -3,8 +3,8 @@ import hashlib,json,secrets,sqlite3,time,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'agent-engine-a1'))
 from a1.planner import Planner
-from a1.contracts import digest,ensure_safe,REPO
-HEAD='59e84cef19cc805be588cf67873ffb00ad90f55f'
+from a1.contracts import digest,ensure_safe,REPO,engine_pin
+HEAD='de4b2682410d4f17b4c4f03e48f582e7e05b4918'
 class Refused(Exception):
  def __init__(self,code,status=400):self.code=code;self.status=status
 class Control:
@@ -25,15 +25,19 @@ class Control:
     old=self.db.execute('SELECT * FROM requests WHERE actor=? AND project=? AND key=?',(actor,args['project_id'],key)).fetchone()
     if old:
      if old['hash']!=fingerprint:raise Refused('idempotency_conflict',409)
-     return json.loads(old['body'])
+     cached=json.loads(old['body'])
+     current=self.db.execute('SELECT body FROM missions WHERE id=?',(cached['id'],)).fetchone()
+     if not current or json.loads(current['body'])['revision']!=cached['revision']:raise Refused('stale_idempotent_response',409)
+     return cached
    if operation=='agent.plan':
     goal=args.get('goal');ensure_safe(goal)
     plan=Planner().plan(goal,{'workflow':'a2_research','repository':REPO,'profile':'LAB'})
-    mid=secrets.token_hex(16);m={'id':mid,'actor':actor,'project_id':args['project_id'],'goal':goal,'revision':1,'head':HEAD,'plan':plan.data(),'plan_hash':digest(plan.data()),'state':'PLANNED','approval':None,'history':[],'executor':'NOT_CONNECTED','mode':'LAB / SIMULATED','verification':'UNVERIFIED','current_step':None,'limits':{'calls':30,'seconds':120,'context_bytes':65536,'cost_microusd':0},'usage':{'calls':0,'seconds':0,'cost_microusd':0},'report':None,'evidence':[]}
+    mid=secrets.token_hex(16);m={'id':mid,'actor':actor,'project_id':args['project_id'],'goal':goal,'revision':1,'head':HEAD,'engine_source_pin':engine_pin(),'plan':plan.data(),'plan_hash':digest(plan.data()),'state':'PLANNED','approval':None,'history':[],'executor':'NOT_CONNECTED','mode':'LAB / SIMULATED','verification':'UNVERIFIED','current_step':None,'limits':{'calls':30,'seconds':120,'context_bytes':65536,'cost_microusd':0},'usage':{'calls':0,'seconds':0,'cost_microusd':0},'report':None,'evidence':[]}
    else:
     row=self.db.execute('SELECT * FROM missions WHERE id=?',(args.get('mission_id'),)).fetchone()
     if not row or row['actor']!=actor or row['project']!=args['project_id']:raise Refused('mission_acl',403)
     m=json.loads(row['body']);mid=m['id']
+    if write and m.get('engine_source_pin')!=engine_pin():raise Refused('engine_source_drift',409)
     if write and type(args.get('revision')) is not int:raise Refused('revision_type')
     if write and (args.get('revision')!=m['revision'] or args.get('head')!=HEAD or args.get('plan_hash')!=m['plan_hash']):raise Refused('stale_mission_binding',409)
     if operation=='agent.request_approval':
