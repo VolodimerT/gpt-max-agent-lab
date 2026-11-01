@@ -34,3 +34,28 @@ class W3Tests(unittest.TestCase):
   with self.assertRaises(SourceError):self.compare(missing=True)
  def test_compare_base(self):
   with self.assertRaises(SourceError):self.compare(base='f'*40)
+ def test_goal_before_sqlite_or_anchor_persistence(self):
+  from a1.runtime import Runtime
+  root=Path(__file__).resolve().parents[1];secret='id_'+'AKIA'+'X'*16
+  with tempfile.TemporaryDirectory() as t:
+   r=Runtime(root,Path(t)/'run',Path(t)/'anchors')
+   try:
+    with self.assertRaises(Denied):r.create('Review GitHub repository '+REPO+' '+secret)
+    self.assertIsNone(r.store.load())
+   finally:r.close()
+   self.assertTrue(all(secret.encode() not in f.read_bytes() for f in Path(t).rglob('*') if f.is_file()))
+ def test_tool_sqlite_report_and_export_no_secret(self):
+  from a1.runtime import Runtime
+  from a1.artifacts import export
+  secret='id_'+'ASIA'+'X'*16
+  class Bad(ContractTransport):
+   def get(self,path,query):
+    response=super().get(path,query)
+    if path.endswith('/'):response.body['description']=secret
+    return response
+  with tempfile.TemporaryDirectory() as t:
+   r=Runtime(Path(__file__).resolve().parents[1],Path(t)/'run',Path(t)/'anchors',github=TrustedGitHub(Bad(),authorized=True,transport_kind='contract_fixture'))
+   try:
+    r.create('Review GitHub repository '+REPO);state=r.run();self.assertEqual(state['state'],'BLOCKED');export(r,Path(t)/'export')
+   finally:r.close()
+   self.assertTrue(all(secret.encode() not in f.read_bytes() for f in Path(t).rglob('*') if f.is_file()))

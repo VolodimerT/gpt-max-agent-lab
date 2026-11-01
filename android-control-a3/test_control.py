@@ -59,3 +59,7 @@ class Tests(unittest.TestCase):
   self.approve()
   with patch('control.engine_pin',return_value='changed'):
    with self.assertRaisesRegex(Refused,'engine_source_drift'):self.c.call('agent.run',self.args('run-key-123',nonce=self.m['approval']['nonce']))
+ def test_wrapped_credential_goal_admission(self):
+  from a1.contracts import Denied
+  with self.assertRaises(Denied):self.c.call('agent.plan',{'project_id':'lab-project','goal':'Review GitHub repository '+ 'id_'+'AKIA'+'X'*16,'idempotency_key':'unsafe-plan-key'})
+  self.assertEqual(self.c.db.execute('SELECT count(*) FROM missions').fetchone()[0],1)
