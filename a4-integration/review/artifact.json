@@ -1,0 +1,23 @@
+{
+  "payload_commit": "4776deaa33b94add6fcdb697558bf7b026a9a0b7",
+  "base": "de4b2682410d4f17b4c4f03e48f582e7e05b4918",
+  "tested_code_commit": "089027299169f007daff1aeb416e6a769f03c6ef",
+  "source_scope": "exact unified source/docs/synthetic evidence; historical review binaries excluded",
+  "sdk": "SDK_RUN",
+  "broker": "SECURITY_HOLD",
+  "live_github": "LIVE_NOT_CONNECTED",
+  "physical_android": "NOT_TESTED",
+  "file": "GPT-MAX-A4-UNIFIED-REVIEW.zip",
+  "sha256": "f592de9479a4f423503aeb7b8ed3af1b0b3cb339aef36454d18e79ccc1f9245c",
+  "bytes": 2306925,
+  "files": 740,
+  "repeat_identical": true,
+  "fresh_unpack": {
+    "engine_tests": 113,
+    "control_tests": 22,
+    "not_extra_distinct_tests": true,
+    "exact_base_patch_applies": true,
+    "source_files_matched": 19,
+    "portable_exports": 2
+  }
+}
