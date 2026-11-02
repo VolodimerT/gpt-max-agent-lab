@@ -1,0 +1,39 @@
+[
+  {
+    "command": "python -B -m unittest discover -s android-control-a3 -v",
+    "exit_code": 1,
+    "log": "profile-baseline.log",
+    "sha256": "68bc24902d283fae13a423fb0f91d86577cf74bbce30ae2fdcf4091e7bc19366",
+    "source_stage": "before mission profile guards; expected failure/error retained"
+  },
+  {
+    "command": "python -B -m unittest discover -s android-control-a3 -v",
+    "exit_code": 0,
+    "log": "control-safety.log",
+    "sha256": "b189968e776bf60ff419167f1acb3c5e31da649bef5ff13628c03f82b62186cf"
+  },
+  {
+    "command": "python -O -B -m unittest discover -s android-control-a3 -v",
+    "exit_code": 0,
+    "log": "control-safety-optimized.log",
+    "sha256": "00e1ccbe47fa0e10672183cf46a18fa3dc099367a4d727b4e87f22a0ef5330b2"
+  },
+  {
+    "command": "cd agent-engine-a1; PYTHONDONTWRITEBYTECODE=1 /workspace/gpt-max-a11-sdk-env/bin/python -B validate.py --sdk-root /workspace/gpt-max-a11-sdk-source --output /workspace/gptmax-c5-source-validation",
+    "exit_code": 0,
+    "log": "source-validation.log",
+    "sha256": "d31dab3b05740f535b85c8931ba91f02820948310ef351bd3afbd5985ccd4afc"
+  },
+  {
+    "command": "node c5-integration/browser_acceptance.cjs /workspace/gptmax-c5-acceptance-source",
+    "exit_code": 0,
+    "log": "acceptance-source.log",
+    "sha256": "82736ea229188adc0fc50f49253f9f392efa3977a6205e559815899a31d496e9"
+  },
+  {
+    "command": "python -B a41-remediation/anchor_probes.py --output /workspace/gptmax-c5-anchor",
+    "exit_code": 0,
+    "log": "anchor.log",
+    "sha256": "d325bcc9b0009d9da1bddc30f1a8c27cf835c4e1186ade565e052d1e4d291725"
+  }
+]
