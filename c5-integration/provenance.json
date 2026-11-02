@@ -31,6 +31,7 @@
   "environment": {
     "python": "3.12.14",
     "sqlite": "3.53.1",
-    "system": "Linux"
+    "system": "Linux",
+    "node": "v24.19.0"
   }
 }
