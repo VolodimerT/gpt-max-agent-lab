@@ -1,7 +1,7 @@
 """A2 host-owned port contracts. Used by the canonical Runtime; no authority or network discovery."""
 from dataclasses import dataclass
 from typing import Protocol
-from .contracts import REPO,Denied,SourceError,ensure_safe,digest,canonical
+from .contracts import REPO,Denied,SourceError,ensure_safe,digest,canonical,safe,credential_like,SENSITIVE
 from .provenance import utc_now
 import re
 import base64
@@ -38,7 +38,16 @@ class TrustedGitHub:
   if type(r) is not Response or r.status!=200:raise SourceError('github_http_rejected')
   h={k.lower():v for k,v in r.headers.items()}
   if 'location' in h or h.get('x-ratelimit-remaining')=='0':raise SourceError('github_transport_denied')
-  ensure_safe(r.body,'unsafe_output')
+  safe(r.body) # bounded type/depth/node/scan checks; raw API URLs are not persisted
+  def reject_credentials(value):
+   if isinstance(value,dict):
+    for key,item in value.items():
+     if SENSITIVE.fullmatch(key):raise Denied('unsafe_output')
+     reject_credentials(item)
+   elif isinstance(value,list):
+    for item in value:reject_credentials(item)
+   elif isinstance(value,str) and credential_like(value):raise Denied('unsafe_output')
+  reject_credentials(r.body)
   if len(canonical(r.body).encode())>65536:raise SourceError('github_response_limit')
   return r.body,h
  def call(self,operation,args):

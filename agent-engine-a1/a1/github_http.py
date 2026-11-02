@@ -25,7 +25,7 @@ class GitHubGET:
    self.remaining-=1
   headers={'Accept':'application/vnd.github+json','User-Agent':'GPT-MAX-Isolated-GET','X-GitHub-Api-Version':'2022-11-28'}
   if self._credential:headers['Authorization']='Bearer '+self._credential
-  request=urllib.request.Request('https://api.github.com'+path+'?'+urllib.parse.urlencode(query),headers=headers,method='GET')
+  request=urllib.request.Request('https://api.github.com'+(path[:-1] if tail=='' else path)+'?'+urllib.parse.urlencode(query),headers=headers,method='GET')
   try:
    with self._opener.open(request,timeout=5) as response:
     raw=response.read(65537)

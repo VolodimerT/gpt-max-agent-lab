@@ -18,7 +18,12 @@ class LabTests(unittest.TestCase):
    self.assertEqual(result['state'],'COMPLETED',result);self.assertEqual(result['verification'],'VERIFIED');self.assertTrue(result['report']);self.assertTrue(result['evidence']);c.db.close()
  def test_cancel_during_execution(self):
   with tempfile.TemporaryDirectory() as t:
-   lab=LabExecutor(Path(t)/'lab');state=lab.create('a'*32,'Review GitHub repository VolodimerT/gpt-max-agent-lab');lab.cancel('a'*32);lab.start('a'*32)
+   lab=LabExecutor(Path(t)/'lab');state=lab.create('a'*32,'Review GitHub repository VolodimerT/gpt-max-agent-lab');lab.start('a'*32)
+   for _ in range(60):
+    active=lab.snapshot('a'*32)
+    if active.get('usage',{}).get('calls',0)>0:break
+    time.sleep(.02)
+   self.assertEqual(active['state'],'RUNNING');lab.cancel('a'*32)
    for _ in range(60):
     result=lab.snapshot('a'*32)
     if result['state']=='CANCELLED':break
@@ -51,3 +56,16 @@ class LabTests(unittest.TestCase):
    lab=LabExecutor(Path(t)/'lab');lab.create('b'*32,'Review GitHub repository VolodimerT/gpt-max-agent-lab')
    with patch('a1.runtime.engine_pin',return_value='changed'):lab.cancel('b'*32)
    self.assertEqual(lab.snapshot('b'*32)['state'],'CANCELLED')
+ def test_missing_worker_requires_explicit_reapproval(self):
+  from unittest.mock import patch
+  with tempfile.TemporaryDirectory() as t:
+   lab=LabExecutor(Path(t)/'lab');c=Control(Path(t)/'db',lab_executor=lab)
+   m=c.call('agent.plan',{'project_id':'lab-project','goal':'Review GitHub repository VolodimerT/gpt-max-agent-lab','idempotency_key':'plan-missing'})
+   def args(m,key):return {'project_id':'lab-project','mission_id':m['id'],'revision':m['revision'],'head':HEAD,'plan_hash':m['plan_hash'],'idempotency_key':key}
+   m=c.call('agent.request_approval',{**args(m,'approve-missing'),'confirmed':True})
+   with patch.object(lab,'start',return_value=99999999) as start:
+    c.call('agent.run',{**args(m,'run-missing'),'nonce':m['approval']['nonce']})
+    self.assertEqual(c.call('agent.status',{'project_id':'lab-project','mission_id':m['id']})['state'],'RECOVERY_REQUIRED')
+    self.assertEqual(start.call_count,1)
+    m=c.call('agent.request_approval',{**args(m,'approve-recovery'),'confirmed':True});c.call('agent.run',{**args(m,'run-recovery'),'nonce':m['approval']['nonce']});self.assertEqual(start.call_count,2)
+   c.db.close()
