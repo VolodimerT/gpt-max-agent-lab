@@ -1,3 +1,5 @@
+Current C5 working LAB profile and commands: ../c5-integration/README.md. Earlier component text/evidence below is baseline history; protected execution still default-off.
+
 Current unified candidate: ../a4-integration/README.md and its test matrix. The component description/evidence below is retained as baseline history; current counts and source authority are A4.
 
 # A3 Android Agent Control — isolated route candidate

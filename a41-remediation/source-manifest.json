@@ -245,7 +245,8 @@
     "a41-remediation/evidence/release/verify-secret.log": "3e2f55fa76099e9ec2fff7b8158819ccc7f46256d2af245fc6f957c93976a5f2"
   },
   "changed_control": {
-    "android-control-a3/control.py": "cbed466df10ff5b8cbe13a267ebe6eb39b6fbc73086c0893d5c6dd12aae17ac1",
+    "android-control-a3/control.py": "d4ae1f5997a6f03867893e9b97110e73197bcafa02294aabc04d34aa3aa527b1",
     "android-control-a3/test_control.py": "8615366dfadc7970564a9d9383f2cf9daaec3d9dffa148ac2f7f20a6cc7cd595"
-  }
+  },
+  "current_authority": "../c5-integration/source-manifest.json"
 }
