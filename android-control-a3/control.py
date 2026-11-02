@@ -58,13 +58,15 @@ class Control:
     m['lab_started']=True;m['worker_pid']=self.lab_executor.start(mid);m['state']='RUNNING';m['reason']='SYNTHETIC_LAB_ONLY'
    if self.lab_executor is not None and operation=='agent.run' and m.get('state')=='BLOCKED' and m.get('lab_started'):
     view=self.lab_executor.snapshot(mid)
-    if view.get('state')=='RECOVERY_REQUIRED':
+    if view.get('state') in ('RECOVERY_REQUIRED','PLANNED'):
      m['worker_pid']=self.lab_executor.start(mid);view['state']='RUNNING'
     m.update(view)
    if self.lab_executor is not None and operation=='agent.cancel':
     self.lab_executor.cancel(mid);m['cancel_requested']=True
    if self.lab_executor is not None and operation in ('agent.status','agent.results','agent.evidence'):
     view=self.lab_executor.snapshot(mid)
+    if m.get('lab_started') and view.get('state')=='PLANNED':
+     view['state']='RECOVERY_REQUIRED';view['reason']='LAB worker did not reach runtime; explicit approved resume required'
     if m.get('cancel_requested') and view.get('state')=='RUNNING':view['state']='CANCELLING'
     # Keep the approved plan binding immutable while displaying canonical evolving plan.
     m.update(view)

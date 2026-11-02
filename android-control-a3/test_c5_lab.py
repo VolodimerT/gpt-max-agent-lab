@@ -44,3 +44,10 @@ class LabTests(unittest.TestCase):
     if state['state']=='COMPLETED':break
     time.sleep(.05)
    self.assertEqual(state['state'],'COMPLETED');self.assertEqual(state['usage']['calls'],16);c.db.close()
+
+ def test_stopped_lab_can_cancel_without_source_freshness(self):
+  from unittest.mock import patch
+  with tempfile.TemporaryDirectory() as t:
+   lab=LabExecutor(Path(t)/'lab');lab.create('b'*32,'Review GitHub repository VolodimerT/gpt-max-agent-lab')
+   with patch('a1.runtime.engine_pin',return_value='changed'):lab.cancel('b'*32)
+   self.assertEqual(lab.snapshot('b'*32)['state'],'CANCELLED')

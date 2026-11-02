@@ -21,7 +21,14 @@ class LabExecutor:
   # No transport/provider/shell arguments can come from the agent or request.
   p=subprocess.Popen([sys.executable,'-B',str(Path(__file__).resolve()),str(self.root),mid],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
   return p.pid
- def cancel(self,mid):atomic_json(self.root/mid/'run/cancel.request',{'origin':'LAB_OWNER_CANCEL'})
+ def cancel(self,mid):
+  atomic_json(self.root/mid/'run/cancel.request',{'origin':'LAB_OWNER_CANCEL'})
+  r=self.runtime(mid)
+  try:
+   try:r.cancel() # canonical cancellation can fence a stopped/source-drifted task
+   except IntegrityError as error:
+    if str(error)!='executor_busy':raise
+  finally:r.close()
  def snapshot(self,mid):
   r=self.runtime(mid)
   try:
