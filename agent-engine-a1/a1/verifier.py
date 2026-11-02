@@ -104,7 +104,7 @@ def verify(store,project:Path):
                 require(output['profile']==authority['execution_profile'],'source_profile')
                 require(source['profile']==output['profile'],'source_profile_substitution')
                 prefix='fixture://' if output['profile'] in ('fixture_only','contract_fixture') else 'https://api.github.com/repos/'
-                require(source['uri']==prefix+REPO+'/'+s.operation.split('.')[1],'source_uri_binding')
+                require(source['uri']==(output['items'][0]['uri'] if s.operation in CONTRACTS and output['profile']=='live_read_only' else prefix+REPO+'/'+s.operation.split('.')[1]),'source_uri_binding')
                 if authority['execution_profile']=='fixture_only':require(output==fixture[s.operation.split('.')[1]],'fixture_source_mismatch')
             elif s.operation=='memory.read':
                 require(output==fixture['memory'],'memory_source_mismatch')

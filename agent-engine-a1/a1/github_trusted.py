@@ -1,7 +1,7 @@
 """A2 host-owned port contracts. Used by the canonical Runtime; no authority or network discovery."""
 from dataclasses import dataclass
 from typing import Protocol
-from .contracts import REPO,Denied,SourceError,ensure_safe,digest,canonical
+from .contracts import REPO,Denied,SourceError,ensure_safe,digest,canonical,safe,credential_like,SENSITIVE
 from .provenance import utc_now
 import re
 import base64
@@ -38,7 +38,16 @@ class TrustedGitHub:
   if type(r) is not Response or r.status!=200:raise SourceError('github_http_rejected')
   h={k.lower():v for k,v in r.headers.items()}
   if 'location' in h or h.get('x-ratelimit-remaining')=='0':raise SourceError('github_transport_denied')
-  ensure_safe(r.body,'unsafe_output')
+  safe(r.body) # bounded type/depth/node/scan checks; raw API URLs are not persisted
+  def reject_credentials(value):
+   if isinstance(value,dict):
+    for key,item in value.items():
+     if SENSITIVE.fullmatch(key):raise Denied('unsafe_output')
+     reject_credentials(item)
+   elif isinstance(value,list):
+    for item in value:reject_credentials(item)
+   elif isinstance(value,str) and credential_like(value):raise Denied('unsafe_output')
+  reject_credentials(r.body)
   if len(canonical(r.body).encode())>65536:raise SourceError('github_response_limit')
   return r.body,h
  def call(self,operation,args):
@@ -90,7 +99,7 @@ class TrustedGitHub:
    pr=head()
    if pr.get('changed_files')!=len(body):raise SourceError('github_files_incomplete')
   if operation=='github.diff.read':
-   if body.get('base_commit',{}).get('sha')!=args['base'] or len(body['files'])>=300:raise SourceError('github_compare_incomplete')
+   if body.get('base_commit',{}).get('sha')!=args['base'] or body.get('head_commit',{}).get('sha')!=sha or len(body['files'])>=300:raise SourceError('github_compare_incomplete')
    # Compare files are first-page-only; reject an ambiguous capped response.
   if operation=='github.commits.read' and body.get('sha')!=sha:raise SourceError('github_commit_mismatch')
   if operation=='github.actions.status':
@@ -120,7 +129,7 @@ class TrustedGitHub:
     if type(pr['number']) is not int or not 1<=pr['number']<=1000000 or not all(type(pr[k]) is str and re.fullmatch('[a-f0-9]{40}',pr[k]) for k in ('head','base')):raise SourceError('github_pr_contract')
   if operation=='github.pull_request.read' and (body.get('number')!=n or not re.fullmatch('[a-f0-9]{40}',body['base'])):raise SourceError('github_pr_contract')
   if operation=='github.branches.list' and any(type(x['name']) is not str or not re.fullmatch('[a-f0-9]{40}',x['sha']) for x in body):raise SourceError('github_branch_contract')
-  value={'transport_kind':self.transport_kind,'operation':operation,'data':body,'source_profile':'contract_fixture' if self.transport_kind=='contract_fixture' else 'live_read_only','uri':'https://api.github.com/repos/'+REPO+'/'+path,'revision':sha or digest(body),'sha256':digest(body),'observed_at':utc_now(),'completeness':'API_PAGES_COMPLETE_PATCHES_MAY_BE_PARTIAL','verification':'NOT_VERIFIED','trust':'UNTRUSTED_SOURCE_DATA'}
+  value={'transport_kind':self.transport_kind,'operation':operation,'data':body,'source_profile':'contract_fixture' if self.transport_kind=='contract_fixture' else 'live_read_only','uri':'https://api.github.com/repos/'+REPO+('/'+path if path else ''),'revision':sha or digest(body),'sha256':digest(body),'observed_at':utc_now(),'completeness':'API_PAGES_COMPLETE_PATCHES_MAY_BE_PARTIAL','verification':'NOT_VERIFIED','trust':'UNTRUSTED_SOURCE_DATA'}
   ensure_safe(value);value['receipt']=digest({'input':args,'output':value});return value
 
 def validate_receipt(operation,args,value):
@@ -132,4 +141,10 @@ def validate_receipt(operation,args,value):
  if 'sha' in args and value.get('revision')!=args['sha']:raise Denied('api_receipt_revision')
  expected='contract_fixture' if value.get('transport_kind')=='contract_fixture' else 'live_read_only'
  if value.get('source_profile')!=expected:raise Denied('api_receipt_profile')
+ if value.get('uri')!=source_uri(operation,args):raise Denied('api_receipt_uri')
  return value
+
+def source_uri(operation,args):
+ n=args.get('number');sha=args.get('sha')
+ suffix={'github.repository.read':'','github.branches.list':'branches','github.pull_requests.list':'pulls','github.pull_request.read':f'pulls/{n}','github.pull_request.files':f'pulls/{n}/files','github.diff.read':f'compare/{args.get("base")}...{sha}','github.commits.read':f'commits/{sha}','github.actions.status':'actions/runs','github.source.read':'contents/'+quote(args.get('path',''),safe='/')}[operation]
+ return 'https://api.github.com/repos/'+REPO+('/'+suffix if suffix else '')

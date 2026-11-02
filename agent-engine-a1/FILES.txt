@@ -17,6 +17,7 @@ a1/artifacts.py
 a1/contracts.py
 a1/crash_worker.py
 a1/demos.py
+a1/github_http.py
 a1/github_trusted.py
 a1/offline.py
 a1/planner.py
@@ -474,6 +475,8 @@ tests/test_a11_provenance.py
 tests/test_a11_security.py
 tests/test_a2_research.py
 tests/test_a2_transport.py
+tests/test_a4_w3.py
+tests/test_c5_http.py
 tests/test_engine.py
 tests/test_github_adapter.py
 tests_sdk/test_sdk.py

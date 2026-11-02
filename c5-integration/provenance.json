@@ -1,0 +1,39 @@
+{
+  "base": "fb34fc92a74bc5cdd31a87845664cb1d062f4b62",
+  "tested_code_commit": "729272fa2b84f1fd05d9df5a67e1f41c4bdc3f95",
+  "engine_pin": "b89557c0955561d2e98abb9029ef0f95feb9c1e01473e400a595b4da57d5fc23",
+  "original_test_files_byte_identical": [
+    "agent-engine-a1/tests/test_a11_integrity.py",
+    "agent-engine-a1/tests/test_a11_provenance.py",
+    "agent-engine-a1/tests/test_a11_security.py",
+    "agent-engine-a1/tests/test_a2_research.py",
+    "agent-engine-a1/tests/test_a2_transport.py",
+    "agent-engine-a1/tests/test_a4_w3.py",
+    "agent-engine-a1/tests/test_engine.py",
+    "agent-engine-a1/tests/test_github_adapter.py",
+    "agent-engine-a1/tests_sdk/test_sdk.py",
+    "android-control-a3/test_control.py"
+  ],
+  "engine_tests": 122,
+  "sdk_tests": 16,
+  "control_tests": 34,
+  "unique_python_tests": 172,
+  "optimized_repeats_not_extra": true,
+  "lab_e2e": "PASS",
+  "TRANSPORT_CONNECTED": true,
+  "AGENT_LIVE_CONNECTED": false,
+  "PROTECTED_EXECUTION_READY": false,
+  "W5": "ROOT_CAUSE_NOT_CONFIRMED",
+  "W5_original_artifacts_available": false,
+  "physical_android": "NOT_TESTED",
+  "protected_broker": "SECURITY_HOLD",
+  "production_changed": false,
+  "environment": {
+    "python": "3.12.14",
+    "sqlite": "3.53.1",
+    "system": "Linux",
+    "node": "v24.19.0"
+  },
+  "backend_tested_commit": "02b6a884cdeab664e7a583be4f5f0934ebc376c0",
+  "client_resilience": "PASS"
+}

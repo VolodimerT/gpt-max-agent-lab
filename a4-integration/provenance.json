@@ -1,0 +1,44 @@
+{
+  "base": "de4b2682410d4f17b4c4f03e48f582e7e05b4918",
+  "tested_code_commit": "089027299169f007daff1aeb416e6a769f03c6ef",
+  "heads_rechecked": {
+    "17": "c085dea86ff38e70b813d7c4b39d2e9be981a02a",
+    "18": "59e84cef19cc805be588cf67873ffb00ad90f55f",
+    "21": "de4b2682410d4f17b4c4f03e48f582e7e05b4918",
+    "16": "8f159da6c15849a0ca290e0e5b2773d8a0a40f54",
+    "13": "fe994e698fe508b99eb9cb24e144d5d4ff5bdafc"
+  },
+  "base_contains_a1_a2": true,
+  "no_reapplication_or_merge": true,
+  "engine_pin": "0766b36b4ae9d4ee0f2807bdece9b33ed5e1d3bf7e2dee6ea98a979a4929156c",
+  "original_engine_sdk_test_files_byte_identical": [
+    "agent-engine-a1/tests/test_a11_integrity.py",
+    "agent-engine-a1/tests/test_a11_provenance.py",
+    "agent-engine-a1/tests/test_a11_security.py",
+    "agent-engine-a1/tests/test_a2_research.py",
+    "agent-engine-a1/tests/test_a2_transport.py",
+    "agent-engine-a1/tests/test_engine.py",
+    "agent-engine-a1/tests/test_github_adapter.py",
+    "agent-engine-a1/tests_sdk/test_sdk.py"
+  ],
+  "w3_document_available": false,
+  "w3_basis": "owner supplied confirmed descriptions; exact baseline reproduction",
+  "tests": {
+    "engine": 113,
+    "optimized_same_suite": 113,
+    "sdk": 16,
+    "control": 22,
+    "distinct_python": 151,
+    "mobile_browser": 11,
+    "http_security": 5,
+    "a2_scenarios": 11
+  },
+  "sdk_status": "SDK_RUN",
+  "provider_calls": 0,
+  "live_github": "LIVE_NOT_CONNECTED",
+  "physical_android": "NOT_TESTED",
+  "broker": "SECURITY_HOLD",
+  "w2_complete_assumed": false,
+  "langfuse_included": false,
+  "production_changed": false
+}

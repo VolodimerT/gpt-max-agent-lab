@@ -1,0 +1,15 @@
+test_replayed_run_after_cancel_is_not_stale_snapshot (a4_baseline_tests.Tests.test_replayed_run_after_cancel_is_not_stale_snapshot) ... FAIL
+
+======================================================================
+FAIL: test_replayed_run_after_cancel_is_not_stale_snapshot (a4_baseline_tests.Tests.test_replayed_run_after_cancel_is_not_stale_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/android-control-a3/test_control.py", line 56, in test_replayed_run_after_cancel_is_not_stale_snapshot
+    with self.assertRaisesRegex(Refused,'stale_idempotent_response'):self.c.call('agent.run',args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Refused not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (failures=1)

@@ -1,0 +1,43 @@
+test_cancel_during_execution (test_c5_lab.LabTests.test_cancel_during_execution) ... /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 3390 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_explicit_resume_after_process_crash (test_c5_lab.LabTests.test_explicit_resume_after_process_crash) ... /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 3392 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_full_cycle_restart_and_no_duplicate (test_c5_lab.LabTests.test_full_cycle_restart_and_no_duplicate) ... /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 3393 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_missing_worker_requires_explicit_reapproval (test_c5_lab.LabTests.test_missing_worker_requires_explicit_reapproval) ... ok
+test_stopped_lab_can_cancel_without_source_freshness (test_c5_lab.LabTests.test_stopped_lab_can_cancel_without_source_freshness) ... ok
+test_actor_acl (test_control.Tests.test_actor_acl) ... ok
+test_boolean_revision (test_control.Tests.test_boolean_revision) ... ok
+test_cancel_revokes (test_control.Tests.test_cancel_revokes) ... ok
+test_canonical_plan (test_control.Tests.test_canonical_plan) ... ok
+test_client_flag_cannot_enable_executor (test_control.Tests.test_client_flag_cannot_enable_executor) ... ok
+test_csrf (test_control.Tests.test_csrf) ... ok
+test_double_run (test_control.Tests.test_double_run) ... ok
+test_engine_drift_invalidates_confirmation (test_control.Tests.test_engine_drift_invalidates_confirmation) ... ok
+test_expiry (test_control.Tests.test_expiry) ... ok
+test_explicit (test_control.Tests.test_explicit) ... ok
+test_head (test_control.Tests.test_head) ... ok
+test_idempotency_conflict (test_control.Tests.test_idempotency_conflict) ... ok
+test_invalid_body (test_control.Tests.test_invalid_body) ... ok
+test_no_approval (test_control.Tests.test_no_approval) ... ok
+test_no_result (test_control.Tests.test_no_result) ... ok
+test_project_acl (test_control.Tests.test_project_acl) ... ok
+test_replayed_run_after_cancel_is_not_stale_snapshot (test_control.Tests.test_replayed_run_after_cancel_is_not_stale_snapshot) ... ok
+test_restart (test_control.Tests.test_restart) ... ok
+test_revision (test_control.Tests.test_revision) ... ok
+test_run_off (test_control.Tests.test_run_off) ... ok
+test_w4_cancel_after_drift_expiry_restart_and_replay (test_control.Tests.test_w4_cancel_after_drift_expiry_restart_and_replay) ... ok
+test_w4_cancel_exception_retains_guards (test_control.Tests.test_w4_cancel_exception_retains_guards) ... ok
+test_wrapped_credential_goal_admission (test_control.Tests.test_wrapped_credential_goal_admission) ... ok
+test_wrong_approval (test_control.Tests.test_wrong_approval) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 6.177s
+
+OK

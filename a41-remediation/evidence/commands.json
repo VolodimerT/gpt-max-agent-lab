@@ -1,0 +1,45 @@
+[
+  {
+    "command": "python -B -m unittest discover -s android-control-a3 -v",
+    "exit_code": 1,
+    "log": "baseline-control.log",
+    "sha256": "d82933df02d0d86f734ae364005c8b699f43014536ebecf0b3baf72fe8f2c4d8",
+    "source_state": "75bb83fabbdce462daeb4002b2cb60e3b20569ea control.py, with two appended W4 tests before fix"
+  },
+  {
+    "command": "python -B -m unittest discover -s android-control-a3 -v",
+    "exit_code": 0,
+    "log": "control.log",
+    "sha256": "2f9413fbd7263076fe5a889687faaed0dc61ae9fe94b0d372ae4489fa383d65e"
+  },
+  {
+    "command": "python -O -B -m unittest discover -s android-control-a3 -v",
+    "exit_code": 0,
+    "log": "control-optimized.log",
+    "sha256": "1a57f62425867516d946ee1ede669621b55c51b9c80d07ae1480aa54bd4fe316"
+  },
+  {
+    "command": "python -B a41-remediation/anchor_probes.py --output /workspace/gpt-max-a41-diag",
+    "exit_code": 0,
+    "log": "anchor-probes.log",
+    "sha256": "092113c33b0638bad7eaeb3ecfa2aada8323b1ca514ebf3f69477cb95b885ff1"
+  },
+  {
+    "command": "python -B a41-remediation/anchor_probes.py --output /workspace/gpt-max-a41-diag-final",
+    "exit_code": 0,
+    "log": "anchor-probes-final.log",
+    "sha256": "d325bcc9b0009d9da1bddc30f1a8c27cf835c4e1186ade565e052d1e4d291725"
+  },
+  {
+    "command": "python -B agent-engine-a1/validate_a2.py --output /workspace/gpt-max-a41-a2",
+    "exit_code": 0,
+    "log": "a2.log",
+    "sha256": "e60e6161213db2942707952c4a702ae33d6d5d09ecd656d431c5672cdf11400e"
+  },
+  {
+    "command": "cd agent-engine-a1; PYTHONDONTWRITEBYTECODE=1 /workspace/gpt-max-a11-sdk-env/bin/python -B validate.py --sdk-root /workspace/gpt-max-a11-sdk-source --output /workspace/gpt-max-a41-validation",
+    "exit_code": 0,
+    "log": "full-validation.log",
+    "sha256": "dc0e52d72c972fa03920933db1c25d0816378b125c41d901c9419303b087a7ab"
+  }
+]

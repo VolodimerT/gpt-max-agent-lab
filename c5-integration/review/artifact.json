@@ -1,0 +1,43 @@
+{
+  "base": "fb34fc92a74bc5cdd31a87845664cb1d062f4b62",
+  "payload_commit": "4a618efcd63b97e468279c58b524111626de7372",
+  "tested_code_commit": "729272fa2b84f1fd05d9df5a67e1f41c4bdc3f95",
+  "engine_pin": "b89557c0955561d2e98abb9029ef0f95feb9c1e01473e400a595b4da57d5fc23",
+  "scope": "complete working LAB candidate and synthetic evidence; old review binaries excluded",
+  "status": {
+    "LAB_E2E": "PASS",
+    "TRANSPORT_CONNECTED": true,
+    "AGENT_LIVE_CONNECTED": false,
+    "PROTECTED_EXECUTION_READY": false,
+    "W5": "ROOT_CAUSE_NOT_CONFIRMED"
+  },
+  "tests": {
+    "engine": 122,
+    "optimized_same_suite": 122,
+    "sdk": 16,
+    "control": 34,
+    "control_optimized_same_suite": 34,
+    "unique_python": 172
+  },
+  "file": "GPT-MAX-C5-WORKING-LAB-AGENT.zip",
+  "sha256": "8f547df465b68e5f688a0196fa63bdd1f03d72c20bbc630a2dc7672969de86da",
+  "bytes": 5168515,
+  "files": 1246,
+  "repeat_identical": true,
+  "fresh_unpack": {
+    "result": "PASS",
+    "patch_base": "fb34fc92a74bc5cdd31a87845664cb1d062f4b62",
+    "code_files_match": 31,
+    "fresh_engine_tests": 122,
+    "fresh_control_tests": 34,
+    "repeats_not_extra_tests": true,
+    "shell_renderer": "PASS",
+    "hashes_verified": true,
+    "a2_scenarios": 11,
+    "a2_result": "PASS"
+  },
+  "fresh_logs": {
+    "fresh-engine.log": "4669c67812307a4f4343c5bba1124dfb3354a4c032946e30e0e10ae8f4230165",
+    "fresh-control.log": "4f1b9c95c25ea948d44b2d395015b5f19166591928f4b3fd7a2c88bec30b86ff"
+  }
+}

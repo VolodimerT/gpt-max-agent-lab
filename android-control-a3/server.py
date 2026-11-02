@@ -5,8 +5,11 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from control import Control,Refused
 ROOT=Path(__file__).parent
 
-def serve(database,port):
- control=Control(database);session=secrets.token_urlsafe(32);csrf=secrets.token_urlsafe(32);lock=threading.Lock()
+def serve(database,port,synthetic_executor=False):
+ from lab_executor import LabExecutor
+ monitor=LabExecutor(str(database)+'.lab')
+ executor=monitor if synthetic_executor else None
+ control=Control(database,lab_executor=executor,lab_monitor=monitor);session=secrets.token_urlsafe(32);csrf=secrets.token_urlsafe(32);lock=threading.Lock()
  class Handler(BaseHTTPRequestHandler):
   def log_message(self,*args):pass
   def send(self,status,body,kind='application/json',cookie=False):
@@ -37,4 +40,4 @@ def serve(database,port):
    except (ValueError,TypeError,KeyError):self.send(400,'{"error":"invalid_request"}')
  server=ThreadingHTTPServer(('127.0.0.1',port),Handler);print('LAB http://127.0.0.1:'+str(server.server_port)+'/agent',flush=True);server.serve_forever()
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--database',type=Path,required=True);p.add_argument('--port',type=int,default=8765);a=p.parse_args();serve(a.database,a.port)
+ p=argparse.ArgumentParser();p.add_argument('--database',type=Path,required=True);p.add_argument('--port',type=int,default=8765);p.add_argument('--synthetic-executor',action='store_true');a=p.parse_args();serve(a.database,a.port,a.synthetic_executor)

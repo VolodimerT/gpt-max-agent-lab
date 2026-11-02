@@ -1,3 +1,7 @@
+Current C5 working LAB profile and commands: ../c5-integration/README.md. Earlier component text/evidence below is baseline history; protected execution still default-off.
+
+Current unified candidate: ../a4-integration/README.md and its test matrix. The component description/evidence below is retained as baseline history; current counts and source authority are A4.
+
 Current A2 implementation and commands: [A2-README.md](A2-README.md). The A1.1 description below is retained as the baseline; current A2 validation is recorded separately.
 
 # GPT MAX A1.1 — Canonical Agent Engine

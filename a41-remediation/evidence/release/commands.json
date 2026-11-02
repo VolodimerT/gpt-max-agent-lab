@@ -1,0 +1,260 @@
+[
+  {
+    "name": "tests",
+    "argv": [
+      "/workspace/gpt-max-a11-sdk-env/bin/python",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "d8e8c83470a31a37658f67f0f2d38acc43436943c499e4c036d062f24c8e624d",
+    "log_redacted": false
+  },
+  {
+    "name": "tests-optimized",
+    "argv": [
+      "/workspace/gpt-max-a11-sdk-env/bin/python",
+      "-B",
+      "-O",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "a1c8fc8c52de858d5da2d4a8ff259a6c3e730f2cf1d93510781bda8f684a17f8",
+    "log_redacted": false
+  },
+  {
+    "name": "tests-sdk",
+    "argv": [
+      "/workspace/gpt-max-a11-sdk-env/bin/python",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests_sdk",
+      "-v"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "96df402e34a206ec0b83c5a34d6dc8dafea12f601a8da072550240d05c9187c4",
+    "log_redacted": false
+  },
+  {
+    "name": "demos",
+    "argv": [
+      "/workspace/gpt-max-a11-sdk-env/bin/python",
+      "-B",
+      "-m",
+      "a1",
+      "demo",
+      "--output",
+      "/workspace/gpt-max-a41-validation/demos",
+      "--sdk-root",
+      "/workspace/gpt-max-a11-sdk-source"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "68cf3e2aade7f289b54f1dbfb9a167ddb957bcec3e06d148ff3b2a69b23a9705",
+    "log_redacted": false
+  },
+  {
+    "name": "verify-1-project-analyst",
+    "argv": [
+      "/workspace/gpt-max-a11-sdk-env/bin/python",
+      "-O",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/workspace/gpt-max-a41-validation/demos/1-project-analyst",
+      "--anchors",
+      "/workspace/gpt-max-a41-validation/demos/anchors/1-project-analyst"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "9e522689f8ff0930aa855dfc95be24cbc4b62163c616cba676dc30609a3211fb",
+    "log_redacted": false
+  },
+  {
+    "name": "verify-2-adaptive-planning",
+    "argv": [
+      "/workspace/gpt-max-a11-sdk-env/bin/python",
+      "-O",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/workspace/gpt-max-a41-validation/demos/2-adaptive-planning",
+      "--anchors",
+      "/workspace/gpt-max-a41-validation/demos/anchors/2-adaptive-planning"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "b0f1a835e47cfb64f3f475d4d88b80d6af622fd949c346a6c19854ecba039cf6",
+    "log_redacted": false
+  },
+  {
+    "name": "verify-3-crash-recovery",
+    "argv": [
+      "/workspace/gpt-max-a11-sdk-env/bin/python",
+      "-O",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/workspace/gpt-max-a41-validation/demos/3-crash-recovery",
+      "--anchors",
+      "/workspace/gpt-max-a41-validation/demos/anchors/3-crash-recovery"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "7f009bc439880f8d91ba14c5fcf8cd0010bdf9411d7069be7f62a49f3f5148d3",
+    "log_redacted": false
+  },
+  {
+    "name": "verify-5-evidence-integrity",
+    "argv": [
+      "/workspace/gpt-max-a11-sdk-env/bin/python",
+      "-O",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/workspace/gpt-max-a41-validation/demos/5-evidence-integrity",
+      "--anchors",
+      "/workspace/gpt-max-a41-validation/demos/anchors/5-evidence-integrity"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "e2c1ae7f09d920e4d3e5259821409b2d73b024cc2df67e52ad1226f31f4d1cab",
+    "log_redacted": false
+  },
+  {
+    "name": "verify-7-mixed-source-profiles",
+    "argv": [
+      "/workspace/gpt-max-a11-sdk-env/bin/python",
+      "-O",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/workspace/gpt-max-a41-validation/demos/7-mixed-source-profiles",
+      "--anchors",
+      "/workspace/gpt-max-a41-validation/demos/anchors/7-mixed-source-profiles"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "9ac5ce225f97c483bef0af01b1e9af1929e3c108aa5acf971385dac70229d653",
+    "log_redacted": false
+  },
+  {
+    "name": "verify-denial",
+    "argv": [
+      "/workspace/gpt-max-a11-sdk-env/bin/python",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/workspace/gpt-max-a41-validation/demos/4-permission-denial",
+      "--anchors",
+      "/workspace/gpt-max-a41-validation/demos/anchors/4-permission-denial"
+    ],
+    "exit_code": 4,
+    "expected_exit": 4,
+    "log_sha256": "3e2f55fa76099e9ec2fff7b8158819ccc7f46256d2af245fc6f957c93976a5f2",
+    "log_redacted": false
+  },
+  {
+    "name": "verify-secret",
+    "argv": [
+      "/workspace/gpt-max-a11-sdk-env/bin/python",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/workspace/gpt-max-a41-validation/demos/6-secret-rejection",
+      "--anchors",
+      "/workspace/gpt-max-a41-validation/demos/anchors/6-secret-rejection"
+    ],
+    "exit_code": 4,
+    "expected_exit": 4,
+    "log_sha256": "3e2f55fa76099e9ec2fff7b8158819ccc7f46256d2af245fc6f957c93976a5f2",
+    "log_redacted": false
+  },
+  {
+    "name": "verify-cancel",
+    "argv": [
+      "/workspace/gpt-max-a11-sdk-env/bin/python",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/workspace/gpt-max-a41-validation/demos/8-cancel-revoke-no-replay/cancel",
+      "--anchors",
+      "/workspace/gpt-max-a41-validation/demos/anchors/8-cancel-revoke-no-replay-cancel"
+    ],
+    "exit_code": 4,
+    "expected_exit": 4,
+    "log_sha256": "3e2f55fa76099e9ec2fff7b8158819ccc7f46256d2af245fc6f957c93976a5f2",
+    "log_redacted": false
+  },
+  {
+    "name": "verify-revoke",
+    "argv": [
+      "/workspace/gpt-max-a11-sdk-env/bin/python",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/workspace/gpt-max-a41-validation/demos/8-cancel-revoke-no-replay/revoke",
+      "--anchors",
+      "/workspace/gpt-max-a41-validation/demos/anchors/8-cancel-revoke-no-replay-revoke"
+    ],
+    "exit_code": 4,
+    "expected_exit": 4,
+    "log_sha256": "3e2f55fa76099e9ec2fff7b8158819ccc7f46256d2af245fc6f957c93976a5f2",
+    "log_redacted": false
+  },
+  {
+    "name": "checkpoint-only",
+    "argv": [
+      "/workspace/gpt-max-a11-sdk-env/bin/python",
+      "-m",
+      "a1",
+      "checkpoint",
+      "--run-dir",
+      "/workspace/gpt-max-a41-validation/demos/working/4-permission-denial",
+      "--anchors",
+      "/workspace/gpt-max-a41-validation/demos/anchors/4-permission-denial"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "b47bf8dce10c1a37b1d670be825fe80f6969140977c736ff9599ce8838460fb0",
+    "log_redacted": false
+  },
+  {
+    "name": "sdk-status",
+    "argv": [
+      "/workspace/gpt-max-a11-sdk-env/bin/python",
+      "-m",
+      "a1",
+      "sdk-status"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "61f34c40b1940bc175b35afb70797bbce5a8ce116ccec9cfefa5b8382e80c774",
+    "log_redacted": false
+  }
+]

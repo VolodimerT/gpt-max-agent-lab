@@ -1,0 +1,14 @@
+test_compare_base (test_a4_w3.W3Tests.test_compare_base) ... ok
+test_compare_correct (test_a4_w3.W3Tests.test_compare_correct) ... ok
+test_compare_missing (test_a4_w3.W3Tests.test_compare_missing) ... ok
+test_compare_wrong (test_a4_w3.W3Tests.test_compare_wrong) ... ok
+test_encoded_credentials (test_a4_w3.W3Tests.test_encoded_credentials) ... ok
+test_limits_not_secret (test_a4_w3.W3Tests.test_limits_not_secret) ... ok
+test_no_persistent_json (test_a4_w3.W3Tests.test_no_persistent_json) ... ok
+test_safe_hashes (test_a4_w3.W3Tests.test_safe_hashes) ... ok
+test_wrapped_credentials (test_a4_w3.W3Tests.test_wrapped_credentials) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.002s
+
+OK

@@ -1,0 +1,25 @@
+{
+  "TRANSPORT_CONNECTED": true,
+  "AGENT_LIVE_CONNECTED": false,
+  "PROTECTED_EXECUTION_READY": false,
+  "credential_supplied_by_code": false,
+  "http_requests": 2,
+  "records": [
+    {
+      "operation": "github.repository.read",
+      "uri": "https://api.github.com/repos/VolodimerT/gpt-max-agent-lab",
+      "revision": "28cc5a436be18ddd0b49aedc374d7d7e70e5afdb86cdfe35bcffc2c7617028d4",
+      "sha256": "28cc5a436be18ddd0b49aedc374d7d7e70e5afdb86cdfe35bcffc2c7617028d4",
+      "receipt": "6f206150460a7f36735fff2a088fd035cbc0f922bf7c33fbb605f425944f8898",
+      "observed_at": "2026-11-02T22:38:00.327183+00:00"
+    },
+    {
+      "operation": "github.pull_request.read",
+      "uri": "https://api.github.com/repos/VolodimerT/gpt-max-agent-lab/pulls/22",
+      "revision": "fb34fc92a74bc5cdd31a87845664cb1d062f4b62",
+      "sha256": "8fdc1f2d5fa8dea11b7dd383ecc5206761d8665b2f7a579644c0eac8a038ee37",
+      "receipt": "84cd4efcd4060225dc9b7ba2f8fa3637487928410c5c13f1fe88e3a2369e0114",
+      "observed_at": "2026-11-02T22:38:00.842081+00:00"
+    }
+  ]
+}

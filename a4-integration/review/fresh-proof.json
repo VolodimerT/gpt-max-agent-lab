@@ -1,0 +1,15 @@
+{
+  "patch_base": "de4b2682410d4f17b4c4f03e48f582e7e05b4918",
+  "code_files_matched": 19,
+  "portable_exports": [
+    {
+      "output": "a4-integration/evidence/release/demos/1-project-analyst",
+      "exit": 0
+    },
+    {
+      "output": "a4-integration/evidence/a2-scenarios/repository-multiple-pr-heads-ci/export",
+      "exit": 0
+    }
+  ],
+  "result": "PASS"
+}

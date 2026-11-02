@@ -1,0 +1,53 @@
+test_actor_acl (test_control.Tests.test_actor_acl) ... ok
+test_boolean_revision (test_control.Tests.test_boolean_revision) ... ok
+test_cancel_revokes (test_control.Tests.test_cancel_revokes) ... ok
+test_canonical_plan (test_control.Tests.test_canonical_plan) ... ok
+test_client_flag_cannot_enable_executor (test_control.Tests.test_client_flag_cannot_enable_executor) ... ok
+test_csrf (test_control.Tests.test_csrf) ... ok
+test_double_run (test_control.Tests.test_double_run) ... ok
+test_engine_drift_invalidates_confirmation (test_control.Tests.test_engine_drift_invalidates_confirmation) ... ok
+test_expiry (test_control.Tests.test_expiry) ... ok
+test_explicit (test_control.Tests.test_explicit) ... ok
+test_head (test_control.Tests.test_head) ... ok
+test_idempotency_conflict (test_control.Tests.test_idempotency_conflict) ... ok
+test_invalid_body (test_control.Tests.test_invalid_body) ... ok
+test_no_approval (test_control.Tests.test_no_approval) ... ok
+test_no_result (test_control.Tests.test_no_result) ... ok
+test_project_acl (test_control.Tests.test_project_acl) ... ok
+test_replayed_run_after_cancel_is_not_stale_snapshot (test_control.Tests.test_replayed_run_after_cancel_is_not_stale_snapshot) ... ok
+test_restart (test_control.Tests.test_restart) ... ok
+test_revision (test_control.Tests.test_revision) ... ok
+test_run_off (test_control.Tests.test_run_off) ... ok
+test_w4_cancel_after_drift_expiry_restart_and_replay (test_control.Tests.test_w4_cancel_after_drift_expiry_restart_and_replay) ... ERROR
+test_w4_cancel_exception_retains_guards (test_control.Tests.test_w4_cancel_exception_retains_guards) ... ERROR
+test_wrapped_credential_goal_admission (test_control.Tests.test_wrapped_credential_goal_admission) ... ok
+test_wrong_approval (test_control.Tests.test_wrong_approval) ... ok
+
+======================================================================
+ERROR: test_w4_cancel_after_drift_expiry_restart_and_replay (test_control.Tests.test_w4_cancel_after_drift_expiry_restart_and_replay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/android-control-a3/test_control.py", line 71, in test_w4_cancel_after_drift_expiry_restart_and_replay
+    self.m=self.c.call('agent.cancel',args);self.assertEqual(self.m['state'],'CANCELLED');self.assertIsNone(self.m['approval'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-a4-2026-11-01/android-control-a3/control.py", line 40, in call
+    if write and m.get('engine_source_pin')!=engine_pin():raise Refused('engine_source_drift',409)
+                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+control.Refused: ('engine_source_drift', 409)
+
+======================================================================
+ERROR: test_w4_cancel_exception_retains_guards (test_control.Tests.test_w4_cancel_exception_retains_guards)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-a4-2026-11-01/android-control-a3/test_control.py", line 82, in test_w4_cancel_exception_retains_guards
+    self.assertEqual(self.c.call('agent.cancel',self.args('cancel-key'))['state'],'CANCELLED')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-a4-2026-11-01/android-control-a3/control.py", line 40, in call
+    if write and m.get('engine_source_pin')!=engine_pin():raise Refused('engine_source_drift',409)
+                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+control.Refused: ('engine_source_drift', 409)
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.202s
+
+FAILED (errors=2)
