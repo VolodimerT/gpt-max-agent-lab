@@ -9,10 +9,12 @@
     "README.md": "6738cd9073dba227317da6d7eed0f2be0312317f0299ff51975779fedcdf96f8",
     "browser-test.cjs": "b597cf7af1018ac9346031745d35d0303d70f159d69f87e6711c2edc2dcecb7e",
     "control.js": "5958eb86956c167fbfcd8045224fac34105ce0c79c114e1be74d46d6d15e1fb6",
-    "control.py": "772d3659db9c902fb5608eb921474fb47fcaccdec8baa4d3ba604978009912b1",
+    "control.py": "cbed466df10ff5b8cbe13a267ebe6eb39b6fbc73086c0893d5c6dd12aae17ac1",
     "http-security.cjs": "11f73be95cd12c5a6c3b22b304147f7dcf13823c945bd2c084243e7224ac3c84",
     "panel.mjs": "0da3ce3f21653c20745c452bf597138f4994d00fc057b69a50c9ba78d333c047",
     "server.py": "a11d285e3580b23920a14f06b8af8c41081fe36a2e2b1a9e8581806954b740a6",
-    "test_control.py": "0415037636e32ba62c1b08639192a25496d4ffba6844444ea44e7aea7b15c48f"
-  }
+    "test_control.py": "8615366dfadc7970564a9d9383f2cf9daaec3d9dffa148ac2f7f20a6cc7cd595"
+  },
+  "a41_base": "75bb83fabbdce462daeb4002b2cb60e3b20569ea",
+  "a41_cancel_fix": true
 }
