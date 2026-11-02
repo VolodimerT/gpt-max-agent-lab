@@ -1,0 +1,46 @@
+import tempfile,time,unittest
+from pathlib import Path
+from control import Control,HEAD
+from lab_executor import LabExecutor
+class LabTests(unittest.TestCase):
+ def test_full_cycle_restart_and_no_duplicate(self):
+  with tempfile.TemporaryDirectory() as t:
+   root=Path(t);lab=LabExecutor(root/'lab');c=Control(root/'db',lab_executor=lab)
+   m=c.call('agent.plan',{'project_id':'lab-project','goal':'Review GitHub repository VolodimerT/gpt-max-agent-lab','idempotency_key':'plan-c5-key'})
+   def args(m,key):return {'project_id':'lab-project','mission_id':m['id'],'revision':m['revision'],'head':HEAD,'plan_hash':m['plan_hash'],'idempotency_key':key}
+   m=c.call('agent.request_approval',{**args(m,'approve-key'),'confirmed':True});request={**args(m,'run-key-c5'),'nonce':m['approval']['nonce']}
+   started=c.call('agent.run',request);self.assertEqual(started['state'],'RUNNING');self.assertEqual(c.call('agent.run',request)['worker_pid'],started['worker_pid'])
+   c.db.close();c=Control(root/'db',lab_executor=lab)
+   for _ in range(100):
+    result=c.call('agent.status',{'project_id':'lab-project','mission_id':m['id']})
+    if result['state'] in ('COMPLETED','QUARANTINED','FAILED'):break
+    time.sleep(.05)
+   self.assertEqual(result['state'],'COMPLETED',result);self.assertEqual(result['verification'],'VERIFIED');self.assertTrue(result['report']);self.assertTrue(result['evidence']);c.db.close()
+ def test_cancel_during_execution(self):
+  with tempfile.TemporaryDirectory() as t:
+   lab=LabExecutor(Path(t)/'lab');state=lab.create('a'*32,'Review GitHub repository VolodimerT/gpt-max-agent-lab');lab.cancel('a'*32);lab.start('a'*32)
+   for _ in range(60):
+    result=lab.snapshot('a'*32)
+    if result['state']=='CANCELLED':break
+    time.sleep(.05)
+   self.assertEqual(result['state'],'CANCELLED')
+ def test_explicit_resume_after_process_crash(self):
+  import subprocess,sys
+  from unittest.mock import patch
+  with tempfile.TemporaryDirectory() as t:
+   root=Path(t);lab=LabExecutor(root/'lab');c=Control(root/'db',lab_executor=lab)
+   m=c.call('agent.plan',{'project_id':'lab-project','goal':'Review GitHub repository VolodimerT/gpt-max-agent-lab','idempotency_key':'plan-crash-key'})
+   def args(m,key):return {'project_id':'lab-project','mission_id':m['id'],'revision':m['revision'],'head':HEAD,'plan_hash':m['plan_hash'],'idempotency_key':key}
+   m=c.call('agent.request_approval',{**args(m,'approve-crash'),'confirmed':True});children=[]
+   def start(mid):
+    code="import os,sys;from pathlib import Path;from lab_executor import LabExecutor;lab=LabExecutor(sys.argv[1]);r=lab.runtime(sys.argv[2],lambda event,state:os._exit(87) if event=='tool_observation' else None);r.run()"
+    child=subprocess.Popen([sys.executable,'-B','-c',code,str(lab.root),mid],cwd=Path(__file__).parent);children.append(child);return child.pid
+   with patch.object(lab,'start',side_effect=start):c.call('agent.run',{**args(m,'run-crash-key'),'nonce':m['approval']['nonce']})
+   self.assertEqual(children[0].wait(timeout=10),87)
+   state=c.call('agent.status',{'project_id':'lab-project','mission_id':m['id']});self.assertEqual(state['state'],'RECOVERY_REQUIRED')
+   m=c.call('agent.request_approval',{**args(m,'approve-resume'),'confirmed':True});c.call('agent.run',{**args(m,'run-resume-key'),'nonce':m['approval']['nonce']})
+   for _ in range(100):
+    state=c.call('agent.status',{'project_id':'lab-project','mission_id':m['id']})
+    if state['state']=='COMPLETED':break
+    time.sleep(.05)
+   self.assertEqual(state['state'],'COMPLETED');self.assertEqual(state['usage']['calls'],16);c.db.close()
