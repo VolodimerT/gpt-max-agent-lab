@@ -3,13 +3,13 @@ import hashlib,json,secrets,sqlite3,time,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'agent-engine-a1'))
 from a1.planner import Planner
-from a1.contracts import digest,ensure_safe,REPO,engine_pin
+from a1.contracts import digest,ensure_safe,REPO,engine_pin,IntegrityError
 HEAD='de4b2682410d4f17b4c4f03e48f582e7e05b4918'
 class Refused(Exception):
  def __init__(self,code,status=400):self.code=code;self.status=status
 class Control:
- def __init__(self,path,clock=time.time,lab_executor=None):
-  self.lab_executor=lab_executor
+ def __init__(self,path,clock=time.time,lab_executor=None,lab_monitor=None):
+  self.lab_executor=lab_executor;self.lab_monitor=lab_monitor or lab_executor
   self.clock=clock;self.db=sqlite3.connect(path,check_same_thread=False);self.db.row_factory=sqlite3.Row
   self.db.executescript('CREATE TABLE IF NOT EXISTS missions(id TEXT PRIMARY KEY,actor TEXT,project TEXT,body TEXT); CREATE TABLE IF NOT EXISTS requests(actor TEXT,project TEXT,key TEXT,hash TEXT,body TEXT, PRIMARY KEY(actor,project,key)); CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,mission TEXT,operation TEXT,at REAL,result TEXT);');self.db.commit()
  def call(self,operation,args,actor='lab-owner',csrf_valid=True):
@@ -46,6 +46,7 @@ class Control:
      if args.get('confirmed') is not True:raise Refused('explicit_confirmation_required')
      m['approval']={'nonce':secrets.token_hex(24),'expires_at':self.clock()+60,'revision':m['revision']+1,'plan_hash':m['plan_hash'],'head':HEAD,'kind':'LAB_CONFIRMATION_ONLY'};m['state']='LAB_CONFIRMED';m['revision']+=1
     elif operation=='agent.run':
+     if self.lab_executor is not None and m.get('executor')!='SYNTHETIC_LAB':raise Refused('mission_profile_mismatch',409)
      a=m['approval']
      if m['state']=='CANCELLED':raise Refused('cancelled',409)
      if not a or args.get('nonce')!=a['nonce'] or a['revision']!=m['revision'] or a['expires_at']<=self.clock():raise Refused('invalid_or_expired_approval',403)
@@ -61,10 +62,16 @@ class Control:
     if view.get('state') in ('RECOVERY_REQUIRED','PLANNED'):
      m['worker_pid']=self.lab_executor.start(mid);view['state']='RUNNING'
     m.update(view)
-   if self.lab_executor is not None and operation=='agent.cancel':
-    self.lab_executor.cancel(mid);m['cancel_requested']=True
-   if self.lab_executor is not None and operation in ('agent.status','agent.results','agent.evidence'):
-    view=self.lab_executor.snapshot(mid)
+   if self.lab_monitor is not None and operation=='agent.cancel' and m.get('executor')=='SYNTHETIC_LAB':
+    m['cancel_requested']=True
+    try:
+     self.lab_monitor.cancel(mid);view=self.lab_monitor.snapshot(mid)
+     if view.get('state')=='RUNNING':view['state']='CANCELLING'
+     m.update(view)
+    except (IntegrityError,OSError):
+     m.update(state='QUARANTINED',verification='BLOCKED',reason='Cancellation requested; canonical stop not confirmed')
+   if self.lab_monitor is not None and m.get('executor')=='SYNTHETIC_LAB' and operation in ('agent.status','agent.results','agent.evidence'):
+    view=self.lab_monitor.snapshot(mid)
     if m.get('lab_started') and view.get('state')=='PLANNED':
      view['state']='RECOVERY_REQUIRED';view['reason']='LAB worker did not reach runtime; explicit approved resume required'
     if m.get('cancel_requested') and view.get('state')=='RUNNING':view['state']='CANCELLING'

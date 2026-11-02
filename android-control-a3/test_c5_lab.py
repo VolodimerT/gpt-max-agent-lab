@@ -69,3 +69,43 @@ class LabTests(unittest.TestCase):
     self.assertEqual(start.call_count,1)
     m=c.call('agent.request_approval',{**args(m,'approve-recovery'),'confirmed':True});c.call('agent.run',{**args(m,'run-recovery'),'nonce':m['approval']['nonce']});self.assertEqual(start.call_count,2)
    c.db.close()
+ def test_default_mission_cannot_be_promoted_by_host_profile_switch(self):
+  from unittest.mock import patch
+  from control import Refused
+  with tempfile.TemporaryDirectory() as t:
+   path=Path(t)/'db';c=Control(path);m=c.call('agent.plan',{'project_id':'lab-project','goal':'Review GitHub repository VolodimerT/gpt-max-agent-lab','idempotency_key':'plan-switch'})
+   args={'project_id':'lab-project','mission_id':m['id'],'revision':m['revision'],'head':HEAD,'plan_hash':m['plan_hash'],'idempotency_key':'approve-switch','confirmed':True};m=c.call('agent.request_approval',args);c.db.close();lab=LabExecutor(Path(t)/'lab');c=Control(path,lab_executor=lab)
+   with patch.object(lab,'start',return_value=99999999) as start:
+    with self.assertRaises(Refused):c.call('agent.run',{**args,'revision':m['revision'],'idempotency_key':'run-switch','nonce':m['approval']['nonce']})
+    start.assert_not_called()
+   c.db.close()
+ def test_default_mission_cancel_after_host_enables_lab(self):
+  with tempfile.TemporaryDirectory() as t:
+   path=Path(t)/'db';c=Control(path);m=c.call('agent.plan',{'project_id':'lab-project','goal':'Review GitHub repository VolodimerT/gpt-max-agent-lab','idempotency_key':'plan-switch'});c.db.close();c=Control(path,lab_executor=LabExecutor(Path(t)/'lab'))
+   m=c.call('agent.cancel',{'project_id':'lab-project','mission_id':m['id'],'revision':m['revision'],'head':HEAD,'plan_hash':m['plan_hash'],'idempotency_key':'cancel-switch'});self.assertEqual(m['state'],'CANCELLED');c.db.close()
+ def test_monitor_can_cancel_after_dispatch_disabled(self):
+  from unittest.mock import patch
+  with tempfile.TemporaryDirectory() as t:
+   path=Path(t)/'db';lab=LabExecutor(Path(t)/'lab');c=Control(path,lab_executor=lab)
+   m=c.call('agent.plan',{'project_id':'lab-project','goal':'Review GitHub repository VolodimerT/gpt-max-agent-lab','idempotency_key':'plan-monitor'})
+   args={'project_id':'lab-project','mission_id':m['id'],'revision':m['revision'],'head':HEAD,'plan_hash':m['plan_hash'],'idempotency_key':'approve-monitor','confirmed':True};m=c.call('agent.request_approval',args);c.db.close()
+   c=Control(path,lab_monitor=lab)
+   with patch.object(lab,'start') as start:
+    result=c.call('agent.run',{**args,'revision':m['revision'],'idempotency_key':'run-monitor','nonce':m['approval']['nonce']});self.assertEqual(result['state'],'BLOCKED');start.assert_not_called()
+   c.call('agent.cancel',{**args,'revision':m['revision'],'idempotency_key':'cancel-monitor'})
+   self.assertEqual(lab.snapshot(m['id'])['state'],'CANCELLED');c.db.close()
+ def test_cancel_does_not_claim_stopped_for_uncertain_effect(self):
+  from unittest.mock import patch
+  with tempfile.TemporaryDirectory() as t:
+   lab=LabExecutor(Path(t)/'lab');c=Control(Path(t)/'db',lab_executor=lab);m=c.call('agent.plan',{'project_id':'lab-project','goal':'Review GitHub repository VolodimerT/gpt-max-agent-lab','idempotency_key':'plan-uncertain'})
+   with patch.object(lab,'cancel'),patch.object(lab,'snapshot',return_value={'state':'INDETERMINATE','reason':'unknown_effect_no_auto_retry'}):
+    r=c.call('agent.cancel',{'project_id':'lab-project','mission_id':m['id'],'revision':m['revision'],'head':HEAD,'plan_hash':m['plan_hash'],'idempotency_key':'cancel-uncertain'})
+   self.assertEqual(r['state'],'INDETERMINATE');self.assertIsNone(r['approval']);c.db.close()
+ def test_cancel_revocation_persists_when_anchor_untrusted(self):
+  from unittest.mock import patch
+  from a1.contracts import IntegrityError
+  with tempfile.TemporaryDirectory() as t:
+   lab=LabExecutor(Path(t)/'lab');c=Control(Path(t)/'db',lab_executor=lab);m=c.call('agent.plan',{'project_id':'lab-project','goal':'Review GitHub repository VolodimerT/gpt-max-agent-lab','idempotency_key':'plan-quarantine'})
+   with patch.object(lab,'cancel',side_effect=IntegrityError('external_anchor_mismatch')):
+    r=c.call('agent.cancel',{'project_id':'lab-project','mission_id':m['id'],'revision':m['revision'],'head':HEAD,'plan_hash':m['plan_hash'],'idempotency_key':'cancel-quarantine'})
+   self.assertEqual(r['state'],'QUARANTINED');self.assertIsNone(r['approval']);self.assertEqual(r['revision'],2);c.db.close()

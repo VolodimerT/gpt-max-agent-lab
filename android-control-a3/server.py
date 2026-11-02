@@ -7,8 +7,9 @@ ROOT=Path(__file__).parent
 
 def serve(database,port,synthetic_executor=False):
  from lab_executor import LabExecutor
- executor=LabExecutor(str(database)+'.lab') if synthetic_executor else None
- control=Control(database,lab_executor=executor);session=secrets.token_urlsafe(32);csrf=secrets.token_urlsafe(32);lock=threading.Lock()
+ monitor=LabExecutor(str(database)+'.lab')
+ executor=monitor if synthetic_executor else None
+ control=Control(database,lab_executor=executor,lab_monitor=monitor);session=secrets.token_urlsafe(32);csrf=secrets.token_urlsafe(32);lock=threading.Lock()
  class Handler(BaseHTTPRequestHandler):
   def log_message(self,*args):pass
   def send(self,status,body,kind='application/json',cookie=False):
