@@ -41,3 +41,13 @@ class HTTPTests(unittest.TestCase):
   class Port:
    def get(self,path,query):return Response(200,{}, {'full_name':REPO,'owner':{'description':'id_'+'AKIA'+'X'*16}})
   with self.assertRaises(Denied):TrustedGitHub(Port(),authorized=True).call('github.repository.read',{'repository':REPO})
+
+ def test_receipt_uri_binding(self):
+  from a1.github_trusted import TrustedGitHub,Response,validate_receipt
+  from a1.contracts import digest
+  class Port:
+   def get(self,path,query):return Response(200,{}, {'full_name':REPO})
+  args={'repository':REPO};r=TrustedGitHub(Port(),authorized=True).call('github.repository.read',args)
+  self.assertEqual(r['uri'],'https://api.github.com/repos/'+REPO)
+  r['uri']='https://api.github.com/repos/other/repo';raw={k:v for k,v in r.items() if k!='receipt'};r['receipt']=digest({'input':args,'output':raw})
+  with self.assertRaises(Denied):validate_receipt('github.repository.read',args,r)

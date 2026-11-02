@@ -169,6 +169,7 @@ class Tools:
             if raw.get('profile')!=expected:raise Denied('source_profile_substitution')
             if raw.get('source')!='https://github.com/'+REPO:raise Denied('source_uri_scope')
             profile=expected;uri=('https://api.github.com/repos/' if profile=='live_read_only' else 'fixture://')+REPO+'/'+operation.split('.')[1]
+            if operation in CONTRACTS and profile=='live_read_only':uri=raw['items'][0]['uri']
         elif operation=='memory.read':profile='fixture_only';uri='fixture://permitted-memory'
         elif operation=='file.read':profile='local_fixture_file';uri='fixture://project/'+raw['path']
         elif operation.startswith('tasks.'):profile='local_state';uri='local://tasks/'+self.task_id
