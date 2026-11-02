@@ -4,7 +4,7 @@ Continues exact PR22 fb34fc92a74bc5cdd31a87845664cb1d062f4b62. One existing cano
 
 ## Complete local/phone demonstration
 
-Python3.12+, Node18+; no API key, paid service or dependency installation for basic LAB.
+Python3.12+ on POSIX/Linux (fcntl locks), Node18+; no API key, paid service or dependency installation for basic LAB.
 
 ```sh
 python3 -B android-control-a3/server.py --database /tmp/gptmax-c5.sqlite --port 8765 --synthetic-executor
@@ -14,17 +14,17 @@ Open http://127.0.0.1:8765/agent (or /max). Enter repository-review goal, build 
 
 Run a second mission, wait for nonzero calls and cancel. Canonical cancellation fences the task; it can also cancel stopped/source-drifted tasks. Cancelling cannot undo an already completed effect. Refresh/reopen reloads mission ID from localStorage and actual state/report from canonical storage. SQLite/run/anchors are retained beside chosen database path; preserve all of them together, with anchors independently protected. Workspace temporary storage is not hosted permanent storage. Stop the host and take a consistent backup; do not copy only a WAL database main file or discard its WAL/SHM to repair a mismatch.
 
-Without --synthetic-executor, existing Run stays BLOCKED / NOT_CONNECTED / SECURITY_HOLD. Request JSON cannot enable LAB or real execution. Flag only instantiates fixed ContractTransport; no arbitrary host/provider/credentials are accepted. Loopback synthetic session minting is not production authentication and MUST NOT be exposed publicly.
+Without --synthetic-executor, existing Run stays BLOCKED / NOT_CONNECTED / SECURITY_HOLD. Request JSON cannot enable LAB or real execution. Profiles bind at mission creation: enabling LAB cannot promote a default-off mission. A read/cancel-only monitor remains available when dispatch is disabled; create a fresh mission for the new profile. Flag only instantiates fixed ContractTransport; no arbitrary host/provider/credentials are accepted. Loopback synthetic session minting is not production authentication and MUST NOT be exposed publicly.
 
 Phone: on an already authorized workstation/USB debugging setup, operator may `adb reverse tcp:8765 tcp:8765`, then open the same loopback URL in Android Chrome. This is not a published ChatGPT Android plugin; remote Codex loopback is not directly reachable from your phone. Physical Android NOT_TESTED; real Chromium390x844 acceptance passed. Do not bind this lab to public interfaces/tunnels.
 
 ## Durable process / recovery contract
 
-Controller stores mission ID, source/plan/actor/project/revision/nonce/expiry/idempotency in SQLite. LAB plan uses Runtime.create directly; hash binds the actual initial Runtime plan/authority. Scope ceiling/budgets are fixed host-side; actual tool checks remain canonical. Worker runs Runtime.run with only fixed fixture tools, never Broker or real HTTP. Same-key Run replays acknowledge the original request, never launch another execution; refresh gives current state.
+Controller stores mission ID, source/plan/actor/project/revision/nonce/expiry/idempotency in SQLite. LAB plan uses Runtime.create directly; hash binds the actual initial Runtime plan/authority. Cancel reports CANCELLING until canonical acknowledgement, preserves INDETERMINATE for uncertain effects and records revoked approval/QUARANTINED when canonical stopping cannot be confirmed. Scope ceiling/budgets are fixed host-side; actual tool checks remain canonical. Worker runs Runtime.run with only fixed fixture tools, never Broker or real HTTP. Same-key Run replays acknowledge the original request, never launch another execution; refresh gives current state.
 
 Progress comes from atomic bounded journal-boundary projections, marked UNVERIFIED while writer lock is held. Terminal report is shown only after acquiring canonical lock, Store.check and canonical Verifier. Thus Control avoids reading a live multi-file snapshot while a writer updates it. This is not a claim to fixing the original W5 lost-tail incident.
 
-If writer disappears, RUNNING becomes RECOVERY_REQUIRED; a worker missing before first runtime step is also detected. Explicitly reconfirm the LAB mission and Run to resume the same Runtime identity. No automatic crash replay. Canonical reads/checkpoints recover; uncertain writes remain INDETERMINATE and require existing explicit receipt reconciliation, not a new execution identity. Completed operations are not reexecuted. Anchor/checkpoint mismatch becomes QUARANTINED/BLOCKED; no trusted anchor repair/reset or automatic retry. Preserve artifacts for forensic review.
+If writer disappears, RUNNING becomes RECOVERY_REQUIRED; a worker missing before first runtime step is also detected. Explicitly reconfirm the LAB mission and Run to resume the same Runtime identity. No automatic crash replay. Source-drifted approvals cannot be renewed to silently migrate old authority; cancel/reconcile the old task before a separately approved new task. Never use a new identity to repeat an unresolved effect. Canonical reads/checkpoints recover; uncertain writes remain INDETERMINATE and require existing explicit receipt reconciliation, not a new execution identity. Completed operations are not reexecuted. Anchor/checkpoint mismatch becomes QUARANTINED/BLOCKED; no trusted anchor repair/reset or automatic retry. Preserve artifacts for forensic review.
 
 ## Real host GET transport — separate from agent dispatch
 
@@ -40,9 +40,9 @@ Large real responses/pages still fail closed at caps; bulk live project analysis
 
 ## Actual regression / evidence
 
-122 Engine tests pass normally and same122 optimized;16 real pinned official SDK ScriptedModel tests;29 Control/LAB tests pass normally and same29 optimized;167 distinct Python tests, zero skips. Original153 Python tests retained. All15 validator command outcomes meet expectations. No paid LLM/provider call. Existing source/HEAD/rate/pagination/secret/injection/budget/tamper/unknown-write regressions remain enabled.
+122 Engine tests pass normally and same122 optimized;16 real pinned official SDK ScriptedModel tests;34 Control/LAB tests pass normally and same34 optimized;172 distinct Python tests, zero skips. Original153 Python tests retained. All15 validator command outcomes meet expectations. No paid LLM/provider call. Existing source/HEAD/rate/pagination/secret/injection/budget/tamper/unknown-write regressions remain enabled.
 
-C5 tests cover complete Controller→Runtime→Verifier report after Controller reopen, duplicate Run, cancellation after actual tool progress, source-drifted stopped cancellation, actual process exit87/explicit reconfirmation/recovery without duplicate calls, and missing worker requiring manual approval. Engine adds9 HTTP/path/budget/raw-metadata tests. Chromium C5 full-cycle/report refresh/cancel and existing default-off mobile11/HTTP5 checks pass. Screenshots are real captures, not image generation.
+C5 tests cover complete Controller→Runtime→Verifier report after Controller reopen, duplicate Run, cancellation after actual tool progress, source-drifted stopped cancellation, actual process exit87/explicit reconfirmation/recovery without duplicate calls, and missing worker requiring manual approval. Additional profile-switch regressions prevent promotion, retain cancellation after dispatch disablement and avoid falsely claiming stopped/quiescent state for uncertain or quarantined tasks. Engine adds9 HTTP/path/budget/raw-metadata tests. Chromium C5 full-cycle/report refresh/cancel and existing default-off mobile11/HTTP5 checks pass. Screenshots are real captures, not image generation.
 
 Prepared optional SDK is still official0.24.0 /0dc4cf152bff1f50bdc0e41f28808563406545b2 and unchanged hash lock/source manifest. Basic UI LAB execution is local canonical policy/runtime, not an LLM. SDK tests prove actual ScriptedModel calls, not independent owner approval or protected Broker activation.
 
@@ -56,6 +56,8 @@ cd ..
 python3 -B -m unittest discover -s android-control-a3 -v
 python3 -O -B -m unittest discover -s android-control-a3 -v
 C5_BASE=http://127.0.0.1:8765 node c5-integration/mobile-lab.cjs
+# Or automate both profiles on private ephemeral loopback ports:
+node c5-integration/browser_acceptance.cjs /tmp/gptmax-c5-browser-new
 ```
 
 Initial failed working-directory/import attempts and staged validation logs are retained; current authoritative validator is evidence/release/. Repeated suites are not extra distinct tests. Live proof stores no source bodies. User databases/runtime files are excluded from source package; portable fixture exports/anchors are intentionally synthetic.

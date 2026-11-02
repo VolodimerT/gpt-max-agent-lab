@@ -1,6 +1,6 @@
 {
   "base": "fb34fc92a74bc5cdd31a87845664cb1d062f4b62",
-  "tested_code_commit": "6ca9f1ca58a00af2b32b440bc254599427bb4684",
+  "tested_code_commit": "02b6a884cdeab664e7a583be4f5f0934ebc376c0",
   "engine_pin": "b89557c0955561d2e98abb9029ef0f95feb9c1e01473e400a595b4da57d5fc23",
   "original_test_files_byte_identical": [
     "agent-engine-a1/tests/test_a11_integrity.py",
@@ -16,8 +16,8 @@
   ],
   "engine_tests": 122,
   "sdk_tests": 16,
-  "control_tests": 29,
-  "unique_python_tests": 167,
+  "control_tests": 34,
+  "unique_python_tests": 172,
   "optimized_repeats_not_extra": true,
   "lab_e2e": "PASS",
   "TRANSPORT_CONNECTED": true,
@@ -27,5 +27,10 @@
   "W5_original_artifacts_available": false,
   "physical_android": "NOT_TESTED",
   "protected_broker": "SECURITY_HOLD",
-  "production_changed": false
+  "production_changed": false,
+  "environment": {
+    "python": "3.12.14",
+    "sqlite": "3.53.1",
+    "system": "Linux"
+  }
 }
