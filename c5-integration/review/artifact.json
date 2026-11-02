@@ -32,7 +32,9 @@
     "fresh_control_tests": 34,
     "repeats_not_extra_tests": true,
     "shell_renderer": "PASS",
-    "hashes_verified": true
+    "hashes_verified": true,
+    "a2_scenarios": 11,
+    "a2_result": "PASS"
   },
   "fresh_logs": {
     "fresh-engine.log": "4669c67812307a4f4343c5bba1124dfb3354a4c032946e30e0e10ae8f4230165",
