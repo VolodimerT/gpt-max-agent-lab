@@ -56,8 +56,9 @@ class LabExecutor:
 if __name__=='__main__':
  executor=LabExecutor(sys.argv[1]);mid=sys.argv[2]
  def hook(event,state):
-  if event in ('tool_observation','running','replanned'):
-   atomic_json(executor.root/mid/'progress.json',executor.view(state));time.sleep(.08)
+  if event in ('tool_intent','tool_observation','running','replanned'):
+   atomic_json(executor.root/mid/'progress.json',executor.view(state))
+   if event=='tool_observation':time.sleep(.08)
  r=executor.runtime(mid,hook)
  try:r.run()
  finally:r.close()
