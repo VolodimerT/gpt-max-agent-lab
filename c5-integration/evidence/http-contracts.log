@@ -1,0 +1,11 @@
+test_bounded_read (test_c5_http.HTTPTests.test_bounded_read) ... ok
+test_budget (test_c5_http.HTTPTests.test_budget) ... ok
+test_encoded_traversal (test_c5_http.HTTPTests.test_encoded_traversal) ... ok
+test_get_only (test_c5_http.HTTPTests.test_get_only) ... ok
+test_redirect_never_followed (test_c5_http.HTTPTests.test_redirect_never_followed) ... ok
+test_wrong_endpoint_and_query_before_network (test_c5_http.HTTPTests.test_wrong_endpoint_and_query_before_network) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.031s
+
+OK

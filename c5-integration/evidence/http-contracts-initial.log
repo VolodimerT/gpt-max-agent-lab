@@ -1,0 +1,21 @@
+test_c5_http (unittest.loader._FailedTest.test_c5_http) ... ERROR
+
+======================================================================
+ERROR: test_c5_http (unittest.loader._FailedTest.test_c5_http)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_c5_http
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/workspace/gpt-max-a4-2026-11-01/agent-engine-a1/tests/test_c5_http.py", line 2, in <module>
+    from a1.github_http import GitHubGET
+ModuleNotFoundError: No module named 'a1'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
