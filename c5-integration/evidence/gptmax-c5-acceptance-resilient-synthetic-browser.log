@@ -1,0 +1,5 @@
+page.waitForFunction: Timeout 30000ms exceeded.
+    at /workspace/gpt-max-a4-2026-11-01/c5-integration/mobile-lab.cjs:1:739 {
+  log: [],
+  name: 'TimeoutError'
+}

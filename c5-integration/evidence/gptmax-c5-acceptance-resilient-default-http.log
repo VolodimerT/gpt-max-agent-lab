@@ -1,0 +1,1 @@
+{"result":"PASS","checks":{"csrf":403,"acl":403,"head":409,"approval":403},"xss":"TEXT_ONLY"}

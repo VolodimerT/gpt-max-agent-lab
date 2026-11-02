@@ -1,0 +1,4 @@
+Error: c5-integration/mobile-lab.cjs exit 1
+    at ChildProcess.<anonymous> (/workspace/gpt-max-a4-2026-11-01/c5-integration/browser_acceptance.cjs:4:321)
+    at ChildProcess.emit (node:events:509:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:295:12)
