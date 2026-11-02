@@ -37,7 +37,7 @@ class Control:
     row=self.db.execute('SELECT * FROM missions WHERE id=?',(args.get('mission_id'),)).fetchone()
     if not row or row['actor']!=actor or row['project']!=args['project_id']:raise Refused('mission_acl',403)
     m=json.loads(row['body']);mid=m['id']
-    if write and m.get('engine_source_pin')!=engine_pin():raise Refused('engine_source_drift',409)
+    if operation in ('agent.run','agent.request_approval') and m.get('engine_source_pin')!=engine_pin():raise Refused('engine_source_drift',409)
     if write and type(args.get('revision')) is not int:raise Refused('revision_type')
     if write and (args.get('revision')!=m['revision'] or args.get('head')!=HEAD or args.get('plan_hash')!=m['plan_hash']):raise Refused('stale_mission_binding',409)
     if operation=='agent.request_approval':

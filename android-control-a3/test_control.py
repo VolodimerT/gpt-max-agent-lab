@@ -63,3 +63,20 @@ class Tests(unittest.TestCase):
   from a1.contracts import Denied
   with self.assertRaises(Denied):self.c.call('agent.plan',{'project_id':'lab-project','goal':'Review GitHub repository '+ 'id_'+'AKIA'+'X'*16,'idempotency_key':'unsafe-plan-key'})
   self.assertEqual(self.c.db.execute('SELECT count(*) FROM missions').fetchone()[0],1)
+ def test_w4_cancel_after_drift_expiry_restart_and_replay(self):
+  from unittest.mock import patch
+  self.approve();self.now+=61;path=Path(self.temp.name)/'state.sqlite';self.c.db.close();self.c=Control(path,clock=lambda:self.now)
+  args=self.args('cancel-drift-key')
+  with patch('control.engine_pin',return_value='changed'):
+   self.m=self.c.call('agent.cancel',args);self.assertEqual(self.m['state'],'CANCELLED');self.assertIsNone(self.m['approval'])
+   self.assertEqual(self.c.call('agent.cancel',args),self.m)
+   with self.assertRaises(Refused):self.c.call('agent.run',self.args('run-drift-key',nonce='bad'))
+ def test_w4_cancel_exception_retains_guards(self):
+  from unittest.mock import patch
+  with patch('control.engine_pin',return_value='changed'):
+   for extra in ({'revision':0},{'head':'wrong'},{'plan_hash':'wrong'},{'project_id':'foreign'}):
+    with self.subTest(extra=extra),self.assertRaises(Refused):self.c.call('agent.cancel',self.args('cancel-key',**extra))
+   with self.assertRaises(Refused):self.c.call('agent.cancel',self.args('cancel-key'),csrf_valid=False)
+   with self.assertRaises(Refused):self.c.call('agent.cancel',self.args('cancel-key'),actor='other')
+   with self.assertRaisesRegex(Refused,'engine_source_drift'):self.c.call('agent.request_approval',self.args('approval-key',confirmed=True))
+   self.assertEqual(self.c.call('agent.cancel',self.args('cancel-key'))['state'],'CANCELLED')
