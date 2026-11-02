@@ -1,6 +1,6 @@
 {
   "base": "fb34fc92a74bc5cdd31a87845664cb1d062f4b62",
-  "tested_code_commit": "02b6a884cdeab664e7a583be4f5f0934ebc376c0",
+  "tested_code_commit": "729272fa2b84f1fd05d9df5a67e1f41c4bdc3f95",
   "engine_pin": "b89557c0955561d2e98abb9029ef0f95feb9c1e01473e400a595b4da57d5fc23",
   "original_test_files_byte_identical": [
     "agent-engine-a1/tests/test_a11_integrity.py",
@@ -33,5 +33,7 @@
     "sqlite": "3.53.1",
     "system": "Linux",
     "node": "v24.19.0"
-  }
+  },
+  "backend_tested_commit": "02b6a884cdeab664e7a583be4f5f0934ebc376c0",
+  "client_resilience": "PASS"
 }
