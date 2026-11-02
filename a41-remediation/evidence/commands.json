@@ -1,9 +1,10 @@
 [
   {
-    "command": "python -B -m unittest discover -s android-control-a3 -v (exact original A4 plus two new probes)",
+    "command": "python -B -m unittest discover -s android-control-a3 -v",
     "exit_code": 1,
     "log": "baseline-control.log",
-    "sha256": "d82933df02d0d86f734ae364005c8b699f43014536ebecf0b3baf72fe8f2c4d8"
+    "sha256": "d82933df02d0d86f734ae364005c8b699f43014536ebecf0b3baf72fe8f2c4d8",
+    "source_state": "75bb83fabbdce462daeb4002b2cb60e3b20569ea control.py, with two appended W4 tests before fix"
   },
   {
     "command": "python -B -m unittest discover -s android-control-a3 -v",
