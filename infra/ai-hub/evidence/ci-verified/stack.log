@@ -1,0 +1,26 @@
+test_01_tls_health_readiness_and_auth (__main__.StackQA.test_01_tls_health_readiness_and_auth) ... ok
+test_02_csrf_origin_and_default_off (__main__.StackQA.test_02_csrf_origin_and_default_off) ... ok
+test_03_duplicate_create_concurrent_and_conflict (__main__.StackQA.test_03_duplicate_create_concurrent_and_conflict) ... ok
+test_04_end_to_end_and_duplicate_run (__main__.StackQA.test_04_end_to_end_and_duplicate_run) ... ok
+test_05_approval_expiry_and_stale_revision (__main__.StackQA.test_05_approval_expiry_and_stale_revision) ... ok
+test_06_cancel_source_drift_and_repeat (__main__.StackQA.test_06_cancel_source_drift_and_repeat) ... ok
+test_07_secret_rejected_before_database_write (__main__.StackQA.test_07_secret_rejected_before_database_write) ... ok
+test_08_redis_outage_does_not_lose_work (__main__.StackQA.test_08_redis_outage_does_not_lose_work) ... ok
+test_09_database_outage_readiness_and_writes_fail_closed (__main__.StackQA.test_09_database_outage_readiness_and_writes_fail_closed) ... ok
+test_10_crash_after_claim_never_replays (__main__.StackQA.test_10_crash_after_claim_never_replays) ... ok
+test_11_cross_actor_and_cancellation_queue (__main__.StackQA.test_11_cross_actor_and_cancellation_queue) ... ok
+test_12_database_role_cannot_modify_audit (__main__.StackQA.test_12_database_role_cannot_modify_audit) ... ok
+test_13_expired_queued_approval_denied_by_worker (__main__.StackQA.test_13_expired_queued_approval_denied_by_worker) ... ok
+test_14_revoked_actor_before_claim (__main__.StackQA.test_14_revoked_actor_before_claim) ... ok
+test_15_refresh_after_api_recreation (__main__.StackQA.test_15_refresh_after_api_recreation) ... ok
+test_16_provider_disconnect_and_zero_cost_budget (__main__.StackQA.test_16_provider_disconnect_and_zero_cost_budget) ... ok
+test_17_app_cannot_rewrite_intent (__main__.StackQA.test_17_app_cannot_rewrite_intent) ... ok
+test_18_cancel_between_claim_and_first_runtime_step (__main__.StackQA.test_18_cancel_between_claim_and_first_runtime_step) ... ok
+test_19_cancel_recovery_fences_unknown_execution (__main__.StackQA.test_19_cancel_recovery_fences_unknown_execution) ... ok
+test_20_adapter_drift_blocks_approval_but_not_cancel (__main__.StackQA.test_20_adapter_drift_blocks_approval_but_not_cancel) ... ok
+test_21_forged_database_result_is_not_verified_evidence (__main__.StackQA.test_21_forged_database_result_is_not_verified_evidence) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 65.367s
+
+OK

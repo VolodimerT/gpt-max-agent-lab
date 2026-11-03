@@ -1,0 +1,14 @@
+{
+  "repository": "VolodimerT/gpt-max-agent-lab",
+  "sha": "eafd75c9243c12657255564cabdf3642b0ac8dbe",
+  "command": [
+    "git",
+    "cat-file",
+    "-t",
+    "eafd75c9243c12657255564cabdf3642b0ac8dbe"
+  ],
+  "exit_code": 128,
+  "stdout": "",
+  "stderr": "fatal: git cat-file: could not get object info\n",
+  "scope": "Local authorized Lab object DB after fetching exact PR16; not a global absence proof"
+}

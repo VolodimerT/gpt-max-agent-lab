@@ -1,0 +1,82 @@
+[
+  {
+    "name": "unit",
+    "argv": [
+      "make",
+      "unit"
+    ],
+    "exit_code": 0,
+    "completed_at": "2026-11-03T18:48:02.686724+00:00",
+    "log_sha256": "06604e8483a0b5fba731adef84bc34b4c0736ede09947717dfc13b89759c78ee"
+  },
+  {
+    "name": "regression",
+    "argv": [
+      "make",
+      "regression"
+    ],
+    "exit_code": 0,
+    "completed_at": "2026-11-03T18:48:33.901489+00:00",
+    "log_sha256": "fcc050835b7b27644fb34d4e1c4a6d27ed6aaeee4c16886c494ea7a17d424a76"
+  },
+  {
+    "name": "config",
+    "argv": [
+      "docker",
+      "compose",
+      "config",
+      "--quiet"
+    ],
+    "exit_code": 0,
+    "completed_at": "2026-11-03T18:48:34.046221+00:00",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "build",
+    "argv": [
+      "docker",
+      "compose",
+      "build"
+    ],
+    "exit_code": 0,
+    "completed_at": "2026-11-03T18:48:38.111816+00:00",
+    "log_sha256": "64ee85a5b647a240a903a28ab6df30b544ed6296d7756f76d2ce4c5e69553a85"
+  },
+  {
+    "name": "start",
+    "argv": [
+      "make",
+      "start-lab-dependencies"
+    ],
+    "exit_code": 0,
+    "completed_at": "2026-11-03T18:48:58.326443+00:00",
+    "log_sha256": "3669bb2f28bb8a981ea8fce03c74ac2cf9206d1429876a3d1bb0b58ee9fd9831"
+  },
+  {
+    "name": "stack",
+    "argv": [
+      "python3",
+      "-B",
+      "tests/stack_qa.py",
+      "/tmp/gptmax-h1-ci-verified-private-20261103/compose.env",
+      "/tmp/gptmax-h1-ci-verified-evidence-20261103/stack"
+    ],
+    "exit_code": 0,
+    "completed_at": "2026-11-03T18:50:04.045088+00:00",
+    "log_sha256": "041f4c583555e15b269f33e58e853840526b744bf4043442f6fdabe3037f05e5"
+  },
+  {
+    "name": "restore",
+    "argv": [
+      "python3",
+      "-B",
+      "tests/restore_drill.py",
+      "/tmp/gptmax-h1-ci-verified-private-20261103/compose.env",
+      "/tmp/gptmax-h1-ci-verified-private-20261103/restore",
+      "/tmp/gptmax-h1-ci-verified-evidence-20261103/restore"
+    ],
+    "exit_code": 0,
+    "completed_at": "2026-11-03T18:50:39.179528+00:00",
+    "log_sha256": "0a6600d91f3af9659af9310b4303d45335d4c8f9ae41446ba5fb25234509f43b"
+  }
+]

@@ -1,0 +1,66 @@
+#1 [internal] load local bake definitions
+#1 reading from stdin 721B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.46kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12.14-slim@sha256:f77ac9e44ae96ef2c90b8053ea08c31f8be030f824196b0ae4db6d462c84e51f
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context:
+#4 transferring context: 4.92MB 0.0s done
+#4 DONE 0.1s
+
+#5 [ 1/11] FROM docker.io/library/python:3.12.14-slim@sha256:f77ac9e44ae96ef2c90b8053ea08c31f8be030f824196b0ae4db6d462c84e51f
+#5 DONE 0.0s
+
+#6 [ 2/11] COPY infra/ai-hub/requirements.lock /tmp/requirements.lock
+#6 DONE 1.0s
+
+#7 [ 3/11] COPY infra/ai-hub/.wheels /wheels
+#7 DONE 0.9s
+
+#8 [ 4/11] RUN pip install --no-index --find-links=/wheels --no-cache-dir --require-hashes -r /tmp/requirements.lock && rm -rf /wheels
+#8 1.781 Looking in links: /wheels
+#8 1.788 Processing /wheels/psycopg-3.2.12-py3-none-any.whl (from -r /tmp/requirements.lock (line 2))
+#8 1.798 Processing /wheels/psycopg_binary-3.2.12-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from -r /tmp/requirements.lock (line 3))
+#8 1.809 Processing /wheels/typing_extensions-4.15.0-py3-none-any.whl (from -r /tmp/requirements.lock (line 4))
+#8 1.819 Installing collected packages: typing-extensions, psycopg-binary, psycopg
+#8 2.036 Successfully installed psycopg-3.2.12 psycopg-binary-3.2.12 typing-extensions-4.15.0
+#8 2.037 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#8 DONE 2.1s
+
+#9 [ 5/11] WORKDIR /app
+#9 DONE 0.2s
+
+#10 [ 6/11] COPY agent-engine-a1/a1 /app/agent-engine-a1/a1
+#10 DONE 0.2s
+
+#11 [ 7/11] COPY agent-engine-a1/fixtures /app/agent-engine-a1/fixtures
+#11 DONE 0.3s
+
+#12 [ 8/11] COPY agent-engine-a1/requirements.lock agent-engine-a1/sdk-source.json /app/agent-engine-a1/
+#12 DONE 0.6s
+
+#13 [ 9/11] COPY android-control-a3/lab_executor.py /app/android-control-a3/lab_executor.py
+#13 DONE 0.2s
+
+#14 [10/11] COPY infra/ai-hub/hub /app/infra/ai-hub/hub
+#14 DONE 0.2s
+
+#15 [11/11] COPY infra/ai-hub/migrations /app/infra/ai-hub/migrations
+#15 DONE 0.2s
+
+#16 exporting to image
+#16 exporting layers
+#16 exporting layers 0.7s done
+#16 writing image sha256:62dac7b26c15c7f4e7b879ec5e08d982698f934294e67b7d31bbc056e910a45a done
+#16 naming to docker.io/library/gptmax-h1:lab done
+#16 DONE 0.7s
+
+#17 resolving provenance for metadata file
+#17 DONE 0.0s
+ gptmax-h1:lab  Built

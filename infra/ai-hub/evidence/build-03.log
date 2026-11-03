@@ -1,0 +1,61 @@
+#1 [internal] load local bake definitions
+#1 reading from stdin 721B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.55kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12.14-slim@sha256:f77ac9e44ae96ef2c90b8053ea08c31f8be030f824196b0ae4db6d462c84e51f
+#3 DONE 0.0s
+
+#4 [ 1/12] FROM docker.io/library/python:3.12.14-slim@sha256:f77ac9e44ae96ef2c90b8053ea08c31f8be030f824196b0ae4db6d462c84e51f
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 178.22kB done
+#5 DONE 0.0s
+
+#6 [ 2/12] COPY infra/ai-hub/requirements.lock /tmp/requirements.lock
+#6 CACHED
+
+#7 [ 4/12] RUN pip install --no-index --find-links=/wheels --no-cache-dir --require-hashes -r /tmp/requirements.lock && rm -rf /wheels
+#7 CACHED
+
+#8 [ 3/12] COPY infra/ai-hub/.wheels /wheels
+#8 CACHED
+
+#9 [ 5/12] WORKDIR /app
+#9 CACHED
+
+#10 [ 6/12] COPY agent-engine-a1/a1 /app/agent-engine-a1/a1
+#10 DONE 0.2s
+
+#11 [ 7/12] COPY agent-engine-a1/fixtures /app/agent-engine-a1/fixtures
+#11 DONE 0.2s
+
+#12 [ 8/12] COPY agent-engine-a1/requirements.lock agent-engine-a1/sdk-source.json /app/agent-engine-a1/
+#12 DONE 0.2s
+
+#13 [ 9/12] COPY android-control-a3/lab_executor.py /app/android-control-a3/lab_executor.py
+#13 DONE 0.3s
+
+#14 [10/12] COPY infra/ai-hub/hub /app/infra/ai-hub/hub
+#14 DONE 0.2s
+
+#15 [11/12] COPY infra/ai-hub/migrations /app/infra/ai-hub/migrations
+#15 DONE 0.3s
+
+#16 [12/12] RUN find /app -type d -exec chmod 0555 {} + && find /app -type f -exec chmod 0444 {} +
+#16 DONE 0.3s
+
+#17 exporting to image
+#17 exporting layers
+#17 exporting layers 0.5s done
+#17 writing image sha256:c857414a82799d9a84284c0456f6e5f082685010e192f9b6bd307575756d6eb7 done
+#17 naming to docker.io/library/gptmax-h1:lab done
+#17 DONE 0.5s
+
+#18 resolving provenance for metadata file
+#18 DONE 0.0s
+ gptmax-h1:lab  Built

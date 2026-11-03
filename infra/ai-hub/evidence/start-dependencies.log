@@ -1,0 +1,8 @@
+ Network gptmax-h1-lab_backend  Creating
+ Network gptmax-h1-lab_backend  Created
+ Volume gptmax-h1-lab_postgres  Creating
+ Volume gptmax-h1-lab_postgres  Created
+ Container gptmax-h1-lab-redis-1  Creating
+ Container gptmax-h1-lab-postgres-1  Creating
+ Container gptmax-h1-lab-redis-1  Error response from daemon: invalid mount path: 'gid=10001' mount path must be absolute
+Error response from daemon: invalid mount path: 'gid=10001' mount path must be absolute

@@ -42,7 +42,10 @@ manifest={'format':'gptmax.h1.source-package.v1','source_commit':head,
           'files':{name:hashlib.sha256(value).hexdigest() for name,value in files.items()}}
 target.parent.mkdir(parents=True,exist_ok=True)
 with zipfile.ZipFile(target,'x',compression=zipfile.ZIP_DEFLATED) as z:
-    for name,value in files.items():z.writestr(name,value)
+    for name,value in files.items():
+        info=zipfile.ZipInfo(name,date_time=(1980,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED
+        info.external_attr=0o100644<<16
+        z.writestr(info,value)
     z.writestr('PACKAGE-MANIFEST.json',json.dumps(manifest,indent=2,sort_keys=True)+'\n')
 with zipfile.ZipFile(target) as z:
     if z.testzip() is not None:raise SystemExit('zip_crc_failed')

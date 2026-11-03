@@ -10,6 +10,7 @@ build:
 	docker compose config --quiet
 	docker compose build
 start-lab-dependencies:
+	chmod 644 Caddyfile scripts/redis-start.sh
 	docker compose up -d --wait --wait-timeout 45 postgres redis
 	docker compose run --rm init-state
 	docker compose run --rm migrate

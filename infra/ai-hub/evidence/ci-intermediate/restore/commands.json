@@ -1,0 +1,126 @@
+[
+  {
+    "args": [
+      "exec",
+      "-T",
+      "ingress",
+      "cat",
+      "/data/caddy/pki/authorities/local/root.crt"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.106,
+    "log": "command-000.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.077,
+    "log": "command-001.log"
+  },
+  {
+    "args": [
+      "run",
+      "--rm",
+      "--no-deps",
+      "-T",
+      "api",
+      "python",
+      "-B",
+      "-c",
+      "from hub.service import Hub; import os; j=Hub().claim(\"restore-fault\"); os._exit(87 if j else 88)"
+    ],
+    "exit_code": 87,
+    "duration_seconds": 2.861,
+    "log": "command-002.log"
+  },
+  {
+    "args": [
+      "up",
+      "-d",
+      "--wait",
+      "--wait-timeout",
+      "45",
+      "postgres"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 5.006,
+    "log": "command-003.log"
+  },
+  {
+    "args": [
+      "run",
+      "--rm",
+      "init-state"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 1.818,
+    "log": "command-004.log"
+  },
+  {
+    "args": [
+      "exec",
+      "-T",
+      "postgres",
+      "sh",
+      "-ec",
+      "PGPASSWORD=\"$(cat /run/secrets/db_admin)\" psql -U postgres -d gptmax -At -v ON_ERROR_STOP=1 -c \"$1\"",
+      "qa",
+      "SELECT state||':'||(nonce IS NULL)::text||':'||(approval_until IS NULL)::text FROM hub.jobs WHERE id='afb961e8fe7143c1851f54a7df5a8380'"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.134,
+    "log": "command-005.log"
+  },
+  {
+    "args": [
+      "exec",
+      "-T",
+      "postgres",
+      "sh",
+      "-ec",
+      "PGPASSWORD=\"$(cat /run/secrets/db_admin)\" psql -U postgres -d gptmax -At -v ON_ERROR_STOP=1 -c \"$1\"",
+      "qa",
+      "SELECT state||':'||claimed::text FROM hub.jobs WHERE id='f072f94b15194fc2b6886bf7cc818f63'"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.123,
+    "log": "command-006.log"
+  },
+  {
+    "args": [
+      "run",
+      "--rm",
+      "--no-deps",
+      "-T",
+      "api",
+      "python",
+      "-B",
+      "-c",
+      "from hub.service import Hub; h=Hub(); job=h.claim(\"restore-probe\"); exit(1 if job else 0)"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 2.407,
+    "log": "command-007.log"
+  },
+  {
+    "args": [
+      "run",
+      "--rm",
+      "--no-deps",
+      "-T",
+      "api",
+      "python",
+      "-B",
+      "-c",
+      "from hub.db import connect\nfrom hub.service import Hub\nfrom a1.contracts import digest\nh=Hub()\nwith connect() as d:\n rows=d.execute(\"SELECT id,result FROM hub.jobs WHERE state='COMPLETED'\").fetchall()\n if not rows: raise RuntimeError('no_completed_fixture')\n for row in rows:\n  snapshot=h.executor.snapshot(row['id'])\n  if snapshot['verification']!='VERIFIED' or digest(snapshot)!=digest(row['result']):raise RuntimeError('restored_evidence_mismatch')\n print('RESTORED_CANONICAL_VERIFIED',len(rows))\n"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 3.726,
+    "log": "command-008.log"
+  }
+]

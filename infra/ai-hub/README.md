@@ -16,6 +16,8 @@ Linux amd64, Docker Engine28.4+ / Compose2.40+ and Python3.12+ are the reproduce
 
 ```sh
 cd infra/ai-hub
+# Public source mounts must be readable by non-root containers; never chmod secrets.
+chmod 644 Caddyfile scripts/redis-start.sh
 # Fresh private directory ONLY; emits disposable LAB credentials, not owner grants.
 python3 scripts/lab-config.py /absolute/private/gptmax-h1-lab
 export COMPOSE_ENV_FILES=/absolute/private/gptmax-h1-lab/compose.env
@@ -97,6 +99,6 @@ Non-root read-only app/worker/ingress, dropped capabilities, no-new-privileges, 
 
 Authentication uses hashed host LAB tokens, actor/project ACL and mission ownership. Mutations require explicit header intent and same configured Origin if supplied, no cookie auth/CORS. This is not independent owner signature. Replace private file contents in-place to revoke immediately (malformed content fails closed); an atomic rename of a bind-mounted secret requires recreating API/worker containers. Pending claims and each canonical boundary check actor membership again. Do not assume Docker Compose implements dynamic secret rotation.
 
-JSON `/metrics` (authenticated) exposes state counts and a fixed zero provider-cost metric, no task content. `/healthz` is process liveness, `/readyz` checks schema/DB. Worker heartbeat health has150s ceiling vs canonical120s time limit; dependency errors emit bounded fixed events only. External monitoring/alert routing and production retention are not provisioned. Local API admission caps pending tasks at20 per principal/project; canonical budget remains30 calls/120s/64KiB context/$0. API responses/logs must not contain credentials, exception bodies or synthetic approvals presented as real authorization.
+JSON `/metrics` (authenticated) exposes only that actor's LAB-project state counts and a fixed zero provider-cost metric, no task content. `/healthz` is process liveness, `/readyz` checks schema/DB. Worker heartbeat health has150s ceiling vs canonical120s time limit; dependency errors emit bounded fixed events only. External monitoring/alert routing and production retention are not provisioned. Local API admission caps pending tasks at20 per principal/project; canonical budget remains30 calls/120s/64KiB context/$0. API responses/logs must not contain credentials, exception bodies or synthetic approvals presented as real authorization.
 
 Monthly API cost in this candidate: **$0 (no provider dispatch code path)**. VPS, storage/backups, traffic, monitoring and operator time are not free; choose a provider/region and get a quote/approval separately. No VPS was purchased or deployed. Protecting storage against host/DB administrator compromise, multi-tenant production identity, independent witness/owner approval, Core/Broker integration and original W5 acceptance remain [release blockers](CORE-BROKER-HANDOFF.md).

@@ -1,0 +1,5 @@
+Backup complete; API/workers remain stopped. Encrypt before off-host transfer. Restart explicitly after review.
+ Container gptmax-h1-final-worker-1  Stopping
+ Container gptmax-h1-final-api-1  Stopping
+ Container gptmax-h1-final-worker-1  Stopped
+ Container gptmax-h1-final-api-1  Stopped

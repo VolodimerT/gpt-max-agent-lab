@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+  File "/usr/local/lib/python3.12/site-packages/psycopg/connection.py", line 269, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.RaiseException: immutable_job_identity
+CONTEXT:  PL/pgSQL function hub.job_identity() line 5 at RAISE
+
