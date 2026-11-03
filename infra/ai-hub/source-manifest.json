@@ -1,7 +1,7 @@
 {
   "base": "186b3052a9bbf2050d907edbf46338507a69c9e7",
   "closure": "H1 plus actual existing runtime inputs; this manifest is added after content_commit, is not self-hashed, and does not claim full production Core",
-  "content_commit": "d14ffb90c3d133a29c2dc8d649695eb75238da16",
+  "content_commit": "8bb05692e62cba22c62a274bd61fb2f2f1a62ac2",
   "files": {
     "agent-engine-a1/a1/__init__.py": "538ef08ac30b0c9a35dffb820d1b5c81df83ebaa4bceb49d07e3b7d58d8742c4",
     "agent-engine-a1/a1/__main__.py": "8fe76703b2d249f7336e6c69ed223531be73fa53849af82945e553e99c121274",
@@ -40,7 +40,7 @@
     "infra/ai-hub/Makefile": "b3ecc2cb610fdb0e005b897701e77080255ab39c5d6fb1cff0e83aaa741dfd37",
     "infra/ai-hub/README.md": "28588260a06f54fd93a0cd69afe6fb695dc4e9687d55c9c8e259a4f3fb5333a4",
     "infra/ai-hub/SOURCE-DISCOVERY.md": "284275e87ecfbbc4312859ab9ef6598c8c081e2ca48423b35d3252681b0091be",
-    "infra/ai-hub/TEST-RESULTS.md": "4abbf0cbb359023922f69dc8519ec6e9560f6836f1a4d60197b501413e3fccf3",
+    "infra/ai-hub/TEST-RESULTS.md": "c6971acf887baa10c50b531c029d2d569926dec9ff8667e65e6ee85de98d6495",
     "infra/ai-hub/compose.yaml": "8f4cf0a08a3cbb8f4d6a2f2a91791bf25064aed680026d4a811ee8b176bb5fe1",
     "infra/ai-hub/evidence/build-02.log": "07435d1cb09f1bca1c1f5b8812ba8bac473f7fb65867d8314c7fadaad6aaa773",
     "infra/ai-hub/evidence/build-03.log": "025a5d0887ca9ccc50fc37c3b3480bb3ab83763ff13aa561c36bffdab91ee344",
@@ -510,7 +510,7 @@
     "infra/ai-hub/scripts/backup.sh": "15dc9d7d8e39283eeabcae4690f3a10bdfdc35b5c50ecfe93b7077c5d1858d4c",
     "infra/ai-hub/scripts/ci-lab.sh": "d6e75f0752b0e9af57e113ed32613cdc99b8b2e8ae9b9f0b4ffff06fb27ea7da",
     "infra/ai-hub/scripts/lab-config.py": "08e45de471596e2378887dfcb86e5df88a35bbd6ec8b2f581254c880569e1aff",
-    "infra/ai-hub/scripts/package.py": "b67faf48074207867f3f36ebbe5d5eb147ec21a9cf63afe7369a70d785c6b11f",
+    "infra/ai-hub/scripts/package.py": "843466308540570a0e66ab3d51b2fa39f9a248e4a614011dd25aa64aabd3ec18",
     "infra/ai-hub/scripts/prepare-wheels.sh": "57ab2c4e7b78d89075e9a993c1b20082196bfa0fb5693622f83c0c50f1998d63",
     "infra/ai-hub/scripts/redis-start.sh": "2bedaaecb3262fb72bc3409be9f12c5cedf18b24c80a40a4df3e5f2beebff119",
     "infra/ai-hub/scripts/restore.sh": "c9416b0c7a3b4c4c2fbcb2c797a62d488f8c00dc3be9fabf2dfa240e577d8c33",
