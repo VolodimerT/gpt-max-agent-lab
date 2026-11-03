@@ -49,6 +49,10 @@ One intermediate shell CI wrapper exited2 because it was edited while running; i
 
 Image IDs/base manifest digests/platform/size: `images.json`. Actual platform: Linux amd64, Docker28.4.0, Compose2.40.3, Python3.12.14; PostgreSQL17.11, Redis7.4.12, Caddy2.11.7. Dependency/hash/source pinning is demonstrated; byte-identical OCI rebuild across dates/hosts, a CVE scan, load/SLA acceptance and arbitrary VPS/ARM compatibility are not claimed.
 
+## Source-package acceptance
+
+The first curated ZIP passed CRC/hash screening and its container build/Engine/Control checks, but a separate legacy62 run found omitted root `SHA256SUMS` dependencies. The packager now includes and validates the entire original27-file legacy checksum closure (including unchanged historical root docs/manifest) and supplies H1-START-HERE to distinguish them from current H1 authority. No runtime or test was weakened. The corrected package repeats the legacy suite after extraction; Runtime build inputs remain byte-identical to the accepted candidate. The initial failure is retained outside the archive alongside package acceptance logs. An environment restart interrupted the first additional ZIP stack run; it is not counted as a PASS.
+
 ## Reproduce
 
 ```sh

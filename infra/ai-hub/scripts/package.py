@@ -24,9 +24,15 @@ def include(name):
         return len(p.parts)==2 and (p.suffix in {'.py','.js','.mjs','.cjs'} or p.name=='README.md')
     if p.parts[0] in {'ci','bridge'}:return p.suffix=='.py'
     if name.startswith('.github/workflows/'):return True # original manual-only fixtures; never dispatch/register
-    return name in {'requirements.lock','evidence/first-sdk-smoke.json','evidence/lifecycle-sdk-pass.json'}
+    return name in {'requirements.lock','SHA256SUMS','README.md','BRIDGE-CANDIDATE.md','LIFECYCLE-CANDIDATE.md','lab-policy.json','source-manifest.json','evidence/first-sdk-smoke.json','evidence/lifecycle-sdk-pass.json'}
 files={name:(root/name).read_bytes() for name in sorted(tracked) if include(name)}
 if not files:raise SystemExit('empty_package')
+# Legacy verifier checks its original full checksum closure, including root docs.
+# These are historical policy fixtures; H1's own manifest/docs live under infra/ai-hub.
+for line in files['SHA256SUMS'].decode().splitlines():
+    sha,name=line.split('  ',1)
+    if name not in files or hashlib.sha256(files[name]).hexdigest()!=sha:raise SystemExit('legacy_closure_missing_or_changed:'+name)
+files['H1-START-HERE.md']=b'# GPT MAX H1 LAB deployment candidate\n\nStart with [H1 install, security boundaries and rollback](infra/ai-hub/README.md) and [actual test results](infra/ai-hub/TEST-RESULTS.md).\n\nRoot README/SHA256SUMS/source-manifest are unchanged historical policy fixtures required by legacy tests, not current production or H1 authority. PACKAGE-MANIFEST and infra/ai-hub/source-manifest identify this package. No production deployment or live provider is enabled.\n'
 # Screen against this mission's disposable credentials without printing any value.
 test_values=[]
 for private in Path('/tmp').glob('gptmax-h1-*private*/**/*'):
