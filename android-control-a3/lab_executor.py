@@ -21,6 +21,22 @@ class LabExecutor:
   # No transport/provider/shell arguments can come from the agent or request.
   p=subprocess.Popen([sys.executable,'-B',str(Path(__file__).resolve()),str(self.root),mid],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
   return p.pid
+ def execute(self,mid,hook=None,entry_timeout=5):
+  # A read-only status snapshot can briefly hold the canonical lock at startup.
+  # Wait only BEFORE the first runtime event; never retry a begun/unknown execution.
+  entered=False;deadline=time.monotonic()+entry_timeout
+  def boundary(event,state):
+   nonlocal entered
+   entered=True
+   if hook:hook(event,state)
+  r=self.runtime(mid,boundary)
+  try:
+   while True:
+    try:return r.run()
+    except IntegrityError as error:
+     if entered or str(error)!='executor_busy' or time.monotonic()>=deadline:raise
+     time.sleep(.025)
+  finally:r.close()
  def cancel(self,mid):
   atomic_json(self.root/mid/'run/cancel.request',{'origin':'LAB_OWNER_CANCEL'})
   r=self.runtime(mid)
@@ -59,6 +75,4 @@ if __name__=='__main__':
   if event in ('tool_intent','tool_observation','running','replanned'):
    atomic_json(executor.root/mid/'progress.json',executor.view(state))
    if event=='tool_observation':time.sleep(.08)
- r=executor.runtime(mid,hook)
- try:r.run()
- finally:r.close()
+ executor.execute(mid,hook)

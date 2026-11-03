@@ -1,0 +1,165 @@
+name: ${COMPOSE_PROJECT_NAME:-gptmax-h1-lab}
+x-app: &app
+  build:
+    context: ../..
+    dockerfile: infra/ai-hub/Dockerfile
+    network: none
+  image: gptmax-h1:lab
+  user: "10001:10001"
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: ["/tmp:rw,noexec,nosuid,size=32m,mode=1777"]
+  pids_limit: 80
+  mem_limit: 384m
+  cpus: 1.0
+  restart: unless-stopped
+  stop_grace_period: 150s
+  logging: &logs
+    driver: json-file
+    options: {max-size: "5m", max-file: "3"}
+  networks: [backend]
+  environment: &appenv
+    DB_PASSWORD_FILE: /run/secrets/db_app
+    STATE_ROOT: /state/tasks
+    AUTH_FILE: /run/secrets/hub_auth
+    REDIS_PASSWORD_FILE: /run/secrets/redis_auth
+    ALLOWED_ORIGIN: https://localhost:${HUB_PORT:-8443}
+    HTTP_PROXY: ""
+    HTTPS_PROXY: ""
+    ALL_PROXY: ""
+    http_proxy: ""
+    https_proxy: ""
+    all_proxy: ""
+    NO_PROXY: "*"
+    no_proxy: "*"
+  secrets: [db_app, hub_auth, redis_auth]
+  volumes: [runtime:/state]
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b
+    environment:
+      POSTGRES_DB: gptmax
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    secrets: [db_admin]
+    volumes: [postgres:/var/lib/postgresql/data]
+    networks: [backend]
+    shm_size: 128m
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 100
+    restart: unless-stopped
+    stop_grace_period: 60s
+    security_opt: [no-new-privileges:true]
+    logging: *logs
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U postgres -d gptmax"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7.4-alpine@sha256:8da19c7399dca900c6822a1cf30f9d2285585e2c4b457ff4095b0f4500054d3f
+    # No authoritative task, credential or owner data is stored here.
+    entrypoint: [/bin/sh, /redis-start.sh]
+    volumes: ["./scripts/redis-start.sh:/redis-start.sh:ro"]
+    secrets: [redis_auth]
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=8m,uid=10001,gid=10001"]
+    networks: [backend]
+    mem_limit: 64m
+    cpus: 0.25
+    pids_limit: 30
+    restart: unless-stopped
+    logging: *logs
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$(cat /run/secrets/redis_auth)" redis-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 2s
+      retries: 5
+  api:
+    <<: *app
+    stop_grace_period: 10s
+    depends_on: {postgres: {condition: service_healthy}}
+    healthcheck:
+      test: [CMD, python, -B, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/readyz',timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 3
+  worker:
+    <<: *app
+    profiles: [lab]
+    command: [python, -B, -m, hub.worker]
+    depends_on: {postgres: {condition: service_healthy}}
+    healthcheck:
+      test: [CMD, python, -B, -c, "import time,pathlib; p=pathlib.Path('/tmp/worker-heartbeat'); exit(0 if p.exists() and time.time()-p.stat().st_mtime<150 else 1)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+  migrate:
+    <<: *app
+    profiles: [ops]
+    command: [python, -B, -m, hub.db]
+    environment:
+      <<: *appenv
+      DB_ADMIN_PASSWORD_FILE: /run/secrets/db_admin
+    secrets: [db_app, db_admin]
+    restart: "no"
+  init-state:
+    <<: *app
+    profiles: [ops]
+    user: "0:0"
+    cap_add: [CHOWN]
+    command: [python, -B, -c, "import os; os.makedirs('/state/tasks',exist_ok=True); os.chown('/state',10001,10001); os.chown('/state/tasks',10001,10001); os.chown('/caddy',10001,10001)"]
+    secrets: []
+    volumes: [runtime:/state, caddy:/caddy]
+    network_mode: none
+    networks: !reset []
+    restart: "no"
+  ingress:
+    build: {context: ., dockerfile: Dockerfile.ingress, network: none}
+    image: gptmax-h1-ingress:lab
+    user: "10001:10001"
+    environment:
+      HTTP_PROXY: ""
+      HTTPS_PROXY: ""
+      ALL_PROXY: ""
+      http_proxy: ""
+      https_proxy: ""
+      all_proxy: ""
+      NO_PROXY: "*"
+      no_proxy: "*"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports: ["127.0.0.1:${HUB_PORT:-8443}:8443"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", caddy:/data]
+    tmpfs: ["/config:rw,nosuid,noexec,size=8m,uid=10001,gid=10001"]
+    networks: [backend, edge]
+    depends_on: [api]
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 50
+    restart: unless-stopped
+    logging: *logs
+    healthcheck:
+      test: [CMD, wget, -Y, "off", -q, -O, /dev/null, "http://127.0.0.1:8081/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+networks:
+  backend: {internal: true}
+  edge: {}
+volumes:
+  postgres: {}
+  runtime: {}
+  caddy: {}
+secrets:
+  db_app: {file: "${HUB_DB_PASSWORD_FILE:?set private app password path}"}
+  db_admin: {file: "${HUB_DB_ADMIN_PASSWORD_FILE:?set private admin password path}"}
+  hub_auth: {file: "${HUB_AUTH_FILE:?set private LAB principal config path}"}
+  redis_auth: {file: "${HUB_REDIS_PASSWORD_FILE:?set private Redis password path}"}
