@@ -1,0 +1,43 @@
+docker compose up -d --wait --wait-timeout 45 postgres redis
+ Network gptmax-h1-ci-c0044ad3_backend  Creating
+ Network gptmax-h1-ci-c0044ad3_backend  Created
+ Volume gptmax-h1-ci-c0044ad3_postgres  Creating
+ Volume gptmax-h1-ci-c0044ad3_postgres  Created
+ Container gptmax-h1-ci-c0044ad3-postgres-1  Creating
+ Container gptmax-h1-ci-c0044ad3-redis-1  Creating
+ Container gptmax-h1-ci-c0044ad3-redis-1  Created
+ Container gptmax-h1-ci-c0044ad3-postgres-1  Created
+ Container gptmax-h1-ci-c0044ad3-postgres-1  Starting
+ Container gptmax-h1-ci-c0044ad3-redis-1  Starting
+ Container gptmax-h1-ci-c0044ad3-postgres-1  Started
+ Container gptmax-h1-ci-c0044ad3-redis-1  Started
+ Container gptmax-h1-ci-c0044ad3-redis-1  Waiting
+ Container gptmax-h1-ci-c0044ad3-postgres-1  Waiting
+ Container gptmax-h1-ci-c0044ad3-postgres-1  Healthy
+ Container gptmax-h1-ci-c0044ad3-redis-1  Healthy
+docker compose run --rm init-state
+ Volume gptmax-h1-ci-c0044ad3_caddy  Creating
+ Volume gptmax-h1-ci-c0044ad3_caddy  Created
+ Volume gptmax-h1-ci-c0044ad3_runtime  Creating
+ Volume gptmax-h1-ci-c0044ad3_runtime  Created
+docker compose run --rm migrate
+docker compose up -d --wait --wait-timeout 45 api ingress
+ Network gptmax-h1-ci-c0044ad3_edge  Creating
+ Network gptmax-h1-ci-c0044ad3_edge  Created
+ Container gptmax-h1-ci-c0044ad3-postgres-1  Running
+ Container gptmax-h1-ci-c0044ad3-api-1  Creating
+ Container gptmax-h1-ci-c0044ad3-api-1  Created
+ Container gptmax-h1-ci-c0044ad3-ingress-1  Creating
+ Container gptmax-h1-ci-c0044ad3-ingress-1  Created
+ Container gptmax-h1-ci-c0044ad3-postgres-1  Waiting
+ Container gptmax-h1-ci-c0044ad3-postgres-1  Healthy
+ Container gptmax-h1-ci-c0044ad3-api-1  Starting
+ Container gptmax-h1-ci-c0044ad3-api-1  Started
+ Container gptmax-h1-ci-c0044ad3-ingress-1  Starting
+ Container gptmax-h1-ci-c0044ad3-ingress-1  Started
+ Container gptmax-h1-ci-c0044ad3-ingress-1  Waiting
+ Container gptmax-h1-ci-c0044ad3-postgres-1  Waiting
+ Container gptmax-h1-ci-c0044ad3-api-1  Waiting
+ Container gptmax-h1-ci-c0044ad3-postgres-1  Healthy
+ Container gptmax-h1-ci-c0044ad3-api-1  Healthy
+ Container gptmax-h1-ci-c0044ad3-ingress-1  Healthy

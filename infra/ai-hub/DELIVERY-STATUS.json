@@ -1,0 +1,46 @@
+{
+  "base": "186b3052a9bbf2050d907edbf46338507a69c9e7",
+  "runtime_code_commit": "5f2f8fcce98ae60ed057a78d4c174ba99bcef0e4",
+  "status": "LAB_DEPLOYMENT_KIT_PASS",
+  "production_ready": false,
+  "production_changed": false,
+  "agent_live_connected": false,
+  "protected_execution_ready": false,
+  "provider_calls": 0,
+  "new_paid_resources": 0,
+  "tests": {
+    "engine": 122,
+    "control": 36,
+    "sdk": 16,
+    "legacy_policy": 62,
+    "hub_unit": 9,
+    "hub_real_stack": 22,
+    "unique_total": 267,
+    "repeated_runs_counted_twice": false
+  },
+  "restore_drill": "PASS_EMPTY_NEW_PROJECT_AUTHORITY_FENCED",
+  "implemented_tested": [
+    "pinned_offline_container_build",
+    "localhost_verified_TLS",
+    "postgres_durable_queue",
+    "redis_optional_hint",
+    "canonical_runtime_fixture_execution",
+    "actor_project_ACL",
+    "explicit_lab_confirmation",
+    "source_revision_nonce_expiry_idempotency",
+    "cancel_fencing",
+    "crash_quarantine_no_replay",
+    "canonical_evidence_readback",
+    "scoped_metrics",
+    "quiesced_backup_empty_restore"
+  ],
+  "blocked": [
+    "canonical_complete_production_Core_source",
+    "independent_owner_witness_audit_acceptance",
+    "original_W5_committed_tail_root_cause",
+    "live_multi_provider_dispatch_and_durable_spend_reservation",
+    "public_ingress_production_identity",
+    "encrypted_offsite_backups_monitoring_operations",
+    "physical_Android_and_production_acceptance"
+  ]
+}

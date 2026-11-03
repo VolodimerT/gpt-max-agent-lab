@@ -1,0 +1,270 @@
+{
+  "mission": "68d8b4dd6b414d969b59fa8c53ecb35e",
+  "profile": "SYNTHETIC_LAB_ONLY",
+  "verification": "VERIFIED",
+  "usage": {
+    "calls": 16,
+    "seconds": 0.5598950830008107,
+    "context_bytes": 44261,
+    "cost_microusd": 0
+  },
+  "steps": [
+    {
+      "step": "repository",
+      "source": {
+        "uri": "fixture://VolodimerT/gpt-max-agent-lab/repository",
+        "format": "gptmax.a11.source.v1",
+        "sha256": "cc1d84cc517bf819d3079a9970c610534e9db3b1dfba16157763c2770bb70fba",
+        "profile": "contract_fixture",
+        "revision": "8a4755d029ea3e4f796e3f75c0ddf9cb509d1059177b9d01a2d28d61ec14fb9c",
+        "observed_at": "2026-11-03T18:53:35.135426+00:00",
+        "completeness": "COMPLETE"
+      },
+      "receipt": "71e77966c7f377199fda3018b74a6e83",
+      "operation": "github.repository.read"
+    },
+    {
+      "step": "open_prs",
+      "source": {
+        "uri": "fixture://VolodimerT/gpt-max-agent-lab/pull_requests",
+        "format": "gptmax.a11.source.v1",
+        "sha256": "505bb541569477de673ebbcadbe4bd5a99f717f8d40fe115a1ef534bb3516f58",
+        "profile": "contract_fixture",
+        "revision": "8ad1b682b5ce4e9024e8e0bcac43323b57039d64f466aa6a8145e89287d9c2a1",
+        "observed_at": "2026-11-03T18:53:35.200660+00:00",
+        "completeness": "COMPLETE"
+      },
+      "receipt": "4fdb1ab3b9e0f0f1c3335dffe5f16ad2",
+      "operation": "github.pull_requests.list"
+    },
+    {
+      "step": "pr1",
+      "source": {
+        "uri": "fixture://VolodimerT/gpt-max-agent-lab/pull_request",
+        "format": "gptmax.a11.source.v1",
+        "sha256": "f1df1b9e72365313a5a2369b38b72c81838fa3af826d8b8fe56b9d042b41a21f",
+        "profile": "contract_fixture",
+        "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observed_at": "2026-11-03T18:53:35.291996+00:00",
+        "completeness": "COMPLETE"
+      },
+      "receipt": "05db0d6a07f089881ca1eb8859c7d91f",
+      "operation": "github.pull_request.read"
+    },
+    {
+      "step": "pr1_ci",
+      "source": {
+        "uri": "fixture://VolodimerT/gpt-max-agent-lab/actions",
+        "format": "gptmax.a11.source.v1",
+        "sha256": "a78de8f6ee8236619d8479c2278e3d21d30e85cdb31d83f4748f66615b9ec154",
+        "profile": "contract_fixture",
+        "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observed_at": "2026-11-03T18:53:35.375598+00:00",
+        "completeness": "COMPLETE"
+      },
+      "receipt": "b282e22d9ea2bff340e8e9d3ec297e80",
+      "operation": "github.actions.status"
+    },
+    {
+      "step": "pr1_files",
+      "source": {
+        "uri": "fixture://VolodimerT/gpt-max-agent-lab/pull_request",
+        "format": "gptmax.a11.source.v1",
+        "sha256": "3ff8a6cbfa3e2ed6d0482fe1e53575322a95e01abb83c8bb75a507f3afff3763",
+        "profile": "contract_fixture",
+        "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observed_at": "2026-11-03T18:53:35.455574+00:00",
+        "completeness": "PARTIAL"
+      },
+      "receipt": "afee366c1fb048cff069cba9d8bc5ad7",
+      "operation": "github.pull_request.files"
+    },
+    {
+      "step": "pr2",
+      "source": {
+        "uri": "fixture://VolodimerT/gpt-max-agent-lab/pull_request",
+        "format": "gptmax.a11.source.v1",
+        "sha256": "751cfd5223fb1fa1901978c5f3f1c74a3b4f96f222bfc7934c19b7eb6f932211",
+        "profile": "contract_fixture",
+        "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "observed_at": "2026-11-03T18:53:35.608590+00:00",
+        "completeness": "COMPLETE"
+      },
+      "receipt": "999e1c86c79b54b3081bffd85a6c1541",
+      "operation": "github.pull_request.read"
+    },
+    {
+      "step": "pr2_ci",
+      "source": {
+        "uri": "fixture://VolodimerT/gpt-max-agent-lab/actions",
+        "format": "gptmax.a11.source.v1",
+        "sha256": "6ddae198a3534619ea7f203332f56f82791f66a8ee015ca3f929f33d8d5c4359",
+        "profile": "contract_fixture",
+        "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "observed_at": "2026-11-03T18:53:35.719059+00:00",
+        "completeness": "COMPLETE"
+      },
+      "receipt": "47b4e78ef00204274275460afb5e7382",
+      "operation": "github.actions.status"
+    },
+    {
+      "step": "pr2_files",
+      "source": {
+        "uri": "fixture://VolodimerT/gpt-max-agent-lab/pull_request",
+        "format": "gptmax.a11.source.v1",
+        "sha256": "c491928c83362ef618a17f60fafc092879472f952ac442cfc8a5fe16e7d4fcc3",
+        "profile": "contract_fixture",
+        "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "observed_at": "2026-11-03T18:53:35.844270+00:00",
+        "completeness": "PARTIAL"
+      },
+      "receipt": "9777446a48a7a55ba6b99cdca8c702a0",
+      "operation": "github.pull_request.files"
+    },
+    {
+      "step": "pr_inventory",
+      "source": {
+        "uri": "fixture://VolodimerT/gpt-max-agent-lab/branches",
+        "format": "gptmax.a11.source.v1",
+        "sha256": "4eee18e703b918ba75c56b2517bdf7fbce8014ec3965071f4a7690c61d7373a5",
+        "profile": "contract_fixture",
+        "revision": "b5234e4cae222fffba9f3088e00c837501801bfd8b6b5d8247aea99af13170be",
+        "observed_at": "2026-11-03T18:53:36.044540+00:00",
+        "completeness": "COMPLETE"
+      },
+      "receipt": "4026d2bc4b6b2cc0e4671a2dbbf056d7",
+      "operation": "github.branches.list"
+    },
+    {
+      "step": "pr1_files_source0",
+      "source": {
+        "uri": "fixture://VolodimerT/gpt-max-agent-lab/source",
+        "format": "gptmax.a11.source.v1",
+        "sha256": "b3253626df801ea485a49e5da24e12cc34ee201747e9a49f3ef69ade972cc4fb",
+        "profile": "contract_fixture",
+        "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observed_at": "2026-11-03T18:53:36.201510+00:00",
+        "completeness": "COMPLETE"
+      },
+      "receipt": "0b353007568993422ad688a9268d8667",
+      "operation": "github.source.read"
+    },
+    {
+      "step": "pr1_files_head",
+      "source": {
+        "uri": "fixture://VolodimerT/gpt-max-agent-lab/pull_request",
+        "format": "gptmax.a11.source.v1",
+        "sha256": "b82687be687263adedf3a58cc3d418319076c0975f35d32656ca4008991703d1",
+        "profile": "contract_fixture",
+        "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observed_at": "2026-11-03T18:53:36.354391+00:00",
+        "completeness": "COMPLETE"
+      },
+      "receipt": "25c7a925d58f5a6c70c88dda174748a9",
+      "operation": "github.pull_request.read"
+    },
+    {
+      "step": "pr2_files_source0",
+      "source": {
+        "uri": "fixture://VolodimerT/gpt-max-agent-lab/source",
+        "format": "gptmax.a11.source.v1",
+        "sha256": "4e26b72c35204e64a4e32ec7f7da8370180932e28b973908da702c7a79d518f3",
+        "profile": "contract_fixture",
+        "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "observed_at": "2026-11-03T18:53:36.562780+00:00",
+        "completeness": "COMPLETE"
+      },
+      "receipt": "28dbbd0cbdbeb9964688ff39233df4a1",
+      "operation": "github.source.read"
+    },
+    {
+      "step": "pr2_files_head",
+      "source": {
+        "uri": "fixture://VolodimerT/gpt-max-agent-lab/pull_request",
+        "format": "gptmax.a11.source.v1",
+        "sha256": "e5d5a49593b1221c11881a80f054cf3e8f70bd41a43511a397bc402f81656bb1",
+        "profile": "contract_fixture",
+        "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "observed_at": "2026-11-03T18:53:36.735753+00:00",
+        "completeness": "COMPLETE"
+      },
+      "receipt": "94c9305dcfd40c5cb9f66f3c9fcfc97d",
+      "operation": "github.pull_request.read"
+    },
+    {
+      "step": "final_head0",
+      "source": {
+        "uri": "fixture://VolodimerT/gpt-max-agent-lab/pull_request",
+        "format": "gptmax.a11.source.v1",
+        "sha256": "8ad11925ea9a740b450256c7571653cc0cc2e14ac080e3a6f8408b6fd580318a",
+        "profile": "contract_fixture",
+        "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observed_at": "2026-11-03T18:53:36.991863+00:00",
+        "completeness": "COMPLETE"
+      },
+      "receipt": "a62d66c94aa9224e62972048af02eb92",
+      "operation": "github.pull_request.read"
+    },
+    {
+      "step": "final_head1",
+      "source": {
+        "uri": "fixture://VolodimerT/gpt-max-agent-lab/pull_request",
+        "format": "gptmax.a11.source.v1",
+        "sha256": "7feb62456a059529d7dbcb7e540af9a5893ff66c97892b689c63f3e1dfa19490",
+        "profile": "contract_fixture",
+        "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "observed_at": "2026-11-03T18:53:37.197735+00:00",
+        "completeness": "COMPLETE"
+      },
+      "receipt": "8a90627d0efb91f120ea473d6c9de478",
+      "operation": "github.pull_request.read"
+    },
+    {
+      "step": "report",
+      "source": {
+        "uri": "local://evidence/reports/727ff0d7efbd96fb1329624109b1e81c.json",
+        "format": "gptmax.a11.source.v1",
+        "sha256": "f4a8689fddb5ceee93528d9498018d3dd8400361c965dc673d271c8e9107947f",
+        "profile": "local_evidence",
+        "revision": "9928efc09f54cd4fc17cb056c34a824395e4c7b4dc6b6c8ed40d097960955c49",
+        "observed_at": "2026-11-03T18:53:37.505789+00:00",
+        "completeness": "COMPLETE"
+      },
+      "receipt": "727ff0d7efbd96fb1329624109b1e81c",
+      "operation": "evidence.write"
+    }
+  ],
+  "audit": [
+    {
+      "seq": 3,
+      "event": "planned",
+      "revision": 2,
+      "created_at": "2026-11-03 18:53:32.994823+00"
+    },
+    {
+      "seq": 4,
+      "event": "approve",
+      "revision": 3,
+      "created_at": "2026-11-03 18:53:33.013133+00"
+    },
+    {
+      "seq": 5,
+      "event": "run",
+      "revision": 4,
+      "created_at": "2026-11-03 18:53:33.046798+00"
+    },
+    {
+      "seq": 6,
+      "event": "claimed",
+      "revision": 5,
+      "created_at": "2026-11-03 18:53:35.073745+00"
+    },
+    {
+      "seq": 7,
+      "event": "canonical_result",
+      "revision": 6,
+      "created_at": "2026-11-03 18:53:38.368631+00"
+    }
+  ],
+  "protected_execution_ready": false
+}

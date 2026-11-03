@@ -1,0 +1,27 @@
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.38kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile.ingress
+#2 transferring dockerfile: 423B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/caddy:2-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/caddy:2-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5
+#4 DONE 0.0s
+
+#5 [2/2] RUN setcap -r /usr/bin/caddy
+#5 DONE 0.1s
+
+#6 exporting to image
+#6 exporting layers
+#6 exporting layers 0.4s done
+#6 writing image sha256:e21701bbb531f7c299da4461be19cefe290263579db3e4343daf3fac9467ba54 done
+#6 naming to docker.io/library/gptmax-h1-ingress:lab done
+#6 DONE 0.4s
+
+#7 resolving provenance for metadata file
+#7 DONE 0.0s
+ gptmax-h1-ingress:lab  Built

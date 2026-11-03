@@ -1,0 +1,710 @@
+[
+  {
+    "args": [
+      "exec",
+      "-T",
+      "ingress",
+      "cat",
+      "/data/caddy/pki/authorities/local/root.crt"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.137,
+    "log": "command-000.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.101,
+    "log": "command-001.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.116,
+    "log": "command-002.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.105,
+    "log": "command-003.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "up",
+      "-d",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 2.832,
+    "log": "command-004.log"
+  },
+  {
+    "args": [
+      "exec",
+      "-T",
+      "postgres",
+      "sh",
+      "-ec",
+      "PGPASSWORD=\"$(cat /run/secrets/db_admin)\" psql -U postgres -d gptmax -At -v ON_ERROR_STOP=1 -c \"$1\"",
+      "qa",
+      "SELECT count(*) FROM hub.audit WHERE job_id='5c7996e3d11f49099d5bcb3f9be046c7' AND event='claimed'"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.133,
+    "log": "command-005.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.378,
+    "log": "command-006.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.106,
+    "log": "command-007.log"
+  },
+  {
+    "args": [
+      "exec",
+      "-T",
+      "postgres",
+      "sh",
+      "-ec",
+      "PGPASSWORD=\"$(cat /run/secrets/db_admin)\" psql -U postgres -d gptmax -At -v ON_ERROR_STOP=1 -c \"$1\"",
+      "qa",
+      "ALTER TABLE hub.jobs DISABLE TRIGGER job_identity; UPDATE hub.jobs SET source_pin='0000000000000000000000000000000000000000000000000000000000000000' WHERE id='bd39e27f3ced4f7a9a162509bb9dfd4f'; ALTER TABLE hub.jobs ENABLE TRIGGER job_identity"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.116,
+    "log": "command-008.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.089,
+    "log": "command-009.log"
+  },
+  {
+    "args": [
+      "exec",
+      "-T",
+      "postgres",
+      "sh",
+      "-ec",
+      "PGPASSWORD=\"$(cat /run/secrets/db_admin)\" psql -U postgres -d gptmax -At -v ON_ERROR_STOP=1 -c \"$1\"",
+      "qa",
+      "SELECT count(*) FROM hub.jobs"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.132,
+    "log": "command-010.log"
+  },
+  {
+    "args": [
+      "exec",
+      "-T",
+      "postgres",
+      "sh",
+      "-ec",
+      "PGPASSWORD=\"$(cat /run/secrets/db_admin)\" psql -U postgres -d gptmax -At -v ON_ERROR_STOP=1 -c \"$1\"",
+      "qa",
+      "SELECT count(*) FROM hub.jobs"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.123,
+    "log": "command-011.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.102,
+    "log": "command-012.log"
+  },
+  {
+    "args": [
+      "stop",
+      "redis"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.259,
+    "log": "command-013.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "up",
+      "-d",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.691,
+    "log": "command-014.log"
+  },
+  {
+    "args": [
+      "up",
+      "-d",
+      "--wait",
+      "redis"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 5.71,
+    "log": "command-015.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.203,
+    "log": "command-016.log"
+  },
+  {
+    "args": [
+      "stop",
+      "postgres"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.201,
+    "log": "command-017.log"
+  },
+  {
+    "args": [
+      "up",
+      "-d",
+      "--wait",
+      "postgres"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 3.72,
+    "log": "command-018.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.082,
+    "log": "command-019.log"
+  },
+  {
+    "args": [
+      "run",
+      "--rm",
+      "--no-deps",
+      "-T",
+      "api",
+      "python",
+      "-B",
+      "-c",
+      "from hub.service import Hub; import os; j=Hub().claim(\"fault-process\"); os._exit(87 if j else 88)"
+    ],
+    "exit_code": 87,
+    "duration_seconds": 3.056,
+    "log": "command-020.log"
+  },
+  {
+    "args": [
+      "exec",
+      "-T",
+      "postgres",
+      "sh",
+      "-ec",
+      "PGPASSWORD=\"$(cat /run/secrets/db_admin)\" psql -U postgres -d gptmax -At -v ON_ERROR_STOP=1 -c \"$1\"",
+      "qa",
+      "UPDATE hub.jobs SET lease_until=now()-interval '1 second' WHERE id='d87f799bf4d94e77aba0b9d5bfba9b4b'"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.148,
+    "log": "command-021.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "up",
+      "-d",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.724,
+    "log": "command-022.log"
+  },
+  {
+    "args": [
+      "exec",
+      "-T",
+      "postgres",
+      "sh",
+      "-ec",
+      "PGPASSWORD=\"$(cat /run/secrets/db_admin)\" psql -U postgres -d gptmax -At -v ON_ERROR_STOP=1 -c \"$1\"",
+      "qa",
+      "SELECT count(*) FROM hub.audit WHERE job_id='d87f799bf4d94e77aba0b9d5bfba9b4b' AND event='claimed'"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.114,
+    "log": "command-023.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.483,
+    "log": "command-024.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "up",
+      "-d",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.723,
+    "log": "command-025.log"
+  },
+  {
+    "args": [
+      "exec",
+      "-T",
+      "postgres",
+      "sh",
+      "-ec",
+      "PGPASSWORD=\"$(cat /run/secrets/db_admin)\" psql -U postgres -d gptmax -At -v ON_ERROR_STOP=1 -c \"$1\"",
+      "qa",
+      "SELECT count(*) FROM hub.audit WHERE job_id='2fd206536ca64a5d88360bd7b3bdef37' AND event='claimed'"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.14,
+    "log": "command-026.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.289,
+    "log": "command-027.log"
+  },
+  {
+    "args": [
+      "run",
+      "--rm",
+      "--no-deps",
+      "-T",
+      "api",
+      "python",
+      "-B",
+      "-c",
+      "from hub.db import connect; d=connect(); d.execute(\"DELETE FROM hub.audit\")"
+    ],
+    "exit_code": 1,
+    "duration_seconds": 2.478,
+    "log": "command-028.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.083,
+    "log": "command-029.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "up",
+      "-d",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.702,
+    "log": "command-030.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.284,
+    "log": "command-031.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "up",
+      "-d",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.687,
+    "log": "command-032.log"
+  },
+  {
+    "args": [
+      "exec",
+      "-T",
+      "postgres",
+      "sh",
+      "-ec",
+      "PGPASSWORD=\"$(cat /run/secrets/db_admin)\" psql -U postgres -d gptmax -At -v ON_ERROR_STOP=1 -c \"$1\"",
+      "qa",
+      "SELECT state FROM hub.jobs WHERE id='fd38042130f64418b9cafd696ec8be98'"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.145,
+    "log": "command-033.log"
+  },
+  {
+    "args": [
+      "exec",
+      "-T",
+      "postgres",
+      "sh",
+      "-ec",
+      "PGPASSWORD=\"$(cat /run/secrets/db_admin)\" psql -U postgres -d gptmax -At -v ON_ERROR_STOP=1 -c \"$1\"",
+      "qa",
+      "SELECT state FROM hub.jobs WHERE id='fd38042130f64418b9cafd696ec8be98'"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.134,
+    "log": "command-034.log"
+  },
+  {
+    "args": [
+      "exec",
+      "-T",
+      "postgres",
+      "sh",
+      "-ec",
+      "PGPASSWORD=\"$(cat /run/secrets/db_admin)\" psql -U postgres -d gptmax -At -v ON_ERROR_STOP=1 -c \"$1\"",
+      "qa",
+      "SELECT state FROM hub.jobs WHERE id='fd38042130f64418b9cafd696ec8be98'"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.184,
+    "log": "command-035.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.335,
+    "log": "command-036.log"
+  },
+  {
+    "args": [
+      "restart",
+      "api"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.296,
+    "log": "command-037.log"
+  },
+  {
+    "args": [
+      "up",
+      "-d",
+      "--wait",
+      "api"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 5.631,
+    "log": "command-038.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.098,
+    "log": "command-039.log"
+  },
+  {
+    "args": [
+      "run",
+      "--rm",
+      "--no-deps",
+      "-T",
+      "api",
+      "python",
+      "-B",
+      "-c",
+      "from hub.policy import provider_call; from a1.contracts import Denied\nfor p in (\"openai\",\"anthropic\"):\n try: provider_call(p)\n except Denied as e: print(str(e))\n try: provider_call(p,cost_microusd=1)\n except Denied as e: print(str(e))"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 2.007,
+    "log": "command-040.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.089,
+    "log": "command-041.log"
+  },
+  {
+    "args": [
+      "run",
+      "--rm",
+      "--no-deps",
+      "-T",
+      "api",
+      "python",
+      "-B",
+      "-c",
+      "from hub.db import connect\nwith connect() as d: d.execute(\"UPDATE hub.jobs SET goal=%s WHERE id=%s\",(\"Review changed repository\",\"2416c52c436f40fab49b3055080c7dca\"))"
+    ],
+    "exit_code": 1,
+    "duration_seconds": 1.367,
+    "log": "command-042.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.092,
+    "log": "command-043.log"
+  },
+  {
+    "args": [
+      "run",
+      "--rm",
+      "--no-deps",
+      "-T",
+      "api",
+      "python",
+      "-B",
+      "-c",
+      "from hub.service import Hub; h=Hub(); j=h.claim(\"cancel-window\"); exit(0 if j else 1)"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 2.404,
+    "log": "command-044.log"
+  },
+  {
+    "args": [
+      "run",
+      "--rm",
+      "--no-deps",
+      "-T",
+      "api",
+      "python",
+      "-B",
+      "-c",
+      "from hub.service import Hub; from hub.db import connect\nwith connect() as d: j=d.execute(\"SELECT * FROM hub.jobs WHERE id=%s\",(\"82da5bd3079d4c18bc8b92efc9d8ed82\",)).fetchone()\nHub().execute(j)"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 1.638,
+    "log": "command-045.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.084,
+    "log": "command-046.log"
+  },
+  {
+    "args": [
+      "run",
+      "--rm",
+      "--no-deps",
+      "-T",
+      "api",
+      "python",
+      "-B",
+      "-c",
+      "from hub.service import Hub; import os; j=Hub().claim(\"cancel-recovery-fault\"); os._exit(87 if j else 88)"
+    ],
+    "exit_code": 87,
+    "duration_seconds": 2.626,
+    "log": "command-047.log"
+  },
+  {
+    "args": [
+      "exec",
+      "-T",
+      "postgres",
+      "sh",
+      "-ec",
+      "PGPASSWORD=\"$(cat /run/secrets/db_admin)\" psql -U postgres -d gptmax -At -v ON_ERROR_STOP=1 -c \"$1\"",
+      "qa",
+      "UPDATE hub.jobs SET lease_until=now()-interval '1 second' WHERE id='21ca140499344f7f91febf06ff2f7f41'"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.11,
+    "log": "command-048.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "up",
+      "-d",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.705,
+    "log": "command-049.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.207,
+    "log": "command-050.log"
+  },
+  {
+    "args": [
+      "exec",
+      "-T",
+      "postgres",
+      "sh",
+      "-ec",
+      "PGPASSWORD=\"$(cat /run/secrets/db_admin)\" psql -U postgres -d gptmax -At -v ON_ERROR_STOP=1 -c \"$1\"",
+      "qa",
+      "ALTER TABLE hub.jobs DISABLE TRIGGER job_identity; UPDATE hub.jobs SET adapter_pin='0000000000000000000000000000000000000000000000000000000000000000' WHERE id='ebfeb367d1374f088d47a36d8bba77ea'; ALTER TABLE hub.jobs ENABLE TRIGGER job_identity"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.108,
+    "log": "command-051.log"
+  },
+  {
+    "args": [
+      "--profile",
+      "lab",
+      "stop",
+      "-t",
+      "3",
+      "worker"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 0.083,
+    "log": "command-052.log"
+  }
+]

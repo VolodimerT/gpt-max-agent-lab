@@ -1,0 +1,7 @@
+ Container gptmax-h1-final-postgres-1  Running
+ Container gptmax-h1-final-worker-1  Recreate
+ Container gptmax-h1-final-worker-1  Recreated
+ Container gptmax-h1-final-postgres-1  Waiting
+ Container gptmax-h1-final-postgres-1  Healthy
+ Container gptmax-h1-final-worker-1  Starting
+ Container gptmax-h1-final-worker-1  Started

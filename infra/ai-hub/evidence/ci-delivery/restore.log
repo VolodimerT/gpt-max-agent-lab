@@ -1,0 +1,1 @@
+PASS: quiesced PostgreSQL+canonical state backup, empty restore, evidence integrity, approval invalidation, spent identity and overwrite refusal

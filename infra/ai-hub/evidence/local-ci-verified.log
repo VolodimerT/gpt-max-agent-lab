@@ -1,0 +1,2 @@
+Created isolated LAB config; no owner grants, provider keys or production authority.
+Local CI passed. Synthetic backup/private volumes remain for inspection; no automatic deletion or worker restart.

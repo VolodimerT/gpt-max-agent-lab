@@ -1,0 +1,5 @@
+ Container gptmax-h1-ci-255946f7-postgres-1  Running
+ Container gptmax-h1-ci-255946f7-postgres-1  Waiting
+ Container gptmax-h1-ci-255946f7-postgres-1  Healthy
+ Container gptmax-h1-ci-255946f7-worker-1  Starting
+ Container gptmax-h1-ci-255946f7-worker-1  Started

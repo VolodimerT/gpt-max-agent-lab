@@ -1,0 +1,417 @@
+test_01_tls_health_readiness_and_auth (__main__.StackQA.test_01_tls_health_readiness_and_auth) ... ERROR
+test_02_csrf_origin_and_default_off (__main__.StackQA.test_02_csrf_origin_and_default_off) ... ERROR
+test_03_duplicate_create_concurrent_and_conflict (__main__.StackQA.test_03_duplicate_create_concurrent_and_conflict) ... ERROR
+test_04_end_to_end_and_duplicate_run (__main__.StackQA.test_04_end_to_end_and_duplicate_run) ... ERROR
+test_05_approval_expiry_and_stale_revision (__main__.StackQA.test_05_approval_expiry_and_stale_revision) ... ERROR
+test_06_cancel_source_drift_and_repeat (__main__.StackQA.test_06_cancel_source_drift_and_repeat) ... ERROR
+test_07_secret_rejected_before_database_write (__main__.StackQA.test_07_secret_rejected_before_database_write) ... ERROR
+test_08_redis_outage_does_not_lose_work (__main__.StackQA.test_08_redis_outage_does_not_lose_work) ... ERROR
+test_09_database_outage_readiness_and_writes_fail_closed (__main__.StackQA.test_09_database_outage_readiness_and_writes_fail_closed) ... ERROR
+test_10_crash_after_claim_never_replays (__main__.StackQA.test_10_crash_after_claim_never_replays) ... ERROR
+test_11_cross_actor_and_cancellation_queue (__main__.StackQA.test_11_cross_actor_and_cancellation_queue) ... ERROR
+test_12_database_role_cannot_modify_audit (__main__.StackQA.test_12_database_role_cannot_modify_audit) ... ok
+test_13_expired_queued_approval_denied_by_worker (__main__.StackQA.test_13_expired_queued_approval_denied_by_worker) ... ERROR
+test_14_revoked_actor_before_claim (__main__.StackQA.test_14_revoked_actor_before_claim) ... ERROR
+test_15_refresh_after_api_recreation (__main__.StackQA.test_15_refresh_after_api_recreation) ... ERROR
+test_16_provider_disconnect_and_zero_cost_budget (__main__.StackQA.test_16_provider_disconnect_and_zero_cost_budget) ... ok
+test_17_app_cannot_rewrite_intent (__main__.StackQA.test_17_app_cannot_rewrite_intent) ... ERROR
+
+======================================================================
+ERROR: test_01_tls_health_readiness_and_auth (__main__.StackQA.test_01_tls_health_readiness_and_auth)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 84, in test_01_tls_health_readiness_and_auth
+    self.assertEqual(self.request('/healthz')[0],200)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 56, in request
+    except urllib.error.HTTPError as error:return error.code,json.load(error)
+                                                             ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_02_csrf_origin_and_default_off (__main__.StackQA.test_02_csrf_origin_and_default_off)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 91, in test_02_csrf_origin_and_default_off
+    self.assertEqual(self.request('/v1/projects/lab/missions',body,headers={'X-Hub-Intent':'0'})[0],403)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 56, in request
+    except urllib.error.HTTPError as error:return error.code,json.load(error)
+                                                             ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_03_duplicate_create_concurrent_and_conflict (__main__.StackQA.test_03_duplicate_create_concurrent_and_conflict)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 100, in test_03_duplicate_create_concurrent_and_conflict
+    jobs=list(pool.map(lambda _:self.create(key),range(4)))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 100, in <lambda>
+    jobs=list(pool.map(lambda _:self.create(key),range(4)))
+                                ^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 58, in create
+    code,job=self.request('/v1/projects/lab/missions',{'goal':'Review GitHub repository PR and CI','profile':'SYNTHETIC_LAB'},key=key)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 56, in request
+    except urllib.error.HTTPError as error:return error.code,json.load(error)
+                                                             ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_04_end_to_end_and_duplicate_run (__main__.StackQA.test_04_end_to_end_and_duplicate_run)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 105, in test_04_end_to_end_and_duplicate_run
+    job,nonce=self.approve(self.create());key=uuid.uuid4().hex
+                           ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 58, in create
+    code,job=self.request('/v1/projects/lab/missions',{'goal':'Review GitHub repository PR and CI','profile':'SYNTHETIC_LAB'},key=key)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 56, in request
+    except urllib.error.HTTPError as error:return error.code,json.load(error)
+                                                             ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_05_approval_expiry_and_stale_revision (__main__.StackQA.test_05_approval_expiry_and_stale_revision)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 117, in test_05_approval_expiry_and_stale_revision
+    original=self.create();job,nonce=self.approve(original,1)
+             ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 58, in create
+    code,job=self.request('/v1/projects/lab/missions',{'goal':'Review GitHub repository PR and CI','profile':'SYNTHETIC_LAB'},key=key)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 56, in request
+    except urllib.error.HTTPError as error:return error.code,json.load(error)
+                                                             ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_06_cancel_source_drift_and_repeat (__main__.StackQA.test_06_cancel_source_drift_and_repeat)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 123, in test_06_cancel_source_drift_and_repeat
+    job=self.create()
+        ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 58, in create
+    code,job=self.request('/v1/projects/lab/missions',{'goal':'Review GitHub repository PR and CI','profile':'SYNTHETIC_LAB'},key=key)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 56, in request
+    except urllib.error.HTTPError as error:return error.code,json.load(error)
+                                                             ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_07_secret_rejected_before_database_write (__main__.StackQA.test_07_secret_rejected_before_database_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 134, in test_07_secret_rejected_before_database_write
+    code,_=self.request('/v1/projects/lab/missions',{'goal':'Review repository '+secret,'profile':'SYNTHETIC_LAB'})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 56, in request
+    except urllib.error.HTTPError as error:return error.code,json.load(error)
+                                                             ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_08_redis_outage_does_not_lose_work (__main__.StackQA.test_08_redis_outage_does_not_lose_work)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 139, in test_08_redis_outage_does_not_lose_work
+    job,nonce=self.approve(self.create());self.enqueue(job,nonce)
+                           ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 58, in create
+    code,job=self.request('/v1/projects/lab/missions',{'goal':'Review GitHub repository PR and CI','profile':'SYNTHETIC_LAB'},key=key)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 56, in request
+    except urllib.error.HTTPError as error:return error.code,json.load(error)
+                                                             ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_09_database_outage_readiness_and_writes_fail_closed (__main__.StackQA.test_09_database_outage_readiness_and_writes_fail_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 146, in test_09_database_outage_readiness_and_writes_fail_closed
+    self.assertEqual(self.request('/readyz')[0],503)
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 56, in request
+    except urllib.error.HTTPError as error:return error.code,json.load(error)
+                                                             ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_10_crash_after_claim_never_replays (__main__.StackQA.test_10_crash_after_claim_never_replays)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 151, in test_10_crash_after_claim_never_replays
+    job,nonce=self.approve(self.create());self.enqueue(job,nonce)
+                           ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 58, in create
+    code,job=self.request('/v1/projects/lab/missions',{'goal':'Review GitHub repository PR and CI','profile':'SYNTHETIC_LAB'},key=key)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 56, in request
+    except urllib.error.HTTPError as error:return error.code,json.load(error)
+                                                             ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_11_cross_actor_and_cancellation_queue (__main__.StackQA.test_11_cross_actor_and_cancellation_queue)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 160, in test_11_cross_actor_and_cancellation_queue
+    job,nonce=self.approve(self.create());queued=self.enqueue(job,nonce)
+                           ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 58, in create
+    code,job=self.request('/v1/projects/lab/missions',{'goal':'Review GitHub repository PR and CI','profile':'SYNTHETIC_LAB'},key=key)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 56, in request
+    except urllib.error.HTTPError as error:return error.code,json.load(error)
+                                                             ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_13_expired_queued_approval_denied_by_worker (__main__.StackQA.test_13_expired_queued_approval_denied_by_worker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 173, in test_13_expired_queued_approval_denied_by_worker
+    job,nonce=self.approve(self.create(),1);self.enqueue(job,nonce)
+                           ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 58, in create
+    code,job=self.request('/v1/projects/lab/missions',{'goal':'Review GitHub repository PR and CI','profile':'SYNTHETIC_LAB'},key=key)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 56, in request
+    except urllib.error.HTTPError as error:return error.code,json.load(error)
+                                                             ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_14_revoked_actor_before_claim (__main__.StackQA.test_14_revoked_actor_before_claim)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 178, in test_14_revoked_actor_before_claim
+    job,nonce=self.approve(self.create());self.enqueue(job,nonce)
+                           ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 58, in create
+    code,job=self.request('/v1/projects/lab/missions',{'goal':'Review GitHub repository PR and CI','profile':'SYNTHETIC_LAB'},key=key)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 56, in request
+    except urllib.error.HTTPError as error:return error.code,json.load(error)
+                                                             ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_15_refresh_after_api_recreation (__main__.StackQA.test_15_refresh_after_api_recreation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 191, in test_15_refresh_after_api_recreation
+    job=self.create()
+        ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 58, in create
+    code,job=self.request('/v1/projects/lab/missions',{'goal':'Review GitHub repository PR and CI','profile':'SYNTHETIC_LAB'},key=key)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 56, in request
+    except urllib.error.HTTPError as error:return error.code,json.load(error)
+                                                             ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_17_app_cannot_rewrite_intent (__main__.StackQA.test_17_app_cannot_rewrite_intent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 201, in test_17_app_cannot_rewrite_intent
+    job=self.create()
+        ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 58, in create
+    code,job=self.request('/v1/projects/lab/missions',{'goal':'Review GitHub repository PR and CI','profile':'SYNTHETIC_LAB'},key=key)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/stack_qa.py", line 56, in request
+    except urllib.error.HTTPError as error:return error.code,json.load(error)
+                                                             ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+----------------------------------------------------------------------
+Ran 17 tests in 14.909s
+
+FAILED (errors=15)

@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/restore_drill.py", line 38, in <module>
+    script('restore.sh',[str(backup),'--empty-lab-target'],env)
+  File "/workspace/gpt-max-h1-2026-11-03/infra/ai-hub/tests/restore_drill.py", line 28, in script
+    if result.returncode:raise RuntimeError(name+' exit '+str(result.returncode))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: restore.sh exit 1

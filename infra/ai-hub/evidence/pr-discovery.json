@@ -1,0 +1,122 @@
+[
+  {
+    "number": 22,
+    "title": "GPT MAX — C5 Working LAB Agent & Trusted GET",
+    "head": "lab/a4-unified-w3-fixes",
+    "head_sha": "186b3052a9bbf2050d907edbf46338507a69c9e7",
+    "state": "open",
+    "draft": true
+  },
+  {
+    "number": 21,
+    "title": "GPT MAX — A3 Android Agent Control",
+    "head": "lab/a3-android-agent-control",
+    "head_sha": "de4b2682410d4f17b4c4f03e48f582e7e05b4918",
+    "state": "open",
+    "draft": true
+  },
+  {
+    "number": 20,
+    "title": "GPT MAX: bind approved Langfuse configuration to client",
+    "head": "lab/langfuse-config-binding-20261101",
+    "head_sha": "ca521f023fcf2db0b5bce0c999f9b2ba5a675083",
+    "state": "open",
+    "draft": true
+  },
+  {
+    "number": 19,
+    "title": "GPT MAX Lab — Langfuse metadata-only observability (disabled by default)",
+    "head": "lab/langfuse-metadata-only-20261030",
+    "head_sha": "fc76b67da6dd8364009fa44fa0e86f0f4bbad46f",
+    "state": "open",
+    "draft": true
+  },
+  {
+    "number": 18,
+    "title": "GPT MAX — A2 Trusted GitHub Tools",
+    "head": "lab/a2-trusted-github-tools",
+    "head_sha": "59e84cef19cc805be588cf67873ffb00ad90f55f",
+    "state": "open",
+    "draft": true
+  },
+  {
+    "number": 17,
+    "title": "GPT MAX — A1.1 Canonical Agent Engine",
+    "head": "lab/a11-canonical-agent-engine",
+    "head_sha": "c085dea86ff38e70b813d7c4b39d2e9be981a02a",
+    "state": "open",
+    "draft": true
+  },
+  {
+    "number": 16,
+    "title": "GPT MAX — P0.7 Core Integration Readiness",
+    "head": "lab/p07-core-integration-readiness",
+    "head_sha": "8f159da6c15849a0ca290e0e5b2773d8a0a40f54",
+    "state": "open",
+    "draft": true
+  },
+  {
+    "number": 15,
+    "title": "GPT MAX — A1 Functional Agent Runtime",
+    "head": "lab/agent-engine-a1",
+    "head_sha": "c4040a9a254c46f8f782ed33182a05ee0040de85",
+    "state": "open",
+    "draft": true
+  },
+  {
+    "number": 14,
+    "title": "GPT MAX — Agent Engine A1: Planning, Tool Loop and Durable Execution",
+    "head": "lab/agent-engine-a1-20261029-fe994e6",
+    "head_sha": "0ec4e65bcbffd36ddf6b05df379c30b4d458af44",
+    "state": "open",
+    "draft": true
+  },
+  {
+    "number": 13,
+    "title": "P0.6: fix replacement guards, safe history scanning and owner authorization defaults",
+    "head": "lab/p06-claude-security-fixes",
+    "head_sha": "fe994e698fe508b99eb9cb24e144d5d4ff5bdafc",
+    "state": "open",
+    "draft": true
+  },
+  {
+    "number": 12,
+    "title": "Fixture-only SDK Broker P0 harness compatibility with Core eafd75c",
+    "head": "lab/sdk-broker-p0-core-eafd75c-compat",
+    "head_sha": "a51d4d0136b9dd147fbde2b36f1ddb7256cf3d8e",
+    "state": "open",
+    "draft": true
+  },
+  {
+    "number": 11,
+    "title": "P0: isolate SDK owner approval and add audit, continuity and data-retention guards",
+    "head": "lab/p0-security-remediation",
+    "head_sha": "6752f88364a8719c3ca9532b5682211b8279992b",
+    "state": "open",
+    "draft": true
+  },
+  {
+    "number": 10,
+    "title": "Prepare gated SDK Broker v2 smoke and independent run evidence verification",
+    "head": "lab/sdk-broker-v2-smoke",
+    "head_sha": "e8e26c6d70f92e2b8743233f18efad7c580c8f6e",
+    "state": "closed",
+    "draft": false
+  },
+  {
+    "number": 9,
+    "title": "Prepare default-off SDK Broker v2 capabilities and signed transcript receipts",
+    "head": "lab/sdk-broker-v2",
+    "head_sha": "abe04e0b5ff5c8e2e844c52ef64d497092d4721d",
+    "state": "closed",
+    "draft": false
+  },
+  {
+    "number": 8,
+    "title": "Prepare independent GitHub job evidence verification for protected SDK transport",
+    "head": "lab/sdk-transport-evidence-review",
+    "head_sha": "72d2b4a1d5831cdbfc059e647abc732b3ac99f57",
+    "state": "closed",
+    "draft": false
+  }
+]

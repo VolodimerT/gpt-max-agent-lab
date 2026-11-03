@@ -1,0 +1,58 @@
+[
+  {
+    "name": "postgres:17-alpine",
+    "id": "sha256:ab20e934b27ba3ff927c1b4c9ff8cf6c32f315f743efe68dd3441182a87fb085",
+    "repo_digests": [
+      "postgres@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b"
+    ],
+    "os": "linux",
+    "architecture": "amd64",
+    "bytes": 297179006
+  },
+  {
+    "name": "redis:7.4-alpine",
+    "id": "sha256:98c6ca8f397f86e469be752c3e7ed5eb8b17f2479840cb69a2e413037038e9f4",
+    "repo_digests": [
+      "redis@sha256:8da19c7399dca900c6822a1cf30f9d2285585e2c4b457ff4095b0f4500054d3f"
+    ],
+    "os": "linux",
+    "architecture": "amd64",
+    "bytes": 39058931
+  },
+  {
+    "name": "python:3.12.14-slim",
+    "id": "sha256:9e87977b867847e186d066f531ef783b006d582a985c341c269446088d90f2c4",
+    "repo_digests": [
+      "python@sha256:f77ac9e44ae96ef2c90b8053ea08c31f8be030f824196b0ae4db6d462c84e51f"
+    ],
+    "os": "linux",
+    "architecture": "amd64",
+    "bytes": 119398524
+  },
+  {
+    "name": "caddy:2-alpine",
+    "id": "sha256:3067cc4e02c091399edbd5d65f85a3ff4d511574aecadb47f280c3761e68852e",
+    "repo_digests": [
+      "caddy@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5"
+    ],
+    "os": "linux",
+    "architecture": "amd64",
+    "bytes": 66325911
+  },
+  {
+    "name": "gptmax-h1:lab",
+    "id": "sha256:efa52fa6cb98f6504792907da55b255d099d83cd1907b88c637296e76b323a90",
+    "repo_digests": [],
+    "os": "linux",
+    "architecture": "amd64",
+    "bytes": 139081109
+  },
+  {
+    "name": "gptmax-h1-ingress:lab",
+    "id": "sha256:ee6efc7acff3695cb72437e82f634caea081bba1d885b49a262b760dd9de6c8e",
+    "repo_digests": [],
+    "os": "linux",
+    "architecture": "amd64",
+    "bytes": 118279737
+  }
+]

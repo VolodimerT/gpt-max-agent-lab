@@ -1,0 +1,30 @@
+cd ../.. && PYTHONPATH=infra/ai-hub:agent-engine-a1:android-control-a3 python3 -B -m unittest discover -s infra/ai-hub/tests -p 'test_*.py' -v
+test_embedded_and_encoded_credentials_denied_before_admission (test_policy.PolicyTests.test_embedded_and_encoded_credentials_denied_before_admission) ... ok
+test_host_token_revocation_and_project_acl (test_policy.PolicyTests.test_host_token_revocation_and_project_acl) ... ok
+test_large_input_is_limit_not_secret (test_policy.PolicyTests.test_large_input_is_limit_not_secret) ... ok
+test_no_profile_promotion (test_policy.PolicyTests.test_no_profile_promotion) ... ok
+test_providers_and_budget_fail_closed (test_policy.PolicyTests.test_providers_and_budget_fail_closed) ... ok
+test_source_and_intent_binding (test_policy.PolicyTests.test_source_and_intent_binding) ... ok
+test_modified_backup_rejected (test_restore.RestoreSafety.test_modified_backup_rejected) ... ok
+test_path_escape_and_links_rejected (test_restore.RestoreSafety.test_path_escape_and_links_rejected) ... ok
+test_valid_and_nonempty_target_denial (test_restore.RestoreSafety.test_valid_and_nonempty_target_denial) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.014s
+
+OK
+cd ../.. && PYTHONPATH=infra/ai-hub:agent-engine-a1:android-control-a3 python3 -O -B -m unittest discover -s infra/ai-hub/tests -p 'test_*.py' -v
+test_embedded_and_encoded_credentials_denied_before_admission (test_policy.PolicyTests.test_embedded_and_encoded_credentials_denied_before_admission) ... ok
+test_host_token_revocation_and_project_acl (test_policy.PolicyTests.test_host_token_revocation_and_project_acl) ... ok
+test_large_input_is_limit_not_secret (test_policy.PolicyTests.test_large_input_is_limit_not_secret) ... ok
+test_no_profile_promotion (test_policy.PolicyTests.test_no_profile_promotion) ... ok
+test_providers_and_budget_fail_closed (test_policy.PolicyTests.test_providers_and_budget_fail_closed) ... ok
+test_source_and_intent_binding (test_policy.PolicyTests.test_source_and_intent_binding) ... ok
+test_modified_backup_rejected (test_restore.RestoreSafety.test_modified_backup_rejected) ... ok
+test_path_escape_and_links_rejected (test_restore.RestoreSafety.test_path_escape_and_links_rejected) ... ok
+test_valid_and_nonempty_target_denial (test_restore.RestoreSafety.test_valid_and_nonempty_target_denial) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.013s
+
+OK

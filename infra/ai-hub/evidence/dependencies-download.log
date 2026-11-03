@@ -1,0 +1,17 @@
+Collecting psycopg==3.2.12
+  Downloading psycopg-3.2.12-py3-none-any.whl.metadata (4.5 kB)
+Collecting psycopg-binary==3.2.12
+  Downloading psycopg_binary-3.2.12-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.9 kB)
+Collecting typing-extensions==4.15.0
+  Downloading typing_extensions-4.15.0-py3-none-any.whl.metadata (3.3 kB)
+Downloading psycopg-3.2.12-py3-none-any.whl (206 kB)
+Downloading psycopg_binary-3.2.12-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 15.9 MB/s eta 0:00:00
+Downloading typing_extensions-4.15.0-py3-none-any.whl (44 kB)
+Saved /out/.wheels/psycopg-3.2.12-py3-none-any.whl
+Saved /out/.wheels/psycopg_binary-3.2.12-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+Saved /out/.wheels/typing_extensions-4.15.0-py3-none-any.whl
+Successfully downloaded psycopg psycopg-binary typing-extensions
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
