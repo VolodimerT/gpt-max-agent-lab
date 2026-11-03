@@ -30,9 +30,9 @@ class Handler(BaseHTTPRequestHandler):
                 with connect() as db:db.execute('SELECT 1 FROM hub.jobs LIMIT 1')
                 return self.send(200,{'database':'ready','execution':'SECURITY_HOLD'})
             if not mutation and self.path=='/metrics':
-                authenticate(self.headers.get('Authorization'),os.environ['AUTH_FILE'],'lab')
+                actor=authenticate(self.headers.get('Authorization'),os.environ['AUTH_FILE'],'lab')
                 with connect() as db:
-                    rows=db.execute('SELECT state,count(*) AS n FROM hub.jobs GROUP BY state').fetchall()
+                    rows=db.execute('SELECT state,count(*) AS n FROM hub.jobs WHERE project=%s AND actor=%s GROUP BY state',('lab',actor)).fetchall()
                 return self.send(200,{'jobs':{r['state']:r['n'] for r in rows},'provider_cost_microusd':0})
             match=re.fullmatch(r'/v1/projects/([a-zA-Z0-9_-]{1,64})/missions(?:/([0-9a-f]{32})(?:/(approve|run|cancel))?)?',self.path)
             if not match:raise Denied('route_not_allowed')

@@ -237,6 +237,13 @@ class StackQA(unittest.TestCase):
         finally:
             repair='from hub.service import Hub; from hub.db import connect; from psycopg.types.json import Jsonb; s=Hub().executor.snapshot("'+mid+'")\nwith connect() as d:d.execute("UPDATE hub.jobs SET result=%s WHERE id=%s",(Jsonb(s),"'+mid+'"))'
             compose('run','--rm','--no-deps','-T','api','python','-B','-c',repair)
+    def test_22_metrics_do_not_leak_other_projects(self):
+        code,before=self.request('/metrics');self.assertEqual(code,200)
+        other=(Path(CONFIG['HUB_AUTH_FILE']).parent/'other-token').read_text()
+        code,result=self.request('/v1/projects/other/missions',{'goal':'Review GitHub repository','profile':'SYNTHETIC_LAB'},headers={'Authorization':'Bearer '+other})
+        self.assertEqual(code,200,result)
+        code,after=self.request('/metrics');self.assertEqual(code,200)
+        self.assertEqual(before,after)
 
 if __name__=='__main__':
     unittest.main(argv=[sys.argv[0]],verbosity=2)
