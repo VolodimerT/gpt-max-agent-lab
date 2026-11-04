@@ -27,7 +27,7 @@ tables=$(docker compose exec -T postgres sh -ec 'PGPASSWORD="$(cat /run/secrets/
 if [ "$tables" != 0 ]; then echo 'target DB must be empty' >&2; exit 2; fi
 docker compose run --rm --no-deps -T -v "$backup:/backup:ro" api python -B -c 'from pathlib import Path; p=Path("/state/tasks"); exit(2 if p.exists() and any(p.iterdir()) else 0)'
 # --no-owner and the same narrowly provisioned app role are re-established by migrate.
-docker compose exec -T postgres sh -ec 'PGPASSWORD="$(cat /run/secrets/db_admin)" pg_restore -U postgres -d gptmax --no-owner --no-acl --exit-on-error' < "$backup/database.dump"
+docker compose exec -T postgres sh -ec 'PGPASSWORD="$(cat /run/secrets/db_admin)" pg_restore -U postgres -d gptmax --no-owner --no-acl --exit-on-error' < "$input/database.dump"
 docker compose run --rm --no-deps -T -v "$input:/backup:ro" api python -B -m hub.restore /backup
 docker compose run --rm migrate
 docker compose run --rm --no-deps -T api python -B -m hub.recovery

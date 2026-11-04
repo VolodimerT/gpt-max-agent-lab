@@ -45,6 +45,9 @@ class Hub:
             if old:
                 if old['request_hash']!=request_hash: raise Denied('idempotency_conflict')
                 return view(old)
+            # Different idempotency keys must share the same admission capacity.
+            # Keep count + RESERVED insert in this principal/project transaction.
+            db.execute('SELECT pg_advisory_xact_lock(%s)',(int(digest(['pending_capacity',project,actor])[:15],16),))
             pending=db.execute("SELECT count(*) AS n FROM hub.jobs WHERE project=%s AND actor=%s AND state IN ('RESERVED','PLANNED','QUEUED','RUNNING','CANCELLING')",(project,actor)).fetchone()['n']
             if pending>=20: raise Denied('pending_job_limit')
             mid=uuid.uuid4().hex
