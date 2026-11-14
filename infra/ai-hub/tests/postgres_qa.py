@@ -34,6 +34,7 @@ GOAL = {'goal': 'Review GitHub repository PR and CI', 'profile': 'SYNTHETIC_LAB'
 ROUTE = '/v1/projects/lab/missions'
 ACTOR = 'lab-qa'
 TOKEN = 'synthetic-lab-postgres-qa'
+OTHER_TOKEN = 'synthetic-lab-other-qa'
 
 
 def grant_app(db):
@@ -82,7 +83,8 @@ class PostgresQA(unittest.TestCase):
         cls.addClassCleanup(tmp.cleanup)
         auth = Path(tmp.name) / 'auth.json'
         auth.write_text(json.dumps({'principals': [
-            {'actor': ACTOR, 'projects': ['lab'], 'token_sha256': hashlib.sha256(TOKEN.encode()).hexdigest()}
+            {'actor': ACTOR, 'projects': ['lab'], 'token_sha256': hashlib.sha256(TOKEN.encode()).hexdigest()},
+            {'actor': 'other-qa', 'projects': ['lab'], 'token_sha256': hashlib.sha256(OTHER_TOKEN.encode()).hexdigest()},
         ]}))
         cls.enterClassContext(patch.dict(os.environ, {'AUTH_FILE': str(auth), 'STATE_ROOT': str(Path(tmp.name) / 'tasks')}))
         cls.enterClassContext(patch.object(service, 'connect', connect))
@@ -93,12 +95,14 @@ class PostgresQA(unittest.TestCase):
         thread.start()
         cls.addClassCleanup(server.shutdown)
 
-    def request(self, path=ROUTE, payload=None, key=None):
-        headers = {'Authorization': 'Bearer ' + TOKEN}
+    def request(self, path=ROUTE, payload=None, key=None, token=TOKEN):
+        headers = {'Authorization': 'Bearer ' + token}
         data = None
         if payload is not None:
             data = json.dumps(payload).encode()
-            headers.update({'Content-Type': 'application/json', 'X-Hub-Intent': '1', 'Idempotency-Key': key})
+            headers.update({'Content-Type': 'application/json', 'X-Hub-Intent': '1'})
+            if key is not None:
+                headers['Idempotency-Key'] = key
         request = urllib.request.Request(self.base_url + path, data=data, headers=headers)
         try:
             with urllib.request.urlopen(request, timeout=10) as response:
@@ -339,6 +343,50 @@ class PostgresQA(unittest.TestCase):
                 self.assertEqual(runtime.store.check()['state'], 'PLANNED')
         finally:
             runtime.close()
+
+    def test_06_memory_is_scoped_bounded_and_reverifies_evidence(self):
+        memory = '/v1/projects/lab/memory/search'
+        query = {'query': 'canarytopic', 'limit': 8}
+        payload = {**GOAL, 'goal': GOAL['goal'] + ' canarytopic'}
+        status, plan = self.request(payload=payload, key='memory-completed')
+        self.assertEqual((status, plan['state']), (200, 'PLANNED'))
+        status, response = self.request(memory, query)
+        self.assertEqual(status, 200)
+        self.assertEqual([entry['status'] for entry in response['entries']], ['UNVERIFIED'])
+        self.assertEqual(self.request(memory, query, token=OTHER_TOKEN), (200, {'entries': []}))
+        self.assertEqual(self.request(memory.replace('/lab/', '/other/'), query), (403, {'error': 'project_forbidden'}))
+        self.assertEqual(self.request(memory, {**query, 'limit': 9}), (400, {'error': 'memory_result_limit'}))
+        self.assertEqual(self.request(memory, {**query, 'query': 'x' * 257}), (400, {'error': 'memory_query_limit'}))
+
+        hub = service.Hub()
+        queued = self.enqueue(plan)
+        assigned = hub.claim('memory-worker')
+        self.assertEqual(assigned['id'], queued['id'])
+        hub.execute(assigned)
+        status, blocked = self.request(payload={**payload, 'goal': 'Unsupported canarytopic'}, key='memory-blocked')
+        self.assertEqual((status, blocked['state']), (200, 'BLOCKED'))
+        status, response = self.request(memory, query)
+        self.assertEqual(status, 200)
+        entries = {entry['mission_id']: entry for entry in response['entries']}
+        self.assertEqual((entries[plan['id']]['kind'], entries[plan['id']]['status']), ('EVIDENCE', 'VERIFIED'))
+        self.assertEqual((entries[blocked['id']]['kind'], entries[blocked['id']]['status']), ('FAILURE', 'BLOCKED'))
+        self.assertIn('evidence_hash', entries[plan['id']])
+        self.assertNotIn('report', entries[plan['id']])
+        status, limited = self.request(memory, {**query, 'limit': 1})
+        self.assertEqual((status, len(limited['entries'])), (200, 1))
+        with patch.object(service, 'adapter_pin', return_value='different-source-pin'):
+            status, response = self.request(memory, query)
+            self.assertEqual(status, 200)
+            stale = next(item for item in response['entries'] if item['mission_id'] == plan['id'])
+            self.assertEqual(stale['status'], 'STALE')
+            self.assertNotIn('evidence_hash', stale)
+        with self.connect() as db:
+            db.execute('UPDATE hub.jobs SET result=%s WHERE id=%s', (Jsonb({'verification': 'VERIFIED'}), plan['id']))
+        status, response = self.request(memory, query)
+        self.assertEqual(status, 200)
+        conflict = next(item for item in response['entries'] if item['mission_id'] == plan['id'])
+        self.assertEqual(conflict['status'], 'CONFLICT')
+        self.assertNotIn('evidence_hash', conflict)
 
 
 if __name__ == '__main__':
