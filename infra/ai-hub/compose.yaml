@@ -1,5 +1,5 @@
 name: ${COMPOSE_PROJECT_NAME:-gptmax-h1-lab}
-x-app-base: &app-base
+x-app: &app
   build:
     context: ../..
     dockerfile: infra/ai-hub/Dockerfile
@@ -35,9 +35,6 @@ x-app-base: &app-base
     no_proxy: "*"
   secrets: [db_app, hub_auth, redis_auth]
   volumes: [runtime:/state]
-x-app: &app
-  <<: *app-base
-  networks: [backend]
 services:
   postgres:
     image: postgres:17-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b
@@ -85,6 +82,7 @@ services:
       retries: 5
   api:
     <<: *app
+    networks: [backend]
     stop_grace_period: 10s
     depends_on: {postgres: {condition: service_healthy}}
     healthcheck:
@@ -94,6 +92,7 @@ services:
       retries: 3
   worker:
     <<: *app
+    networks: [backend]
     profiles: [lab]
     command: [python, -B, -m, hub.worker]
     depends_on: {postgres: {condition: service_healthy}}
@@ -104,6 +103,7 @@ services:
       retries: 3
   migrate:
     <<: *app
+    networks: [backend]
     profiles: [ops]
     command: [python, -B, -m, hub.db]
     environment:
@@ -112,7 +112,7 @@ services:
     secrets: [db_app, db_admin]
     restart: "no"
   init-state:
-    <<: *app-base
+    <<: *app
     profiles: [ops]
     user: "0:0"
     cap_add: [CHOWN]
