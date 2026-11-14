@@ -44,9 +44,25 @@ class LangfuseMetadataTests(unittest.TestCase):
                 create_observer({**ENV, **change}, client_factory=lambda **k: FakeClient())
 
     def test_export_filter_drops_llm_spans(self):
-        self.assertTrue(only_safe_spans(SimpleNamespace(name="gptmax.lab.task_started")))
+        prefix = "langfuse.observation.metadata."
+        attributes = {"langfuse.observation.type": "span", prefix + "status": '"started"',
+                      prefix + "error_code": '"NONE"', prefix + "duration_ms": "0", prefix + "step_count": "0"}
+        span = SimpleNamespace(name="gptmax.lab.task_started", attributes=attributes,
+                               instrumentation_scope=SimpleNamespace(name="langfuse-sdk"),
+                               resource=SimpleNamespace(attributes={}))
+        self.assertTrue(only_safe_spans(span))
         for name in ["openai.chat", "agents.run", "gptmax.lab.prompt", None]:
-            self.assertFalse(only_safe_spans(SimpleNamespace(name=name)))
+            self.assertFalse(only_safe_spans(SimpleNamespace(**{**vars(span), "name": name})))
+        for change in [
+            {"instrumentation_scope": SimpleNamespace(name="untrusted-instrumentation")},
+            {"attributes": {**attributes, "gen_ai.prompt": "private"}},
+            {"attributes": {**attributes, prefix + "status": "private"}},
+            {"attributes": {**attributes, prefix + "duration_ms": "99999999"}},
+            {"events": ["private"]},
+            {"links": ["private"]},
+            {"resource": SimpleNamespace(attributes={"service.name": "private"})},
+        ]:
+            self.assertFalse(only_safe_spans(SimpleNamespace(**{**vars(span), **change})))
 
     def test_minimal_payload(self):
         client = FakeClient()
