@@ -1,5 +1,5 @@
 name: ${COMPOSE_PROJECT_NAME:-gptmax-h1-lab}
-x-app: &app
+x-app-base: &app-base
   build:
     context: ../..
     dockerfile: infra/ai-hub/Dockerfile
@@ -19,7 +19,6 @@ x-app: &app
   logging: &logs
     driver: json-file
     options: {max-size: "5m", max-file: "3"}
-  networks: [backend]
   environment: &appenv
     DB_PASSWORD_FILE: /run/secrets/db_app
     STATE_ROOT: /state/tasks
@@ -36,6 +35,9 @@ x-app: &app
     no_proxy: "*"
   secrets: [db_app, hub_auth, redis_auth]
   volumes: [runtime:/state]
+x-app: &app
+  <<: *app-base
+  networks: [backend]
 services:
   postgres:
     image: postgres:17-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b
@@ -110,7 +112,7 @@ services:
     secrets: [db_app, db_admin]
     restart: "no"
   init-state:
-    <<: *app
+    <<: *app-base
     profiles: [ops]
     user: "0:0"
     cap_add: [CHOWN]
@@ -118,7 +120,6 @@ services:
     secrets: []
     volumes: [runtime:/state, caddy:/caddy]
     network_mode: none
-    networks: !reset []
     restart: "no"
   ingress:
     build: {context: ., dockerfile: Dockerfile.ingress, network: none}
