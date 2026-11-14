@@ -45,6 +45,43 @@ class Hub:
             self._verify_result(job)
             return view(job)
 
+    def search_memory(self, project, actor, data):
+        if type(data) is not dict or set(data) != {'query', 'limit'}:
+            raise Denied('contract_fields')
+        query, limit = data['query'], data['limit']
+        if type(query) is not str or not query.strip() or len(query) > 256:
+            raise Denied('memory_query_limit')
+        if type(limit) is not int or not 1 <= limit <= 8:
+            raise Denied('memory_result_limit')
+        ensure_safe(query)
+        with connect() as db:
+            jobs = db.execute("""SELECT id,goal,state,source_pin,adapter_pin,result,updated_at
+                FROM hub.jobs WHERE project=%s AND actor=%s
+                AND to_tsvector('simple',goal) @@ plainto_tsquery('simple',%s)
+                ORDER BY updated_at DESC,id LIMIT %s""", (project, actor, query, limit)).fetchall()
+
+        current_engine, current_adapter = engine_pin(), adapter_pin()
+        entries = []
+        for job in jobs:
+            state = job['state']
+            entry = {'mission_id': job['id'], 'goal': job['goal'], 'state': state,
+                     'updated_at': job['updated_at'].isoformat(), 'profile': 'SYNTHETIC_LAB',
+                     'kind': 'EVIDENCE' if state == 'COMPLETED' else 'TASK', 'status': 'UNVERIFIED'}
+            if state in {'QUARANTINED', 'RECOVERY_REQUIRED', 'BLOCKED'}:
+                entry.update(kind='FAILURE', status='BLOCKED')
+            elif (job['source_pin'], job['adapter_pin']) != (current_engine, current_adapter):
+                entry['status'] = 'STALE'
+            elif state == 'COMPLETED':
+                try:
+                    self._verify_result(job)
+                except Denied:
+                    entry['status'] = 'CONFLICT'
+                else:
+                    entry.update(status='VERIFIED', evidence_hash=digest(job['result']))
+            entries.append(entry)
+        ensure_safe(entries)
+        return {'entries': entries}
+
     def create(self,project,actor,idem,data):
         goal=admit_goal(data); bounded_id(idem)
         request_hash=digest(data)
