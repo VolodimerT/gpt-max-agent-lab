@@ -14,7 +14,7 @@ TERMINAL={'COMPLETED','CANCELLED','QUARANTINED','BLOCKED','RECOVERY_REQUIRED'}
 
 def view(job):
     out={k:job[k] for k in ('id','project','actor','state','revision','plan','binding','source_pin','adapter_pin','cancel_requested','result','error')}
-    out.update(profile='SYNTHETIC_LAB',cost_microusd=0,protected_execution_ready=False)
+    out.update(profile='SYNTHETIC_LAB',cost_microusd=0,protected_execution_ready=False,progress=job.get('progress'))
     ensure_safe(out)
     return out
 
@@ -24,15 +24,25 @@ def owned(db,project,actor,mid):
     if not job or job['project']!=project or job['actor']!=actor: raise Denied('mission_forbidden')
     return job
 
+def active_claim(db,job):
+    return db.execute("""SELECT * FROM hub.jobs WHERE id=%s AND worker_id=%s
+        AND state IN ('RUNNING','CANCELLING') AND lease_until>clock_timestamp()
+        FOR UPDATE""", (job['id'],job['worker_id'])).fetchone()
+
 class Hub:
     def __init__(self): self.executor=LabExecutor(os.environ['STATE_ROOT'])
+
+    def _verify_result(self, mission):
+        if mission['state'] != 'COMPLETED':
+            return
+        actual = self.executor.snapshot(mission['id'])
+        if actual.get('state') != 'COMPLETED' or actual.get('verification') != 'VERIFIED' or digest(actual) != digest(mission['result']):
+            raise Denied('evidence_integrity')
 
     def get(self,project,actor,mid):
         with connect() as db:
             job=owned(db,project,actor,mid)
-            if job['state']=='COMPLETED':
-                actual=self.executor.snapshot(mid)
-                if actual.get('state')!='COMPLETED' or actual.get('verification')!='VERIFIED' or digest(actual)!=digest(job['result']):raise Denied('evidence_integrity')
+            self._verify_result(job)
             return view(job)
 
     def create(self,project,actor,idem,data):
@@ -41,9 +51,10 @@ class Hub:
         with connect() as db:
             # Locks duplicate creators across API replicas before checking existing ID.
             db.execute('SELECT pg_advisory_xact_lock(%s)',(int(digest([project,actor,idem])[:15],16),))
-            old=db.execute('SELECT * FROM hub.jobs WHERE project=%s AND actor=%s AND idem=%s',(project,actor,idem)).fetchone()
+            old=db.execute('SELECT * FROM hub.jobs WHERE project=%s AND actor=%s AND idem=%s FOR UPDATE',(project,actor,idem)).fetchone()
             if old:
                 if old['request_hash']!=request_hash: raise Denied('idempotency_conflict')
+                self._verify_result(old)
                 return view(old)
             # Different idempotency keys must share the same admission capacity.
             # Keep count + RESERVED insert in this principal/project transaction.
@@ -59,6 +70,9 @@ class Hub:
             ensure_safe(state)
             with connect() as db:
                 job=owned(db,project,actor,mid)
+                # A concurrent cancellation or recovery fence owns the terminal state.
+                if job['state'] != 'RESERVED':
+                    return view(job)
                 job.update(plan=state['plan'],state=state['state'])
                 job['binding']=binding(job)
                 db.execute('UPDATE hub.jobs SET plan=%s,binding=%s,state=%s,error=%s,revision=revision+1,updated_at=now() WHERE id=%s',
@@ -67,6 +81,9 @@ class Hub:
                 return view(job)
         except Exception:
             with connect() as db:
+                job=owned(db,project,actor,mid)
+                if job['state'] != 'RESERVED':
+                    return view(job)
                 db.execute("UPDATE hub.jobs SET state='QUARANTINED',error='plan_interrupted',revision=revision+1 WHERE id=%s",(mid,))
             raise Denied('plan_interrupted') from None
 
@@ -82,8 +99,10 @@ class Hub:
             previous=db.execute('SELECT * FROM hub.requests WHERE project=%s AND actor=%s AND idem=%s',(project,actor,idem)).fetchone()
             if previous:
                 if previous['request_hash']!=req_hash:raise Denied('idempotency_conflict')
+                self._verify_result(previous['response'])
                 return previous['response']
             if job['revision']!=data['revision']:raise Denied('revision_conflict')
+            self._verify_result(job)
             if action in {'approve','run'}:
                 fresh(job)
                 if data['binding']!=job['binding']:raise Denied('plan_binding_changed')
@@ -134,16 +153,31 @@ class Hub:
 
     def execute(self,job):
         mid=job['id']
+        with connect() as db:
+            if not active_claim(db,job):
+                return
+
         def hook(event,state):
             ensure_safe(state)
+            progress = None
+            if event != 'effect_before_checkpoint':
+                steps = state['plan']['steps']
+                progress = {
+                    'checkpoint_revision': state['revision'],
+                    'plan_version': state['plan']['version'],
+                    'current_step': state['inflight']['step_id'] if state['inflight'] else None,
+                    'completed_steps': sum(step['status'] == 'done' for step in steps),
+                    'total_steps': len(steps),
+                }
             with connect() as db:
-                current=owned(db,job['project'],job['actor'],mid)
-                if current['state'] not in {'RUNNING','CANCELLING'}:raise Denied('worker_fenced')
+                current=active_claim(db,job)
+                if not current:raise Denied('worker_fenced')
                 # Revocation is polled at every canonical journal boundary.
                 if current['cancel_requested'] or not principal_enabled(os.environ['AUTH_FILE'],job['actor'],job['project']):
                     from a1.tools import atomic_json
                     atomic_json(self.executor.root/mid/'run/cancel.request',{'origin':'H1_LAB_CANCEL'})
-                db.execute("UPDATE hub.jobs SET lease_until=now()+interval '30 seconds' WHERE id=%s",(mid,))
+                db.execute("UPDATE hub.jobs SET lease_until=now()+interval '30 seconds',progress=COALESCE(%s,progress) WHERE id=%s",
+                           (Jsonb(progress) if progress is not None else None,mid))
         runtime=self.executor.runtime(mid,hook)
         try:
             with runtime.store.lock():
@@ -153,7 +187,8 @@ class Hub:
             if intent['state']!='CANCELLED':runtime.run()
         except Exception as error:
             with connect() as db:
-                db.execute("UPDATE hub.jobs SET state='QUARANTINED',error=%s,revision=revision+1 WHERE id=%s",(error_code(error),mid))
+                if active_claim(db,job):
+                    db.execute("UPDATE hub.jobs SET state='QUARANTINED',error=%s,revision=revision+1 WHERE id=%s",(error_code(error),mid))
             return
         finally:runtime.close()
         snapshot=self.executor.snapshot(mid)
@@ -161,8 +196,7 @@ class Hub:
         terminal=snapshot['state']
         if terminal not in {'COMPLETED','CANCELLED','BLOCKED'}:terminal='QUARANTINED'
         with connect() as db:
-            current=owned(db,job['project'],job['actor'],mid)
             # A late/expired worker cannot clear a recovery fence.
-            if current['state'] not in {'RUNNING','CANCELLING'}:return
+            if not active_claim(db,job):return
             db.execute('UPDATE hub.jobs SET state=%s,result=%s,revision=revision+1,updated_at=now() WHERE id=%s',(terminal,Jsonb(snapshot),mid))
             current=owned(db,job['project'],job['actor'],mid);audit(db,current,'canonical_result')

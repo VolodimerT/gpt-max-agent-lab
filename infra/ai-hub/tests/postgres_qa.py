@@ -1,0 +1,345 @@
+"""Run with the hash-locked driver and a fresh disposable PostgreSQL database.
+
+Set HUB_QA_ADMIN_DSN and HUB_QA_APP_DSN for the same empty database. The
+harness installs the checked-in migrations, creates one more empty database
+for the restore drill, and never drops existing objects. Put the matching
+pg_dump and pg_restore in PATH.
+It routes connections to the test database instead of the Compose hostname.
+"""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import tarfile
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from unittest.mock import patch
+
+import psycopg
+from psycopg import sql
+from psycopg.conninfo import conninfo_to_dict
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+
+from hub import api, recovery, restore, service
+
+MIGRATIONS = Path(__file__).resolve().parents[1] / 'migrations'
+GOAL = {'goal': 'Review GitHub repository PR and CI', 'profile': 'SYNTHETIC_LAB'}
+ROUTE = '/v1/projects/lab/missions'
+ACTOR = 'lab-qa'
+TOKEN = 'synthetic-lab-postgres-qa'
+
+
+def grant_app(db):
+    db.execute('GRANT USAGE ON SCHEMA hub TO hub_app')
+    db.execute('GRANT SELECT,INSERT,UPDATE ON hub.jobs TO hub_app')
+    db.execute('GRANT SELECT,INSERT ON hub.requests,hub.audit TO hub_app')
+    db.execute('GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA hub TO hub_app')
+
+
+def pg_cli(connection, command, *arguments):
+    env = {key: value for key, value in os.environ.items() if not key.startswith('PG')}
+    for field in ('host', 'port', 'dbname', 'user', 'password', 'passfile'):
+        if field in connection:
+            env['PG' + ('DATABASE' if field == 'dbname' else field.upper())] = connection[field]
+    subprocess.run([command, '--no-password', *map(str, arguments)], env=env, check=True, timeout=30)
+
+
+class PostgresQA(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        admin = conninfo_to_dict(os.environ['HUB_QA_ADMIN_DSN'])
+        app = conninfo_to_dict(os.environ['HUB_QA_APP_DSN'])
+        for key in ('host', 'hostaddr', 'port', 'dbname'):
+            if admin.get(key) != app.get(key):
+                raise ValueError('QA connections must address the same database')
+        if admin.get('host') not in {'127.0.0.1', '::1'} or admin.get('hostaddr') not in {None, admin['host']}:
+            raise ValueError('Use a loopback PostgreSQL instance')
+        if not admin.get('dbname', '').startswith('gptmax_qa_') or app.get('user') != 'hub_app':
+            raise ValueError('Use a fresh gptmax_qa_ database and the hub_app role')
+
+        with psycopg.connect(**admin) as db:
+            if db.execute("SELECT 1 FROM information_schema.tables WHERE table_schema IN ('hub','public') LIMIT 1").fetchone():
+                raise ValueError('QA database must be empty')
+            for migration in sorted(MIGRATIONS.glob('*.sql')):
+                db.execute(migration.read_text())
+            grant_app(db)
+
+        def connect():
+            return psycopg.connect(**app, row_factory=dict_row,
+                                   options='-c statement_timeout=5000 -c lock_timeout=3000')
+
+        cls.connect = staticmethod(connect)
+        cls.admin = admin
+        cls.app = app
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        auth = Path(tmp.name) / 'auth.json'
+        auth.write_text(json.dumps({'principals': [
+            {'actor': ACTOR, 'projects': ['lab'], 'token_sha256': hashlib.sha256(TOKEN.encode()).hexdigest()}
+        ]}))
+        cls.enterClassContext(patch.dict(os.environ, {'AUTH_FILE': str(auth), 'STATE_ROOT': str(Path(tmp.name) / 'tasks')}))
+        cls.enterClassContext(patch.object(service, 'connect', connect))
+        server = api.Server(('127.0.0.1', 0), api.Handler)
+        cls.addClassCleanup(server.server_close)
+        cls.base_url = f'http://127.0.0.1:{server.server_port}'
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        cls.addClassCleanup(server.shutdown)
+
+    def request(self, path=ROUTE, payload=None, key=None):
+        headers = {'Authorization': 'Bearer ' + TOKEN}
+        data = None
+        if payload is not None:
+            data = json.dumps(payload).encode()
+            headers.update({'Content-Type': 'application/json', 'X-Hub-Intent': '1', 'Idempotency-Key': key})
+        request = urllib.request.Request(self.base_url + path, data=data, headers=headers)
+        try:
+            with urllib.request.urlopen(request, timeout=10) as response:
+                return response.status, json.load(response)
+        except urllib.error.HTTPError as error:
+            with error:
+                return error.code, json.load(error)
+
+    def create(self, key):
+        status, job = self.request(payload=GOAL, key=key)
+        self.assertEqual(status, 200, job)
+        self.assertEqual(job['state'], 'PLANNED')
+        return job
+
+    def enqueue(self, job):
+        path = ROUTE + '/' + job['id']
+        fields = {'binding': job['binding'], 'nonce': job['id'], 'revision': job['revision']}
+        status, approved = self.request(path + '/approve', {
+            **fields, 'ttl_seconds': 120, 'lab_confirmation': True
+        }, 'approve-' + job['id'])
+        self.assertEqual(status, 200, approved)
+        fields['revision'] = approved['revision']
+        status, queued = self.request(path + '/run', fields, 'run-' + job['id'])
+        self.assertEqual(status, 200, queued)
+        self.assertEqual(queued['state'], 'QUEUED')
+        return queued
+
+    def test_01_admission_boundary_and_replay(self):
+        for i in range(19):
+            self.create(f'capacity-{i}')
+        barrier = threading.Barrier(2)
+
+        def submit(key):
+            barrier.wait(timeout=5)
+            return key, self.request(payload=GOAL, key=key)
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            responses = dict(pool.map(submit, ('capacity-a', 'capacity-b')))
+        self.assertCountEqual([status for status, _ in responses.values()], [200, 400])
+        for key, (status, job) in responses.items():
+            if status == 200:
+                retry_status, retry_job = self.request(payload=GOAL, key=key)
+                self.assertEqual((retry_status, retry_job['id']), (200, job['id']))
+                self.assertEqual(self.request(payload={**GOAL, 'goal': 'Other goal'}, key=key),
+                                 (409, {'error': 'idempotency_conflict'}))
+            else:
+                self.assertEqual(job, {'error': 'pending_job_limit'})
+        with self.connect() as db:
+            self.assertEqual(db.execute("SELECT count(*) AS n FROM hub.jobs WHERE state='PLANNED'").fetchone()['n'], 20)
+            rows = db.execute("SELECT id,revision FROM hub.jobs WHERE idem LIKE 'capacity-%'").fetchall()
+        for row in rows:
+            status, job = self.request(ROUTE + '/' + row['id'] + '/cancel', {'revision': row['revision']}, 'cancel-' + row['id'])
+            self.assertEqual((status, job['state']), (200, 'CANCELLED'))
+
+    def test_02_cancel_during_planning_preserves_cancellation(self):
+        entered = threading.Event()
+        proceed = threading.Event()
+        original = service.LabExecutor.create
+
+        def delay_result(executor, mid, goal):
+            plan = original(executor, mid, goal)
+            entered.set()
+            if not proceed.wait(timeout=5):
+                raise TimeoutError('test planner synchronization')
+            return plan
+
+        with patch.object(service.LabExecutor, 'create', delay_result), ThreadPoolExecutor(max_workers=1) as pool:
+            started = pool.submit(self.request, ROUTE, GOAL, 'cancel-while-planning')
+            try:
+                self.assertTrue(entered.wait(timeout=5))
+                status, reservation = self.request(payload=GOAL, key='cancel-while-planning')
+                self.assertEqual((status, reservation['state']), (200, 'RESERVED'))
+                path = ROUTE + '/' + reservation['id']
+                status, cancelled = self.request(path + '/cancel', {'revision': reservation['revision']}, 'cancel-reservation')
+                self.assertEqual((status, cancelled['state']), (200, 'CANCELLED'))
+            finally:
+                proceed.set()
+            status, latest = started.result(timeout=10)
+        self.assertEqual((status, latest['state']), (200, 'CANCELLED'))
+        self.assertEqual(latest['revision'], cancelled['revision'])
+        self.assertEqual(self.request(path), (200, cancelled))
+
+    def test_03_mission_control_and_all_result_paths_reverify(self):
+        mission = self.enqueue(self.create('engineering-mission'))
+        hub = service.Hub()
+        claimed = hub.claim('work-qa')
+        self.assertEqual(claimed['id'], mission['id'])
+        self.assertIsNone(hub.claim('second-worker'))
+        path = ROUTE + '/' + mission['id']
+        entered = threading.Event()
+        proceed = threading.Event()
+        original = service.LabExecutor.runtime
+
+        def pause_at_checkpoint(executor, mid, hook=None):
+            if hook is None:
+                return original(executor, mid)
+
+            def observe(event, state):
+                hook(event, state)
+                if event == 'tool_intent' and not entered.is_set():
+                    entered.set()
+                    if not proceed.wait(timeout=5):
+                        raise TimeoutError('test worker checkpoint synchronization')
+
+            return original(executor, mid, observe)
+
+        def inspect_active_checkpoint():
+            try:
+                self.assertTrue(entered.wait(timeout=5))
+                status, active = self.request(path)
+                self.assertEqual((status, active['state']), (200, 'RUNNING'))
+                self.assertIsNone(active['result'])
+                self.assertEqual(active['progress']['current_step'], 'repository')
+                self.assertEqual(active['progress']['completed_steps'], 0)
+                return active
+            finally:
+                proceed.set()
+
+        with patch.object(service.LabExecutor, 'runtime', pause_at_checkpoint), ThreadPoolExecutor(max_workers=1) as pool:
+            probe = pool.submit(inspect_active_checkpoint)
+            hub.execute(claimed)
+            active = probe.result(timeout=10)
+        status, completed = self.request(path)
+        self.assertEqual(status, 200, completed)
+        self.assertEqual(completed['state'], 'COMPLETED')
+        self.assertEqual(completed['result']['verification'], 'VERIFIED')
+        self.assertTrue(completed['result']['report'])
+        self.assertTrue(completed['result']['evidence'])
+        self.assertGreater(completed['progress']['checkpoint_revision'], active['progress']['checkpoint_revision'])
+        self.assertGreater(completed['progress']['completed_steps'], active['progress']['completed_steps'])
+        self.assertFalse(completed['protected_execution_ready'])
+        self.assertEqual(completed['cost_microusd'], 0)
+        self.assertEqual(self.request(payload=GOAL, key='engineering-mission'), (200, completed))
+
+        status, receipt = self.request(path + '/cancel', {'revision': completed['revision']}, 'terminal-receipt')
+        self.assertEqual(status, 200, receipt)
+        self.assertEqual(self.request(path + '/cancel', {'revision': completed['revision']}, 'terminal-receipt'), (200, receipt))
+        with self.connect() as db:
+            db.execute('UPDATE hub.jobs SET result=%s WHERE id=%s', (Jsonb({'verification': 'VERIFIED', 'report': 'forged'}), mission['id']))
+        expected = (409, {'error': 'evidence_integrity'})
+        self.assertEqual(self.request(path), expected)
+        self.assertEqual(self.request(payload=GOAL, key='engineering-mission'), expected)
+        self.assertEqual(self.request(path + '/cancel', {'revision': receipt['revision']}, 'try-forged-cancel'), expected)
+        with self.connect() as db:
+            db.execute('UPDATE hub.jobs SET result=%s WHERE id=%s', (Jsonb(completed['result']), mission['id']))
+
+        # The previously valid cached response must also fail if canonical evidence disappears.
+        run = hub.executor.root / mission['id'] / 'run'
+        report = next((run / 'reports').glob('*.json'))
+        contents = report.read_bytes()
+        try:
+            report.unlink()
+            self.assertEqual(self.request(path + '/cancel', {'revision': completed['revision']}, 'terminal-receipt'), expected)
+        finally:
+            report.write_bytes(contents)
+
+    def test_04_restore_reverifies_evidence_and_fences_authority(self):
+        hub = service.Hub()
+        fixture = self.enqueue(self.create('restore-completed'))
+        hub.execute(hub.claim('restore-fixture'))
+        status, completed = self.request(ROUTE + '/' + fixture['id'])
+        self.assertEqual((status, completed['state']), (200, 'COMPLETED'))
+        claimed = self.enqueue(self.create('restore-spent'))
+        self.assertEqual(hub.claim('lost-worker')['id'], claimed['id'])
+        queued = self.enqueue(self.create('restore-queued'))
+        target_name = self.admin['dbname'] + '_restore'
+        if len(target_name.encode()) > 63:
+            raise ValueError('QA database name is too long for the restore target')
+        with psycopg.connect(**self.admin, autocommit=True) as db:
+            db.execute(sql.SQL('CREATE DATABASE {}').format(sql.Identifier(target_name)))
+        target_admin = {**self.admin, 'dbname': target_name}
+        target_app = {**self.app, 'dbname': target_name}
+
+        def connect_target():
+            return psycopg.connect(**target_app, row_factory=dict_row)
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            backup = workspace / 'backup'
+            backup.mkdir()
+            pg_cli(self.admin, 'pg_dump', '-Fc', '-f', backup / 'database.dump')
+            with tarfile.open(backup / 'runtime.tar', 'w') as archive:
+                archive.add(hub.executor.root, arcname='tasks')
+            (backup / 'images.json').write_text('{}')
+            hashes = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in backup.iterdir()}
+            (backup / 'SHA256.json').write_text(json.dumps(hashes))
+            restore.validate_archive(backup)
+            staging = workspace / 'staging'
+            shutil.copytree(backup, staging)
+            restore.validate_archive(staging)
+            (backup / 'database.dump').write_bytes(b'tampered source')
+            with self.assertRaisesRegex(ValueError, 'backup_checksum'):
+                restore.validate_archive(backup)
+            pg_cli(target_admin, 'pg_restore', '--no-owner', '--no-acl', '--exit-on-error',
+                   '-d', target_name, staging / 'database.dump')
+            state = workspace / 'restored'
+            state.mkdir()
+            restore.extract(staging, state)
+            with self.assertRaisesRegex(ValueError, 'restore_target_not_empty'):
+                restore.extract(staging, state)
+            with psycopg.connect(**target_admin) as db:
+                grant_app(db)
+            with patch.object(service, 'connect', connect_target), patch.object(recovery, 'connect', connect_target), \
+                    patch.dict(os.environ, {'STATE_ROOT': str(state / 'tasks')}):
+                recovery.invalidate_after_restore()
+                restored = service.Hub()
+                after = restored.get('lab', ACTOR, fixture['id'])
+                self.assertEqual(after['result'], completed['result'])
+                with connect_target() as db:
+                    rows = db.execute('SELECT id,state,claimed,nonce,approval_until FROM hub.jobs WHERE id IN (%s,%s)',
+                                      (claimed['id'], queued['id'])).fetchall()
+                by_id = {row['id']: row for row in rows}
+                self.assertEqual(by_id[claimed['id']]['state'], 'RECOVERY_REQUIRED')
+                self.assertTrue(by_id[claimed['id']]['claimed'])
+                self.assertEqual(by_id[queued['id']]['state'], 'BLOCKED')
+                self.assertTrue(all(row['nonce'] is None and row['approval_until'] is None for row in rows))
+                self.assertIsNone(restored.claim('after-restore'))
+        path = ROUTE + '/' + queued['id']
+        status, cancelled = self.request(path + '/cancel', {'revision': queued['revision']}, 'cancel-restore-source')
+        self.assertEqual((status, cancelled['state']), (200, 'CANCELLED'))
+
+    def test_05_expired_worker_cannot_clear_recovery_fence(self):
+        hub = service.Hub()
+        queued = self.enqueue(self.create('late-worker'))
+        stale = hub.claim('old-worker')
+        self.assertEqual(stale['id'], queued['id'])
+        with self.connect() as db:
+            db.execute("UPDATE hub.jobs SET lease_until=now()-interval '1 second' WHERE id=%s", (stale['id'],))
+        self.assertIsNone(hub.claim('sweeper'))
+        path = ROUTE + '/' + stale['id']
+        status, fenced = self.request(path)
+        self.assertEqual((status, fenced['state'], fenced['error']), (200, 'RECOVERY_REQUIRED', 'writer_lease_expired'))
+        hub.execute(stale)
+        self.assertEqual(self.request(path), (200, fenced))
+        runtime = hub.executor.runtime(stale['id'])
+        try:
+            with runtime.store.lock():
+                self.assertEqual(runtime.store.check()['state'], 'PLANNED')
+        finally:
+            runtime.close()
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

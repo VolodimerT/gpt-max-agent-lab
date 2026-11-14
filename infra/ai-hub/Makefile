@@ -1,4 +1,4 @@
-.PHONY: unit regression build start-lab-dependencies stack-qa restore-drill ci
+.PHONY: unit regression postgres-qa build start-lab-dependencies stack-qa restore-drill ci
 PYTHON ?= python3
 unit:
 	cd ../.. && PYTHONPATH=infra/ai-hub:agent-engine-a1:android-control-a3 $(PYTHON) -B -m unittest discover -s infra/ai-hub/tests -p 'test_*.py' -v
@@ -6,6 +6,8 @@ unit:
 regression:
 	cd ../../agent-engine-a1 && $(PYTHON) -B -m unittest discover -s tests -v
 	cd ../.. && $(PYTHON) -B -m unittest discover -s android-control-a3 -v
+postgres-qa:
+	cd ../.. && PYTHONPATH="infra/ai-hub:agent-engine-a1:android-control-a3$${PYTHONPATH:+:$$PYTHONPATH}" $(PYTHON) -B infra/ai-hub/tests/postgres_qa.py
 build:
 	docker compose config --quiet
 	docker compose build
