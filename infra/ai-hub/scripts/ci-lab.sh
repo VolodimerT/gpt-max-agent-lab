@@ -38,7 +38,7 @@ PY
 }
 phase unit make unit
 phase regression make regression
-phase config docker compose config --quiet
+phase config docker compose --profile lab --profile ops config --quiet
 phase build docker compose build
 phase start make start-lab-dependencies
 phase stack python3 -B tests/stack_qa.py "$COMPOSE_ENV_FILES" "$output/stack"
