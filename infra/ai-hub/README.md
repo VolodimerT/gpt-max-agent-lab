@@ -65,6 +65,8 @@ python3 -B infra/ai-hub/tests/stack_qa.py /absolute/private/gptmax-h1-lab/compos
 
 See `Makefile` for repeatable local CI entrypoints; no GitHub Actions registration or dispatch. Existing SDK validation uses the original pinned official SDK0.24.0/`0dc4cf...`, ScriptedModel only, no LLM/provider call. Detailed commands, exit codes, failures and actual counts are in [TEST-RESULTS.md](TEST-RESULTS.md).
 
+For native PostgreSQL QA, provision a disposable loopback cluster with an empty `gptmax_qa_`-prefixed database and a `hub_app` login. Set `HUB_QA_ADMIN_DSN` and `HUB_QA_APP_DSN` for that database. The admin role needs permission to create the additional restore database. Install the hash-locked driver from `infra/ai-hub/requirements.lock` in the test environment and put the matching `pg_dump` and `pg_restore` on PATH. Run `make -C infra/ai-hub postgres-qa` from the repository root. The harness uses HTTP on loopback and requires a separate Compose run for Redis, TLS and container lifecycle checks.
+
 ## Storage, backup, restore, rollback
 
 PostgreSQL and canonical task directories use named persistent Docker volumes, outside temporary container layers. `runtime` retains each task's SQLite DB/WAL/SHM, artifacts and logical external-anchor directories together. Those anchors are **not independently protected by a different OS principal in this LAB volume**; independent witness/custody remains a release blocker. Database receipts are append-only for the application role, not a cryptographic independent audit service or protection against a DDL administrator.

@@ -21,13 +21,14 @@ for name in ('SHA256.json','database.dump','runtime.tar','images.json'):
 PY
 input="$staging/input"
 # Refuse any API/worker process, any existing tables or task artifacts.
-if [ -n "$(docker compose --profile lab ps --status running -q api worker)" ]; then echo 'stop target API/worker first' >&2; exit 2; fi
+running=$(docker compose --profile lab ps --status running -q api worker)
+if [ -n "$running" ]; then echo 'stop target API/worker first' >&2; exit 2; fi
 docker compose run --rm --no-deps -T -v "$input:/backup:ro" api python -B -c 'from pathlib import Path; from hub.restore import validate_archive; validate_archive(Path("/backup"))'
 tables=$(docker compose exec -T postgres sh -ec 'PGPASSWORD="$(cat /run/secrets/db_admin)" psql -U postgres -d gptmax -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema IN ('"'"'hub'"'"','"'"'public'"'"')"')
 if [ "$tables" != 0 ]; then echo 'target DB must be empty' >&2; exit 2; fi
 docker compose run --rm --no-deps -T -v "$backup:/backup:ro" api python -B -c 'from pathlib import Path; p=Path("/state/tasks"); exit(2 if p.exists() and any(p.iterdir()) else 0)'
-# --no-owner and the same narrowly provisioned app role are re-established by migrate.
-docker compose exec -T postgres sh -ec 'PGPASSWORD="$(cat /run/secrets/db_admin)" pg_restore -U postgres -d gptmax --no-owner --no-acl --exit-on-error' < "$backup/database.dump"
+# A SQL restore error must leave the target unchanged. Migrate re-establishes the app role.
+docker compose exec -T postgres sh -ec 'PGPASSWORD="$(cat /run/secrets/db_admin)" pg_restore -U postgres -d gptmax --no-owner --no-acl --single-transaction' < "$input/database.dump"
 docker compose run --rm --no-deps -T -v "$input:/backup:ro" api python -B -m hub.restore /backup
 docker compose run --rm migrate
 docker compose run --rm --no-deps -T api python -B -m hub.recovery

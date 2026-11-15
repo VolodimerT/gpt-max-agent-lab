@@ -35,8 +35,13 @@ class Handler(BaseHTTPRequestHandler):
                     rows=db.execute('SELECT state,count(*) AS n FROM hub.jobs WHERE project=%s AND actor=%s GROUP BY state',('lab',actor)).fetchall()
                 return self.send(200,{'jobs':{r['state']:r['n'] for r in rows},'provider_cost_microusd':0})
             match=re.fullmatch(r'/v1/projects/([a-zA-Z0-9_-]{1,64})/missions(?:/([0-9a-f]{32})(?:/(approve|run|cancel))?)?',self.path)
-            if not match:raise Denied('route_not_allowed')
-            project,mid,action=match.groups()
+            memory = re.fullmatch(r'/v1/projects/([a-zA-Z0-9_-]{1,64})/memory/search', self.path) if mutation else None
+            if memory:
+                project, mid, action = memory[1], None, None
+            elif match:
+                project, mid, action = match.groups()
+            else:
+                raise Denied('route_not_allowed')
             actor=authenticate(self.headers.get('Authorization'),os.environ['AUTH_FILE'],project)
             if mutation:
                 # Bearer-only; no ambient cookie auth, no CORS, no automatic sessions.
@@ -54,6 +59,8 @@ class Handler(BaseHTTPRequestHandler):
                 try:data=json.loads(body)
                 except (ValueError,RecursionError):raise Denied('invalid_json') from None
                 ensure_safe(data)
+                if memory:
+                    return self.send(200, Hub().search_memory(project, actor, data))
                 idem=bounded_id(self.headers.get('Idempotency-Key'))
                 result=Hub().action(project,actor,mid,action,idem,data) if mid and action else Hub().create(project,actor,idem,data) if not mid else None
                 if result is None:raise Denied('route_not_allowed')

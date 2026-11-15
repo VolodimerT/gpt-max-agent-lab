@@ -17,7 +17,7 @@ from .provenance import model_observation
 
 ROOT=Path(__file__).resolve().parents[1]
 SDK_MANIFEST_SHA='08d64e80e62c199b8f25fdd3081f68153aa0fa77ed6cfb77c0f57d5c73cecb21'
-LOCK_SHA='92090ef8f97fe22a8c9bb2a27c2daee3b81cde413ee9be502de772bfa9189df9'
+LOCK_SHA='1c6fd8d174736f618c3ab41d7a363335a80bef8e266e6ded1cf887ed24ac5ee2'
 
 def status():
  return {'status':'SDK_NOT_RUN','agents_installed':importlib.util.find_spec('agents') is not None,
