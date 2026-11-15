@@ -14,6 +14,7 @@ import subprocess
 import tarfile
 import tempfile
 import threading
+import time
 import unittest
 import urllib.error
 import urllib.request
@@ -129,6 +130,97 @@ class PostgresQA(unittest.TestCase):
         self.assertEqual(status, 200, queued)
         self.assertEqual(queued['state'], 'QUEUED')
         return queued
+
+    def test_07_action_key_is_serialized_across_missions(self):
+        jobs = [self.create('action-race-create-' + suffix) for suffix in ('a', 'b')]
+        key = 'shared-action-race'
+        gate = 27470985
+        with psycopg.connect(**self.admin) as admin:
+            admin.execute(f"""CREATE FUNCTION hub.qa_gate_action_insert() RETURNS trigger
+                LANGUAGE plpgsql AS $$
+                BEGIN
+                    IF NEW.idem = '{key}' THEN
+                        PERFORM pg_advisory_xact_lock({gate});
+                    END IF;
+                    RETURN NEW;
+                END $$""")
+            admin.execute("""CREATE TRIGGER qa_gate_action_insert
+                BEFORE INSERT ON hub.requests FOR EACH ROW
+                EXECUTE FUNCTION hub.qa_gate_action_insert()""")
+
+        def cancel(job):
+            path = ROUTE + '/' + job['id'] + '/cancel'
+            return self.request(path, {'revision': job['revision']}, key)
+
+        def wait_for_action_locks(monitor, count):
+            deadline = time.monotonic() + 4
+            while time.monotonic() < deadline:
+                waiting = monitor.execute("""SELECT count(*) FROM pg_stat_activity
+                    WHERE datname = current_database() AND usename = 'hub_app'
+                    AND wait_event_type = 'Lock' AND wait_event = 'advisory'
+                    AND (query LIKE 'INSERT INTO hub.requests%'
+                         OR query LIKE 'SELECT pg_advisory_xact_lock%')""").fetchone()[0]
+                if waiting >= count:
+                    return
+                time.sleep(.01)
+            self.fail(f'Expected {count} concurrent action transactions waiting on locks')
+
+        try:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                with psycopg.connect(**self.admin, autocommit=True) as monitor:
+                    monitor.execute('SELECT pg_advisory_lock(%s)', (gate,))
+                    try:
+                        first = pool.submit(cancel, jobs[0])
+                        wait_for_action_locks(monitor, 1)
+                        second = pool.submit(cancel, jobs[1])
+                        wait_for_action_locks(monitor, 2)
+                    finally:
+                        monitor.execute('SELECT pg_advisory_unlock(%s)', (gate,))
+                winner, conflict = first.result(timeout=10), second.result(timeout=10)
+            self.assertEqual((winner[0], winner[1]['state']), (200, 'CANCELLED'))
+            self.assertEqual(conflict, (409, {'error': 'idempotency_conflict'}))
+            self.assertEqual(cancel(jobs[0]), winner)
+            status, untouched = self.request(ROUTE + '/' + jobs[1]['id'])
+            self.assertEqual((status, untouched['state'], untouched['revision']),
+                             (200, 'PLANNED', jobs[1]['revision']))
+            with self.connect() as db:
+                self.assertEqual(db.execute('SELECT count(*) AS n FROM hub.requests WHERE idem=%s',
+                                            (key,)).fetchone()['n'], 1)
+        finally:
+            with psycopg.connect(**self.admin) as admin:
+                admin.execute('DROP TRIGGER qa_gate_action_insert ON hub.requests')
+                admin.execute('DROP FUNCTION hub.qa_gate_action_insert()')
+
+    def test_08_worker_lease_must_be_live_after_row_lock(self):
+        job = self.create('lease-wait-create')
+        worker_id = 'lease-wait-worker'
+        with self.connect() as db:
+            db.execute("""UPDATE hub.jobs SET state='RUNNING', worker_id=%s,
+                          lease_until=clock_timestamp()+interval '2 seconds'
+                          WHERE id=%s""", (worker_id, job['id']))
+
+        def check_lease():
+            with self.connect() as db:
+                return service.active_claim(db, {'id': job['id'], 'worker_id': worker_id})
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with self.connect() as blocker, psycopg.connect(**self.admin, autocommit=True) as monitor:
+                blocker.execute('SELECT id FROM hub.jobs WHERE id=%s FOR UPDATE', (job['id'],))
+                pending = pool.submit(check_lease)
+                deadline = time.monotonic() + 1
+                while time.monotonic() < deadline:
+                    waiting = monitor.execute("""SELECT EXISTS (SELECT 1 FROM pg_stat_activity
+                        WHERE datname=current_database() AND wait_event_type='Lock'
+                        AND usename='hub_app' AND query LIKE 'SELECT * FROM hub.jobs WHERE id=%')""").fetchone()[0]
+                    if waiting:
+                        break
+                    time.sleep(.01)
+                else:
+                    self.fail('Expected the worker to wait for the locked mission row')
+                monitor.execute("""SELECT pg_sleep(greatest(0,
+                    extract(epoch from lease_until-clock_timestamp())) + .05)
+                    FROM hub.jobs WHERE id=%s""", (job['id'],))
+            self.assertIsNone(pending.result(timeout=5))
 
     def test_01_admission_boundary_and_replay(self):
         for i in range(19):

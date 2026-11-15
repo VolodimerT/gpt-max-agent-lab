@@ -19,7 +19,6 @@ x-app: &app
   logging: &logs
     driver: json-file
     options: {max-size: "5m", max-file: "3"}
-  networks: [backend]
   environment: &appenv
     DB_PASSWORD_FILE: /run/secrets/db_app
     STATE_ROOT: /state/tasks
@@ -83,6 +82,7 @@ services:
       retries: 5
   api:
     <<: *app
+    networks: [backend]
     stop_grace_period: 10s
     depends_on: {postgres: {condition: service_healthy}}
     healthcheck:
@@ -92,6 +92,7 @@ services:
       retries: 3
   worker:
     <<: *app
+    networks: [backend]
     profiles: [lab]
     command: [python, -B, -m, hub.worker]
     depends_on: {postgres: {condition: service_healthy}}
@@ -102,6 +103,7 @@ services:
       retries: 3
   migrate:
     <<: *app
+    networks: [backend]
     profiles: [ops]
     command: [python, -B, -m, hub.db]
     environment:
@@ -118,7 +120,6 @@ services:
     secrets: []
     volumes: [runtime:/state, caddy:/caddy]
     network_mode: none
-    networks: !reset []
     restart: "no"
   ingress:
     build: {context: ., dockerfile: Dockerfile.ingress, network: none}

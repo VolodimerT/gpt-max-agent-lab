@@ -25,9 +25,14 @@ def owned(db,project,actor,mid):
     return job
 
 def active_claim(db,job):
-    return db.execute("""SELECT * FROM hub.jobs WHERE id=%s AND worker_id=%s
-        AND state IN ('RUNNING','CANCELLING') AND lease_until>clock_timestamp()
+    current = db.execute("""SELECT * FROM hub.jobs WHERE id=%s AND worker_id=%s
+        AND state IN ('RUNNING','CANCELLING')
         FOR UPDATE""", (job['id'],job['worker_id'])).fetchone()
+    if current is None or current['lease_until'] is None:
+        return None
+    # A lease can expire while SELECT FOR UPDATE waits on an unchanged row.
+    db_time = db.execute('SELECT clock_timestamp() AS current_time').fetchone()['current_time']
+    return current if current['lease_until'] > db_time else None
 
 class Hub:
     def __init__(self): self.executor=LabExecutor(os.environ['STATE_ROOT'])
@@ -132,6 +137,10 @@ class Hub:
         if type(data['revision']) is not int:raise Denied('invalid_revision')
         req_hash=digest([mid,action,data])
         with connect() as db:
+            # Action receipts share an idempotency scope across missions.
+            # Take that lock before the mission row so contenders see the committed receipt.
+            db.execute('SELECT pg_advisory_xact_lock(%s)',
+                       (int(digest(['mission_action',project,actor,idem])[:15],16),))
             job=owned(db,project,actor,mid)
             previous=db.execute('SELECT * FROM hub.requests WHERE project=%s AND actor=%s AND idem=%s',(project,actor,idem)).fetchone()
             if previous:
@@ -184,7 +193,7 @@ class Hub:
             except Denied as error:
                 db.execute("UPDATE hub.jobs SET state='BLOCKED',error=%s,revision=revision+1 WHERE id=%s",(str(error),job['id']))
                 return None
-            db.execute("UPDATE hub.jobs SET state='RUNNING',claimed=true,worker_id=%s,lease_until=now()+interval '30 seconds',revision=revision+1 WHERE id=%s",(worker,job['id']))
+            db.execute("UPDATE hub.jobs SET state='RUNNING',claimed=true,worker_id=%s,lease_until=clock_timestamp()+interval '30 seconds',revision=revision+1 WHERE id=%s",(worker,job['id']))
             job=owned(db,job['project'],job['actor'],job['id']);audit(db,job,'claimed')
             return job
 
@@ -213,7 +222,7 @@ class Hub:
                 if current['cancel_requested'] or not principal_enabled(os.environ['AUTH_FILE'],job['actor'],job['project']):
                     from a1.tools import atomic_json
                     atomic_json(self.executor.root/mid/'run/cancel.request',{'origin':'H1_LAB_CANCEL'})
-                db.execute("UPDATE hub.jobs SET lease_until=now()+interval '30 seconds',progress=COALESCE(%s,progress) WHERE id=%s",
+                db.execute("UPDATE hub.jobs SET lease_until=clock_timestamp()+interval '30 seconds',progress=COALESCE(%s,progress) WHERE id=%s",
                            (Jsonb(progress) if progress is not None else None,mid))
         runtime=self.executor.runtime(mid,hook)
         try:
