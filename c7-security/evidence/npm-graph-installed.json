@@ -1,0 +1,425 @@
+{
+  "name": "gpt-max-sites-p2",
+  "problems": [
+    "extraneous: @emnapi/runtime@1.11.3 /workspace/gptmax-c7/sdk-broker-smoke/node_modules/@emnapi/runtime",
+    "extraneous: @img/sharp-wasm32@0.35.5 /workspace/gptmax-c7/sdk-broker-smoke/node_modules/@img/sharp-wasm32",
+    "extraneous: tslib@2.9.1 /workspace/gptmax-c7/sdk-broker-smoke/node_modules/tslib"
+  ],
+  "dependencies": {
+    "@emnapi/runtime": {
+      "version": "1.11.3",
+      "resolved": "https://registry.npmjs.org/@emnapi/runtime/-/runtime-1.11.3.tgz",
+      "overridden": false,
+      "extraneous": true,
+      "problems": [
+        "extraneous: @emnapi/runtime@1.11.3 /workspace/gptmax-c7/sdk-broker-smoke/node_modules/@emnapi/runtime"
+      ],
+      "dependencies": {
+        "tslib": {
+          "version": "2.9.1"
+        }
+      }
+    },
+    "@img/sharp-wasm32": {
+      "version": "0.35.5",
+      "resolved": "https://registry.npmjs.org/@img/sharp-wasm32/-/sharp-wasm32-0.35.5.tgz",
+      "overridden": false,
+      "extraneous": true,
+      "problems": [
+        "extraneous: @img/sharp-wasm32@0.35.5 /workspace/gptmax-c7/sdk-broker-smoke/node_modules/@img/sharp-wasm32"
+      ],
+      "dependencies": {
+        "@emnapi/runtime": {
+          "version": "1.11.3"
+        }
+      }
+    },
+    "drizzle-kit": {
+      "version": "0.31.10",
+      "resolved": "https://registry.npmjs.org/drizzle-kit/-/drizzle-kit-0.31.10.tgz",
+      "overridden": false,
+      "dependencies": {
+        "@drizzle-team/brocli": {
+          "version": "0.10.2",
+          "resolved": "https://registry.npmjs.org/@drizzle-team/brocli/-/brocli-0.10.2.tgz",
+          "overridden": false
+        },
+        "@esbuild-kit/esm-loader": {
+          "version": "2.6.5",
+          "resolved": "https://registry.npmjs.org/@esbuild-kit/esm-loader/-/esm-loader-2.6.5.tgz",
+          "overridden": false,
+          "dependencies": {
+            "@esbuild-kit/core-utils": {
+              "version": "3.3.2",
+              "resolved": "https://registry.npmjs.org/@esbuild-kit/core-utils/-/core-utils-3.3.2.tgz",
+              "overridden": false,
+              "dependencies": {
+                "esbuild": {
+                  "version": "0.25.12"
+                },
+                "source-map-support": {
+                  "version": "0.5.21",
+                  "resolved": "https://registry.npmjs.org/source-map-support/-/source-map-support-0.5.21.tgz",
+                  "overridden": false,
+                  "dependencies": {
+                    "buffer-from": {
+                      "version": "1.1.2",
+                      "resolved": "https://registry.npmjs.org/buffer-from/-/buffer-from-1.1.2.tgz",
+                      "overridden": false
+                    },
+                    "source-map": {
+                      "version": "0.6.1",
+                      "resolved": "https://registry.npmjs.org/source-map/-/source-map-0.6.1.tgz",
+                      "overridden": false
+                    }
+                  }
+                }
+              }
+            },
+            "get-tsconfig": {
+              "version": "4.14.3",
+              "resolved": "https://registry.npmjs.org/get-tsconfig/-/get-tsconfig-4.14.3.tgz",
+              "overridden": false,
+              "dependencies": {
+                "resolve-pkg-maps": {
+                  "version": "1.0.0",
+                  "resolved": "https://registry.npmjs.org/resolve-pkg-maps/-/resolve-pkg-maps-1.0.0.tgz",
+                  "overridden": false
+                }
+              }
+            }
+          }
+        },
+        "esbuild": {
+          "version": "0.25.12"
+        },
+        "tsx": {
+          "version": "4.23.15",
+          "resolved": "https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz",
+          "overridden": false,
+          "dependencies": {
+            "esbuild": {
+              "version": "0.28.2",
+              "resolved": "https://registry.npmjs.org/esbuild/-/esbuild-0.28.2.tgz",
+              "overridden": false,
+              "dependencies": {
+                "@esbuild/aix-ppc64": {},
+                "@esbuild/android-arm": {},
+                "@esbuild/android-arm64": {},
+                "@esbuild/android-x64": {},
+                "@esbuild/darwin-arm64": {},
+                "@esbuild/darwin-x64": {},
+                "@esbuild/freebsd-arm64": {},
+                "@esbuild/freebsd-x64": {},
+                "@esbuild/linux-arm": {},
+                "@esbuild/linux-arm64": {},
+                "@esbuild/linux-ia32": {},
+                "@esbuild/linux-loong64": {},
+                "@esbuild/linux-mips64el": {},
+                "@esbuild/linux-ppc64": {},
+                "@esbuild/linux-riscv64": {},
+                "@esbuild/linux-s390x": {},
+                "@esbuild/linux-x64": {
+                  "version": "0.28.2",
+                  "resolved": "https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz",
+                  "overridden": false
+                },
+                "@esbuild/netbsd-arm64": {},
+                "@esbuild/netbsd-x64": {},
+                "@esbuild/openbsd-arm64": {},
+                "@esbuild/openbsd-x64": {},
+                "@esbuild/openharmony-arm64": {},
+                "@esbuild/sunos-x64": {},
+                "@esbuild/win32-arm64": {},
+                "@esbuild/win32-ia32": {},
+                "@esbuild/win32-x64": {}
+              }
+            },
+            "fsevents": {}
+          }
+        }
+      }
+    },
+    "drizzle-orm": {
+      "version": "0.45.2",
+      "resolved": "https://registry.npmjs.org/drizzle-orm/-/drizzle-orm-0.45.2.tgz",
+      "overridden": false,
+      "dependencies": {
+        "@aws-sdk/client-rds-data": {},
+        "@cloudflare/workers-types": {},
+        "@electric-sql/pglite": {},
+        "@libsql/client-wasm": {},
+        "@libsql/client": {},
+        "@neondatabase/serverless": {},
+        "@op-engineering/op-sqlite": {},
+        "@opentelemetry/api": {},
+        "@planetscale/database": {},
+        "@prisma/client": {},
+        "@tidbcloud/serverless": {},
+        "@types/better-sqlite3": {},
+        "@types/pg": {},
+        "@types/sql.js": {},
+        "@upstash/redis": {},
+        "@vercel/postgres": {},
+        "@xata.io/client": {},
+        "better-sqlite3": {},
+        "bun-types": {},
+        "expo-sqlite": {},
+        "gel": {},
+        "knex": {},
+        "kysely": {},
+        "mysql2": {},
+        "pg": {},
+        "postgres": {},
+        "sql.js": {},
+        "sqlite3": {}
+      }
+    },
+    "esbuild": {
+      "version": "0.25.12",
+      "resolved": "https://registry.npmjs.org/esbuild/-/esbuild-0.25.12.tgz",
+      "overridden": true,
+      "dependencies": {
+        "@esbuild/aix-ppc64": {},
+        "@esbuild/android-arm": {},
+        "@esbuild/android-arm64": {},
+        "@esbuild/android-x64": {},
+        "@esbuild/darwin-arm64": {},
+        "@esbuild/darwin-x64": {},
+        "@esbuild/freebsd-arm64": {},
+        "@esbuild/freebsd-x64": {},
+        "@esbuild/linux-arm": {},
+        "@esbuild/linux-arm64": {},
+        "@esbuild/linux-ia32": {},
+        "@esbuild/linux-loong64": {},
+        "@esbuild/linux-mips64el": {},
+        "@esbuild/linux-ppc64": {},
+        "@esbuild/linux-riscv64": {},
+        "@esbuild/linux-s390x": {},
+        "@esbuild/linux-x64": {
+          "version": "0.25.12",
+          "resolved": "https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.25.12.tgz",
+          "overridden": false
+        },
+        "@esbuild/netbsd-arm64": {},
+        "@esbuild/netbsd-x64": {},
+        "@esbuild/openbsd-arm64": {},
+        "@esbuild/openbsd-x64": {},
+        "@esbuild/openharmony-arm64": {},
+        "@esbuild/sunos-x64": {},
+        "@esbuild/win32-arm64": {},
+        "@esbuild/win32-ia32": {},
+        "@esbuild/win32-x64": {}
+      }
+    },
+    "miniflare": {
+      "version": "4.20260730.0",
+      "resolved": "https://registry.npmjs.org/miniflare/-/miniflare-4.20260730.0.tgz",
+      "overridden": false,
+      "dependencies": {
+        "@cspotcode/source-map-support": {
+          "version": "0.8.1",
+          "resolved": "https://registry.npmjs.org/@cspotcode/source-map-support/-/source-map-support-0.8.1.tgz",
+          "overridden": false,
+          "dependencies": {
+            "@jridgewell/trace-mapping": {
+              "version": "0.3.9",
+              "resolved": "https://registry.npmjs.org/@jridgewell/trace-mapping/-/trace-mapping-0.3.9.tgz",
+              "overridden": false,
+              "dependencies": {
+                "@jridgewell/resolve-uri": {
+                  "version": "3.1.2",
+                  "resolved": "https://registry.npmjs.org/@jridgewell/resolve-uri/-/resolve-uri-3.1.2.tgz",
+                  "overridden": false
+                },
+                "@jridgewell/sourcemap-codec": {
+                  "version": "1.6.0",
+                  "resolved": "https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz",
+                  "overridden": false
+                }
+              }
+            }
+          }
+        },
+        "sharp": {
+          "version": "0.35.5",
+          "resolved": "https://registry.npmjs.org/sharp/-/sharp-0.35.5.tgz",
+          "overridden": true,
+          "dependencies": {
+            "@img/colour": {
+              "version": "1.1.0",
+              "resolved": "https://registry.npmjs.org/@img/colour/-/colour-1.1.0.tgz",
+              "overridden": false
+            },
+            "@img/sharp-darwin-arm64": {},
+            "@img/sharp-darwin-x64": {},
+            "@img/sharp-freebsd-wasm32": {},
+            "@img/sharp-libvips-darwin-arm64": {},
+            "@img/sharp-libvips-darwin-x64": {},
+            "@img/sharp-libvips-linux-arm": {},
+            "@img/sharp-libvips-linux-arm64": {},
+            "@img/sharp-libvips-linux-ppc64": {},
+            "@img/sharp-libvips-linux-riscv64": {},
+            "@img/sharp-libvips-linux-s390x": {},
+            "@img/sharp-libvips-linux-x64": {
+              "version": "1.3.4",
+              "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.3.4.tgz",
+              "overridden": false
+            },
+            "@img/sharp-libvips-linuxmusl-arm64": {},
+            "@img/sharp-libvips-linuxmusl-x64": {
+              "version": "1.3.4",
+              "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linuxmusl-x64/-/sharp-libvips-linuxmusl-x64-1.3.4.tgz",
+              "overridden": false
+            },
+            "@img/sharp-linux-arm": {},
+            "@img/sharp-linux-arm64": {},
+            "@img/sharp-linux-ppc64": {},
+            "@img/sharp-linux-riscv64": {},
+            "@img/sharp-linux-s390x": {},
+            "@img/sharp-linux-x64": {
+              "version": "0.35.5",
+              "resolved": "https://registry.npmjs.org/@img/sharp-linux-x64/-/sharp-linux-x64-0.35.5.tgz",
+              "overridden": false,
+              "dependencies": {
+                "@img/sharp-libvips-linux-x64": {
+                  "version": "1.3.4"
+                }
+              }
+            },
+            "@img/sharp-linuxmusl-arm64": {},
+            "@img/sharp-linuxmusl-x64": {
+              "version": "0.35.5",
+              "resolved": "https://registry.npmjs.org/@img/sharp-linuxmusl-x64/-/sharp-linuxmusl-x64-0.35.5.tgz",
+              "overridden": false,
+              "dependencies": {
+                "@img/sharp-libvips-linuxmusl-x64": {
+                  "version": "1.3.4"
+                }
+              }
+            },
+            "@img/sharp-webcontainers-wasm32": {},
+            "@img/sharp-win32-arm64": {},
+            "@img/sharp-win32-ia32": {},
+            "@img/sharp-win32-x64": {},
+            "detect-libc": {
+              "version": "2.1.2",
+              "resolved": "https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz",
+              "overridden": false
+            },
+            "semver": {
+              "version": "7.8.5",
+              "resolved": "https://registry.npmjs.org/semver/-/semver-7.8.5.tgz",
+              "overridden": false
+            }
+          }
+        },
+        "undici": {
+          "version": "7.30.1",
+          "resolved": "https://registry.npmjs.org/undici/-/undici-7.30.1.tgz",
+          "overridden": true
+        },
+        "workerd": {
+          "version": "1.20260730.1",
+          "resolved": "https://registry.npmjs.org/workerd/-/workerd-1.20260730.1.tgz",
+          "overridden": false,
+          "dependencies": {
+            "@cloudflare/workerd-darwin-64": {},
+            "@cloudflare/workerd-darwin-arm64": {},
+            "@cloudflare/workerd-linux-64": {
+              "version": "1.20260730.1",
+              "resolved": "https://registry.npmjs.org/@cloudflare/workerd-linux-64/-/workerd-linux-64-1.20260730.1.tgz",
+              "overridden": false
+            },
+            "@cloudflare/workerd-linux-arm64": {},
+            "@cloudflare/workerd-windows-64": {}
+          }
+        },
+        "ws": {
+          "version": "8.21.0",
+          "resolved": "https://registry.npmjs.org/ws/-/ws-8.21.0.tgz",
+          "overridden": false,
+          "dependencies": {
+            "bufferutil": {},
+            "utf-8-validate": {}
+          }
+        },
+        "youch": {
+          "version": "4.1.0-beta.10",
+          "resolved": "https://registry.npmjs.org/youch/-/youch-4.1.0-beta.10.tgz",
+          "overridden": false,
+          "dependencies": {
+            "@poppinss/colors": {
+              "version": "4.1.6",
+              "resolved": "https://registry.npmjs.org/@poppinss/colors/-/colors-4.1.6.tgz",
+              "overridden": false,
+              "dependencies": {
+                "kleur": {
+                  "version": "4.1.5",
+                  "resolved": "https://registry.npmjs.org/kleur/-/kleur-4.1.5.tgz",
+                  "overridden": false
+                }
+              }
+            },
+            "@poppinss/dumper": {
+              "version": "0.6.5",
+              "resolved": "https://registry.npmjs.org/@poppinss/dumper/-/dumper-0.6.5.tgz",
+              "overridden": false,
+              "dependencies": {
+                "@poppinss/colors": {
+                  "version": "4.1.6"
+                },
+                "@sindresorhus/is": {
+                  "version": "7.2.0",
+                  "resolved": "https://registry.npmjs.org/@sindresorhus/is/-/is-7.2.0.tgz",
+                  "overridden": false
+                },
+                "supports-color": {
+                  "version": "10.2.2",
+                  "resolved": "https://registry.npmjs.org/supports-color/-/supports-color-10.2.2.tgz",
+                  "overridden": false
+                }
+              }
+            },
+            "@speed-highlight/core": {
+              "version": "1.2.24",
+              "resolved": "https://registry.npmjs.org/@speed-highlight/core/-/core-1.2.24.tgz",
+              "overridden": false
+            },
+            "cookie": {
+              "version": "1.1.1",
+              "resolved": "https://registry.npmjs.org/cookie/-/cookie-1.1.1.tgz",
+              "overridden": false
+            },
+            "youch-core": {
+              "version": "0.3.3",
+              "resolved": "https://registry.npmjs.org/youch-core/-/youch-core-0.3.3.tgz",
+              "overridden": false,
+              "dependencies": {
+                "@poppinss/exception": {
+                  "version": "1.2.3",
+                  "resolved": "https://registry.npmjs.org/@poppinss/exception/-/exception-1.2.3.tgz",
+                  "overridden": false
+                },
+                "error-stack-parser-es": {
+                  "version": "1.0.5",
+                  "resolved": "https://registry.npmjs.org/error-stack-parser-es/-/error-stack-parser-es-1.0.5.tgz",
+                  "overridden": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tslib": {
+      "version": "2.9.1",
+      "resolved": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz",
+      "overridden": false,
+      "extraneous": true,
+      "problems": [
+        "extraneous: tslib@2.9.1 /workspace/gptmax-c7/sdk-broker-smoke/node_modules/tslib"
+      ]
+    }
+  }
+}
