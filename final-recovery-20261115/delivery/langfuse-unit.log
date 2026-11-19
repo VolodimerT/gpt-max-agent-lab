@@ -1,0 +1,13 @@
+test_constructor_failure_has_fixed_public_error (test_langfuse_metadata.LangfuseMetadataTests.test_constructor_failure_has_fixed_public_error) ... ok
+test_explicit_gates (test_langfuse_metadata.LangfuseMetadataTests.test_explicit_gates) ... ok
+test_export_failures_do_not_break_tasks (test_langfuse_metadata.LangfuseMetadataTests.test_export_failures_do_not_break_tasks) ... ok
+test_export_filter_drops_llm_spans (test_langfuse_metadata.LangfuseMetadataTests.test_export_filter_drops_llm_spans) ... ok
+test_minimal_payload (test_langfuse_metadata.LangfuseMetadataTests.test_minimal_payload) ... ok
+test_off_is_default (test_langfuse_metadata.LangfuseMetadataTests.test_off_is_default) ... ok
+test_rejects_dynamic_or_private_values (test_langfuse_metadata.LangfuseMetadataTests.test_rejects_dynamic_or_private_values) ... ok
+test_validated_configuration_is_bound_to_client (test_langfuse_metadata.LangfuseMetadataTests.test_validated_configuration_is_bound_to_client) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.085s
+
+OK

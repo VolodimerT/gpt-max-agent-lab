@@ -1,0 +1,2 @@
+{'state': 'COMPLETED', 'reason': None, 'verification': 'VERIFIED', 'source_match': True, 'snapshot_match': False}
+{'state': 'COMPLETED', 'reason': None, 'verification': 'VERIFIED', 'source_match': True, 'snapshot_match': True}

@@ -1,0 +1,87 @@
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.47kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 30B
+#2 transferring dockerfile: 1.55kB done
+#2 DONE 0.0s
+
+#3 [ingress internal] load build definition from Dockerfile.ingress
+#3 transferring dockerfile: 423B done
+#3 DONE 0.0s
+
+#4 [api internal] load metadata for docker.io/library/python:3.12.14-slim@sha256:f77ac9e44ae96ef2c90b8053ea08c31f8be030f824196b0ae4db6d462c84e51f
+#4 DONE 0.0s
+
+#5 [api  1/12] FROM docker.io/library/python:3.12.14-slim@sha256:f77ac9e44ae96ef2c90b8053ea08c31f8be030f824196b0ae4db6d462c84e51f
+#5 DONE 0.0s
+
+#6 [api internal] load build context
+#6 transferring context: 70.94kB done
+#6 DONE 0.0s
+
+#7 [api  2/12] COPY infra/ai-hub/requirements.lock /tmp/requirements.lock
+#7 CACHED
+
+#8 [api  4/12] RUN pip install --no-index --find-links=/wheels --no-cache-dir --require-hashes -r /tmp/requirements.lock && rm -rf /wheels
+#8 CACHED
+
+#9 [api  3/12] COPY infra/ai-hub/.wheels /wheels
+#9 CACHED
+
+#10 [api  5/12] WORKDIR /app
+#10 CACHED
+
+#11 [api  6/12] COPY agent-engine-a1/a1 /app/agent-engine-a1/a1
+#11 ...
+
+#12 [ingress internal] load metadata for docker.io/library/caddy:2-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5
+#12 DONE 1.2s
+
+#13 [ingress 1/2] FROM docker.io/library/caddy:2-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5
+#13 DONE 0.0s
+
+#14 [ingress 2/2] RUN setcap -r /usr/bin/caddy
+#14 CACHED
+
+#15 [ingress] exporting to image
+#15 exporting layers done
+#15 writing image sha256:6246e0a8eb17e66d95f514538ad1afd726c2a5654acaedb767b050ad07967256 done
+#15 naming to docker.io/library/gptmax-h1-ingress:lab done
+#15 DONE 0.0s
+
+#16 [ingress] resolving provenance for metadata file
+#16 DONE 0.0s
+
+#11 [api  6/12] COPY agent-engine-a1/a1 /app/agent-engine-a1/a1
+#11 DONE 2.2s
+
+#17 [api  7/12] COPY agent-engine-a1/fixtures /app/agent-engine-a1/fixtures
+#17 DONE 0.6s
+
+#18 [api  8/12] COPY agent-engine-a1/requirements.lock agent-engine-a1/sdk-source.json /app/agent-engine-a1/
+#18 DONE 0.4s
+
+#19 [api  9/12] COPY android-control-a3/lab_executor.py /app/android-control-a3/lab_executor.py
+#19 DONE 0.3s
+
+#20 [api 10/12] COPY infra/ai-hub/hub /app/infra/ai-hub/hub
+#20 DONE 0.3s
+
+#21 [api 11/12] COPY infra/ai-hub/migrations /app/infra/ai-hub/migrations
+#21 DONE 0.4s
+
+#22 [api 12/12] RUN find /app -type d -exec chmod 0555 {} + && find /app -type f -exec chmod 0444 {} +
+#22 DONE 0.3s
+
+#23 [api] exporting to image
+#23 exporting layers 0.7s done
+#23 writing image sha256:39055ef3337e23070255b10b89dac31b7e27742e6d86a7709163438a31242e3b done
+#23 naming to docker.io/library/gptmax-h1:lab done
+#23 DONE 0.7s
+
+#24 [api] resolving provenance for metadata file
+#24 DONE 0.0s
+ gptmax-h1-ingress:lab  Built
+ gptmax-h1:lab  Built

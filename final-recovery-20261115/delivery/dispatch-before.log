@@ -1,0 +1,42 @@
+test_cancel_after_dispatch_preserves_uncertain_effect (test_final_dispatch.DispatchBoundary.test_cancel_after_dispatch_preserves_uncertain_effect) ... ok
+test_cancel_before_dispatch_is_known_no_effect (test_final_dispatch.DispatchBoundary.test_cancel_before_dispatch_is_known_no_effect) ... FAIL
+test_revocation_before_dispatch_has_no_unknown_write (test_final_dispatch.DispatchBoundary.test_revocation_before_dispatch_has_no_unknown_write) ... FAIL
+test_source_drift_after_intent_denied_before_write (test_final_dispatch.DispatchBoundary.test_source_drift_after_intent_denied_before_write) ... FAIL
+
+======================================================================
+FAIL: test_cancel_before_dispatch_is_known_no_effect (test_final_dispatch.DispatchBoundary.test_cancel_before_dispatch_is_known_no_effect)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/agent-engine-a1/tests/test_final_dispatch.py", line 27, in test_cancel_before_dispatch_is_known_no_effect
+    self.assertEqual(state['state'],'CANCELLED')
+AssertionError: 'INDETERMINATE' != 'CANCELLED'
+- INDETERMINATE
++ CANCELLED
+
+
+======================================================================
+FAIL: test_revocation_before_dispatch_has_no_unknown_write (test_final_dispatch.DispatchBoundary.test_revocation_before_dispatch_has_no_unknown_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/agent-engine-a1/tests/test_final_dispatch.py", line 51, in test_revocation_before_dispatch_has_no_unknown_write
+    self.assertEqual(state['state'],'FAILED')
+AssertionError: 'INDETERMINATE' != 'FAILED'
+- INDETERMINATE
++ FAILED
+
+
+======================================================================
+FAIL: test_source_drift_after_intent_denied_before_write (test_final_dispatch.DispatchBoundary.test_source_drift_after_intent_denied_before_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/agent-engine-a1/tests/test_final_dispatch.py", line 45, in test_source_drift_after_intent_denied_before_write
+    self.assertEqual(state['state'],'FAILED')
+AssertionError: 'INDETERMINATE' != 'FAILED'
+- INDETERMINATE
++ FAILED
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.876s
+
+FAILED (failures=3)

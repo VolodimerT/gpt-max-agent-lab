@@ -1,0 +1,154 @@
+test_01_tls_health_readiness_and_auth (__main__.StackQA.test_01_tls_health_readiness_and_auth) ... ok
+test_02_csrf_origin_and_default_off (__main__.StackQA.test_02_csrf_origin_and_default_off) ... ok
+test_03_duplicate_create_concurrent_and_conflict (__main__.StackQA.test_03_duplicate_create_concurrent_and_conflict) ... ok
+test_04_end_to_end_and_duplicate_run (__main__.StackQA.test_04_end_to_end_and_duplicate_run) ... ok
+test_05_approval_expiry_and_stale_revision (__main__.StackQA.test_05_approval_expiry_and_stale_revision) ... ok
+test_06_cancel_source_drift_and_repeat (__main__.StackQA.test_06_cancel_source_drift_and_repeat) ... ok
+test_07_secret_rejected_before_database_write (__main__.StackQA.test_07_secret_rejected_before_database_write) ... ok
+test_08_redis_outage_does_not_lose_work (__main__.StackQA.test_08_redis_outage_does_not_lose_work) ... ok
+test_09_database_outage_readiness_and_writes_fail_closed (__main__.StackQA.test_09_database_outage_readiness_and_writes_fail_closed) ... ok
+test_10_crash_after_claim_never_replays (__main__.StackQA.test_10_crash_after_claim_never_replays) ... FAIL
+test_11_cross_actor_and_cancellation_queue (__main__.StackQA.test_11_cross_actor_and_cancellation_queue) ... ok
+test_12_database_role_cannot_modify_audit (__main__.StackQA.test_12_database_role_cannot_modify_audit) ... FAIL
+test_13_expired_queued_approval_denied_by_worker (__main__.StackQA.test_13_expired_queued_approval_denied_by_worker) ... FAIL
+test_14_revoked_actor_before_claim (__main__.StackQA.test_14_revoked_actor_before_claim) ... FAIL
+test_15_refresh_after_api_recreation (__main__.StackQA.test_15_refresh_after_api_recreation) ... FAIL
+test_16_provider_disconnect_and_zero_cost_budget (__main__.StackQA.test_16_provider_disconnect_and_zero_cost_budget) ... FAIL
+test_17_app_cannot_rewrite_intent (__main__.StackQA.test_17_app_cannot_rewrite_intent) ... FAIL
+test_18_cancel_between_claim_and_first_runtime_step (__main__.StackQA.test_18_cancel_between_claim_and_first_runtime_step) ... FAIL
+test_19_cancel_recovery_fences_unknown_execution (__main__.StackQA.test_19_cancel_recovery_fences_unknown_execution) ... FAIL
+test_20_adapter_drift_blocks_approval_but_not_cancel (__main__.StackQA.test_20_adapter_drift_blocks_approval_but_not_cancel) ... FAIL
+test_21_forged_database_result_is_not_verified_evidence (__main__.StackQA.test_21_forged_database_result_is_not_verified_evidence) ... FAIL
+test_22_metrics_do_not_leak_other_projects (__main__.StackQA.test_22_metrics_do_not_leak_other_projects) ... FAIL
+
+======================================================================
+FAIL: test_10_crash_after_claim_never_replays (__main__.StackQA.test_10_crash_after_claim_never_replays)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 162, in test_10_crash_after_claim_never_replays
+    compose('run','--rm','--no-deps','-T','api','python','-B','-c',code,allowed=(87,))
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 33, in compose
+    if result.returncode not in allowed:raise AssertionError(f'compose exit {result.returncode}; see command-{n:03d}.log')
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: compose exit 1; see command-020.log
+
+======================================================================
+FAIL: test_12_database_role_cannot_modify_audit (__main__.StackQA.test_12_database_role_cannot_modify_audit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 180, in test_12_database_role_cannot_modify_audit
+    self.assertIn(b'permission denied',result.stderr)
+AssertionError: b'permission denied' not found in b'Error response from daemon: mkdir /home/dockerd/.local/share/docker/vfs/dir/79e87229b8cec95d8eb2758462efeb1297f4443d7ef864e66101662c5b3ea488-init: no space left on device\n'
+
+======================================================================
+FAIL: test_13_expired_queued_approval_denied_by_worker (__main__.StackQA.test_13_expired_queued_approval_denied_by_worker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 182, in test_13_expired_queued_approval_denied_by_worker
+    job,nonce=self.approve(self.create(),1);self.enqueue(job,nonce)
+                           ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 59, in create
+    self.assertEqual(code,200,job)
+AssertionError: 400 != 200 : {'error': 'plan_interrupted'}
+
+======================================================================
+FAIL: test_14_revoked_actor_before_claim (__main__.StackQA.test_14_revoked_actor_before_claim)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 187, in test_14_revoked_actor_before_claim
+    job,nonce=self.approve(self.create());self.enqueue(job,nonce)
+                           ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 59, in create
+    self.assertEqual(code,200,job)
+AssertionError: 400 != 200 : {'error': 'plan_interrupted'}
+
+======================================================================
+FAIL: test_15_refresh_after_api_recreation (__main__.StackQA.test_15_refresh_after_api_recreation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 200, in test_15_refresh_after_api_recreation
+    job=self.create()
+        ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 59, in create
+    self.assertEqual(code,200,job)
+AssertionError: 400 != 200 : {'error': 'plan_interrupted'}
+
+======================================================================
+FAIL: test_16_provider_disconnect_and_zero_cost_budget (__main__.StackQA.test_16_provider_disconnect_and_zero_cost_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 206, in test_16_provider_disconnect_and_zero_cost_budget
+    result=compose('run','--rm','--no-deps','-T','api','python','-B','-c',code)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 33, in compose
+    if result.returncode not in allowed:raise AssertionError(f'compose exit {result.returncode}; see command-{n:03d}.log')
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: compose exit 1; see command-030.log
+
+======================================================================
+FAIL: test_17_app_cannot_rewrite_intent (__main__.StackQA.test_17_app_cannot_rewrite_intent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 210, in test_17_app_cannot_rewrite_intent
+    job=self.create()
+        ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 59, in create
+    self.assertEqual(code,200,job)
+AssertionError: 400 != 200 : {'error': 'plan_interrupted'}
+
+======================================================================
+FAIL: test_18_cancel_between_claim_and_first_runtime_step (__main__.StackQA.test_18_cancel_between_claim_and_first_runtime_step)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 215, in test_18_cancel_between_claim_and_first_runtime_step
+    job,nonce=self.approve(self.create());self.enqueue(job,nonce)
+                           ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 59, in create
+    self.assertEqual(code,200,job)
+AssertionError: 400 != 200 : {'error': 'plan_interrupted'}
+
+======================================================================
+FAIL: test_19_cancel_recovery_fences_unknown_execution (__main__.StackQA.test_19_cancel_recovery_fences_unknown_execution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 225, in test_19_cancel_recovery_fences_unknown_execution
+    job,nonce=self.approve(self.create());self.enqueue(job,nonce)
+                           ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 59, in create
+    self.assertEqual(code,200,job)
+AssertionError: 400 != 200 : {'error': 'plan_interrupted'}
+
+======================================================================
+FAIL: test_20_adapter_drift_blocks_approval_but_not_cancel (__main__.StackQA.test_20_adapter_drift_blocks_approval_but_not_cancel)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 234, in test_20_adapter_drift_blocks_approval_but_not_cancel
+    job=self.create()
+        ^^^^^^^^^^^^^
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 59, in create
+    self.assertEqual(code,200,job)
+AssertionError: 400 != 200 : {'error': 'plan_interrupted'}
+
+======================================================================
+FAIL: test_21_forged_database_result_is_not_verified_evidence (__main__.StackQA.test_21_forged_database_result_is_not_verified_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 248, in test_21_forged_database_result_is_not_verified_evidence
+    compose('run','--rm','--no-deps','-T','api','python','-B','-c',repair)
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 33, in compose
+    if result.returncode not in allowed:raise AssertionError(f'compose exit {result.returncode}; see command-{n:03d}.log')
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: compose exit 1; see command-038.log
+
+======================================================================
+FAIL: test_22_metrics_do_not_leak_other_projects (__main__.StackQA.test_22_metrics_do_not_leak_other_projects)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/stack_qa.py", line 253, in test_22_metrics_do_not_leak_other_projects
+    self.assertEqual(code,200,result)
+AssertionError: 400 != 200 : {'error': 'plan_interrupted'}
+
+----------------------------------------------------------------------
+Ran 22 tests in 31.699s
+
+FAILED (failures=12)

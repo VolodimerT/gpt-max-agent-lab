@@ -1,0 +1,16 @@
+✖ sdk-broker-smoke/test/preparation.test.mjs (783.781875ms)
+✔ sdk-transport-review/verify-job.test.mjs (422.442961ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1276.063978
+
+✖ failing tests:
+
+test at sdk-broker-smoke/test/preparation.test.mjs:1:1
+✖ sdk-broker-smoke/test/preparation.test.mjs (783.781875ms)
+  'test failed'
