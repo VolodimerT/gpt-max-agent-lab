@@ -1,0 +1,468 @@
+{
+  "work_incident": "ROOT_CAUSE_NOT_CONFIRMED",
+  "source_pin": "e2ac5a50028f39b68dc4ca8c79b096e2cd95c41a4f16c499185e2dd6f1463dc8",
+  "records": [
+    {
+      "case": "clean",
+      "iteration": 0,
+      "pid": 19826,
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115/agent-engine-a1",
+      "source_pin": "e2ac5a50028f39b68dc4ca8c79b096e2cd95c41a4f16c499185e2dd6f1463dc8",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-m",
+        "a1",
+        "demo",
+        "--output",
+        "/tmp/gptmax-p01-anchors/clean-0"
+      ],
+      "exit_code": 0,
+      "diagnostics": [
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-0/working/8-cancel-revoke-no-replay-revoke/journal.sqlite",
+          "events": 8,
+          "anchor_sequence": 8
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-0/working/8-cancel-revoke-no-replay-cancel/journal.sqlite",
+          "events": 3,
+          "anchor_sequence": 3
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-0/working/5-evidence-integrity/journal.sqlite",
+          "events": 23,
+          "anchor_sequence": 23
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-0/working/4-permission-denial/journal.sqlite",
+          "events": 3,
+          "anchor_sequence": 3
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-0/working/7-mixed-source-profiles/journal.sqlite",
+          "events": 23,
+          "anchor_sequence": 23
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-0/working/1-project-analyst/journal.sqlite",
+          "events": 23,
+          "anchor_sequence": 23
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-0/working/2-adaptive-planning/journal.sqlite",
+          "events": 26,
+          "anchor_sequence": 26
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-0/working/6-secret-rejection/journal.sqlite",
+          "events": 5,
+          "anchor_sequence": 5
+        }
+      ]
+    },
+    {
+      "case": "clean",
+      "iteration": 1,
+      "pid": 19826,
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115/agent-engine-a1",
+      "source_pin": "e2ac5a50028f39b68dc4ca8c79b096e2cd95c41a4f16c499185e2dd6f1463dc8",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-m",
+        "a1",
+        "demo",
+        "--output",
+        "../../../tmp/gptmax-p01-anchors/clean-1"
+      ],
+      "exit_code": 0,
+      "diagnostics": [
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-1/working/8-cancel-revoke-no-replay-revoke/journal.sqlite",
+          "events": 8,
+          "anchor_sequence": 8
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-1/working/8-cancel-revoke-no-replay-cancel/journal.sqlite",
+          "events": 3,
+          "anchor_sequence": 3
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-1/working/5-evidence-integrity/journal.sqlite",
+          "events": 23,
+          "anchor_sequence": 23
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-1/working/4-permission-denial/journal.sqlite",
+          "events": 3,
+          "anchor_sequence": 3
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-1/working/7-mixed-source-profiles/journal.sqlite",
+          "events": 23,
+          "anchor_sequence": 23
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-1/working/1-project-analyst/journal.sqlite",
+          "events": 23,
+          "anchor_sequence": 23
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-1/working/2-adaptive-planning/journal.sqlite",
+          "events": 26,
+          "anchor_sequence": 26
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-1/working/6-secret-rejection/journal.sqlite",
+          "events": 5,
+          "anchor_sequence": 5
+        }
+      ]
+    },
+    {
+      "case": "clean",
+      "iteration": 2,
+      "pid": 19826,
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115/agent-engine-a1",
+      "source_pin": "e2ac5a50028f39b68dc4ca8c79b096e2cd95c41a4f16c499185e2dd6f1463dc8",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-m",
+        "a1",
+        "demo",
+        "--output",
+        "/tmp/gptmax-p01-anchors/clean-2"
+      ],
+      "exit_code": 0,
+      "diagnostics": [
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-2/working/8-cancel-revoke-no-replay-revoke/journal.sqlite",
+          "events": 8,
+          "anchor_sequence": 8
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-2/working/8-cancel-revoke-no-replay-cancel/journal.sqlite",
+          "events": 3,
+          "anchor_sequence": 3
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-2/working/5-evidence-integrity/journal.sqlite",
+          "events": 23,
+          "anchor_sequence": 23
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-2/working/4-permission-denial/journal.sqlite",
+          "events": 3,
+          "anchor_sequence": 3
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-2/working/7-mixed-source-profiles/journal.sqlite",
+          "events": 23,
+          "anchor_sequence": 23
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-2/working/1-project-analyst/journal.sqlite",
+          "events": 23,
+          "anchor_sequence": 23
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-2/working/2-adaptive-planning/journal.sqlite",
+          "events": 26,
+          "anchor_sequence": 26
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-2/working/6-secret-rejection/journal.sqlite",
+          "events": 5,
+          "anchor_sequence": 5
+        }
+      ]
+    },
+    {
+      "case": "clean",
+      "iteration": 3,
+      "pid": 19826,
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115/agent-engine-a1",
+      "source_pin": "e2ac5a50028f39b68dc4ca8c79b096e2cd95c41a4f16c499185e2dd6f1463dc8",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-m",
+        "a1",
+        "demo",
+        "--output",
+        "../../../tmp/gptmax-p01-anchors/clean-3"
+      ],
+      "exit_code": 0,
+      "diagnostics": [
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-3/working/8-cancel-revoke-no-replay-revoke/journal.sqlite",
+          "events": 8,
+          "anchor_sequence": 8
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-3/working/8-cancel-revoke-no-replay-cancel/journal.sqlite",
+          "events": 3,
+          "anchor_sequence": 3
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-3/working/5-evidence-integrity/journal.sqlite",
+          "events": 23,
+          "anchor_sequence": 23
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-3/working/4-permission-denial/journal.sqlite",
+          "events": 3,
+          "anchor_sequence": 3
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-3/working/7-mixed-source-profiles/journal.sqlite",
+          "events": 23,
+          "anchor_sequence": 23
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-3/working/1-project-analyst/journal.sqlite",
+          "events": 23,
+          "anchor_sequence": 23
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-3/working/2-adaptive-planning/journal.sqlite",
+          "events": 26,
+          "anchor_sequence": 26
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-3/working/6-secret-rejection/journal.sqlite",
+          "events": 5,
+          "anchor_sequence": 5
+        }
+      ]
+    },
+    {
+      "case": "clean",
+      "iteration": 4,
+      "pid": 19826,
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115/agent-engine-a1",
+      "source_pin": "e2ac5a50028f39b68dc4ca8c79b096e2cd95c41a4f16c499185e2dd6f1463dc8",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-m",
+        "a1",
+        "demo",
+        "--output",
+        "/tmp/gptmax-p01-anchors/clean-4"
+      ],
+      "exit_code": 0,
+      "diagnostics": [
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-4/working/8-cancel-revoke-no-replay-revoke/journal.sqlite",
+          "events": 8,
+          "anchor_sequence": 8
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-4/working/8-cancel-revoke-no-replay-cancel/journal.sqlite",
+          "events": 3,
+          "anchor_sequence": 3
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-4/working/5-evidence-integrity/journal.sqlite",
+          "events": 23,
+          "anchor_sequence": 23
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-4/working/4-permission-denial/journal.sqlite",
+          "events": 3,
+          "anchor_sequence": 3
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-4/working/7-mixed-source-profiles/journal.sqlite",
+          "events": 23,
+          "anchor_sequence": 23
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-4/working/1-project-analyst/journal.sqlite",
+          "events": 23,
+          "anchor_sequence": 23
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-4/working/2-adaptive-planning/journal.sqlite",
+          "events": 26,
+          "anchor_sequence": 26
+        },
+        {
+          "path": "/tmp/gptmax-p01-anchors/clean-4/working/6-secret-rejection/journal.sqlite",
+          "events": 5,
+          "anchor_sequence": 5
+        }
+      ]
+    },
+    {
+      "case": "deliberate_database_rollback",
+      "before": {
+        "pid": 19826,
+        "cwd": "/workspace/gpt-max-2-final-recovery-20261115",
+        "source_pin": "e2ac5a50028f39b68dc4ca8c79b096e2cd95c41a4f16c499185e2dd6f1463dc8",
+        "root": "/tmp/gptmax-p01-anchors/rollback/run",
+        "anchors": "/tmp/gptmax-p01-anchors/rollback/anchors",
+        "events": 2,
+        "anchor_sequence": 2,
+        "in_transaction": false,
+        "journal_mode": "wal",
+        "synchronous": 2,
+        "files": {
+          "journal.sqlite-wal": 41232,
+          "journal.sqlite-shm": 32768,
+          "journal.sqlite": 4096
+        }
+      },
+      "late": {
+        "pid": 19826,
+        "cwd": "/workspace/gpt-max-2-final-recovery-20261115",
+        "source_pin": "e2ac5a50028f39b68dc4ca8c79b096e2cd95c41a4f16c499185e2dd6f1463dc8",
+        "root": "/tmp/gptmax-p01-anchors/rollback/run",
+        "anchors": "/tmp/gptmax-p01-anchors/rollback/anchors",
+        "events": 23,
+        "anchor_sequence": 23,
+        "in_transaction": false,
+        "journal_mode": "wal",
+        "synchronous": 2,
+        "files": {
+          "journal.sqlite-wal": 725152,
+          "journal.sqlite-shm": 32768,
+          "journal.sqlite": 4096
+        }
+      },
+      "after": {
+        "pid": 19826,
+        "cwd": "/workspace/gpt-max-2-final-recovery-20261115",
+        "source_pin": "e2ac5a50028f39b68dc4ca8c79b096e2cd95c41a4f16c499185e2dd6f1463dc8",
+        "root": "/tmp/gptmax-p01-anchors/rollback/run",
+        "anchors": "/tmp/gptmax-p01-anchors/rollback/anchors",
+        "events": 2,
+        "anchor_sequence": 23,
+        "in_transaction": false,
+        "journal_mode": "wal",
+        "synchronous": 2,
+        "files": {
+          "journal.sqlite-wal": 0,
+          "journal.sqlite-shm": 32768,
+          "journal.sqlite": 16384
+        }
+      },
+      "result": "external_anchor_mismatch"
+    },
+    {
+      "case": "sqlite_commit_before_anchor_fault",
+      "before": {
+        "pid": 19826,
+        "cwd": "/workspace/gpt-max-2-final-recovery-20261115",
+        "source_pin": "e2ac5a50028f39b68dc4ca8c79b096e2cd95c41a4f16c499185e2dd6f1463dc8",
+        "root": "/tmp/gptmax-p01-anchors/commit-window/run",
+        "anchors": "/tmp/gptmax-p01-anchors/commit-window/anchors",
+        "events": 2,
+        "anchor_sequence": 2,
+        "in_transaction": false,
+        "journal_mode": "wal",
+        "synchronous": 2,
+        "files": {
+          "journal.sqlite-wal": 41232,
+          "journal.sqlite-shm": 32768,
+          "journal.sqlite": 4096
+        }
+      },
+      "after": {
+        "pid": 19826,
+        "cwd": "/workspace/gpt-max-2-final-recovery-20261115",
+        "source_pin": "e2ac5a50028f39b68dc4ca8c79b096e2cd95c41a4f16c499185e2dd6f1463dc8",
+        "root": "/tmp/gptmax-p01-anchors/commit-window/run",
+        "anchors": "/tmp/gptmax-p01-anchors/commit-window/anchors",
+        "events": 3,
+        "anchor_sequence": 2,
+        "in_transaction": false,
+        "journal_mode": "wal",
+        "synchronous": 2,
+        "files": {
+          "journal.sqlite-wal": 49472,
+          "journal.sqlite-shm": 32768,
+          "journal.sqlite": 4096
+        }
+      },
+      "result": "external_anchor_mismatch"
+    },
+    {
+      "case": "explicit_reader_snapshot",
+      "before": {
+        "pid": 19826,
+        "cwd": "/workspace/gpt-max-2-final-recovery-20261115",
+        "source_pin": "e2ac5a50028f39b68dc4ca8c79b096e2cd95c41a4f16c499185e2dd6f1463dc8",
+        "root": "/tmp/gptmax-p01-anchors/reader/run",
+        "anchors": "/tmp/gptmax-p01-anchors/reader/anchors",
+        "events": 2,
+        "anchor_sequence": 2,
+        "in_transaction": true,
+        "journal_mode": "wal",
+        "synchronous": 2,
+        "files": {
+          "journal.sqlite-wal": 41232,
+          "journal.sqlite-shm": 32768,
+          "journal.sqlite": 4096
+        }
+      },
+      "writer": {
+        "pid": 19826,
+        "cwd": "/workspace/gpt-max-2-final-recovery-20261115",
+        "source_pin": "e2ac5a50028f39b68dc4ca8c79b096e2cd95c41a4f16c499185e2dd6f1463dc8",
+        "root": "/tmp/gptmax-p01-anchors/reader/run",
+        "anchors": "/tmp/gptmax-p01-anchors/reader/anchors",
+        "events": 23,
+        "anchor_sequence": 23,
+        "in_transaction": false,
+        "journal_mode": "wal",
+        "synchronous": 2,
+        "files": {
+          "journal.sqlite-wal": 725152,
+          "journal.sqlite-shm": 32768,
+          "journal.sqlite": 4096
+        }
+      },
+      "reader": {
+        "pid": 19826,
+        "cwd": "/workspace/gpt-max-2-final-recovery-20261115",
+        "source_pin": "e2ac5a50028f39b68dc4ca8c79b096e2cd95c41a4f16c499185e2dd6f1463dc8",
+        "root": "/tmp/gptmax-p01-anchors/reader/run",
+        "anchors": "/tmp/gptmax-p01-anchors/reader/anchors",
+        "events": 2,
+        "anchor_sequence": 23,
+        "in_transaction": true,
+        "journal_mode": "wal",
+        "synchronous": 2,
+        "files": {
+          "journal.sqlite-wal": 725152,
+          "journal.sqlite-shm": 32768,
+          "journal.sqlite": 4096
+        }
+      },
+      "result": "external_anchor_mismatch",
+      "after_read_transaction_ends": {
+        "pid": 19826,
+        "cwd": "/workspace/gpt-max-2-final-recovery-20261115",
+        "source_pin": "e2ac5a50028f39b68dc4ca8c79b096e2cd95c41a4f16c499185e2dd6f1463dc8",
+        "root": "/tmp/gptmax-p01-anchors/reader/run",
+        "anchors": "/tmp/gptmax-p01-anchors/reader/anchors",
+        "events": 23,
+        "anchor_sequence": 23,
+        "in_transaction": false,
+        "journal_mode": "wal",
+        "synchronous": 2,
+        "files": {
+          "journal.sqlite-wal": 725152,
+          "journal.sqlite-shm": 32768,
+          "journal.sqlite": 4096
+        }
+      }
+    }
+  ],
+  "integrity_not_weakened": true,
+  "no_anchor_repair": true
+}

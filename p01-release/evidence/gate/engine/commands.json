@@ -1,0 +1,260 @@
+[
+  {
+    "name": "tests",
+    "argv": [
+      "/dev/shm/gptmax-p01-sdk-env/bin/python",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "a98277a21187c83452faa04025d954c113f25645dd1db846bd4826a1497e1820",
+    "log_redacted": false
+  },
+  {
+    "name": "tests-optimized",
+    "argv": [
+      "/dev/shm/gptmax-p01-sdk-env/bin/python",
+      "-B",
+      "-O",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "e31c0f2b63839b5f37076449787b11560c5e4b037441f03e13615ad71f1ba5f6",
+    "log_redacted": false
+  },
+  {
+    "name": "tests-sdk",
+    "argv": [
+      "/dev/shm/gptmax-p01-sdk-env/bin/python",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests_sdk",
+      "-v"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "43ad247ceecc2515050e3c50411d7f36b8052ff5b73a3591c68769df720508b5",
+    "log_redacted": false
+  },
+  {
+    "name": "demos",
+    "argv": [
+      "/dev/shm/gptmax-p01-sdk-env/bin/python",
+      "-B",
+      "-m",
+      "a1",
+      "demo",
+      "--output",
+      "/tmp/gptmax-p01-gate/engine/demos",
+      "--sdk-root",
+      "/dev/shm/gptmax-p01-sdk"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "d2ac4e949a74ed69035e8d141bb54a273327b911a283fca8347af8b90318e708",
+    "log_redacted": false
+  },
+  {
+    "name": "verify-1-project-analyst",
+    "argv": [
+      "/dev/shm/gptmax-p01-sdk-env/bin/python",
+      "-O",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/tmp/gptmax-p01-gate/engine/demos/1-project-analyst",
+      "--anchors",
+      "/tmp/gptmax-p01-gate/engine/demos/anchors/1-project-analyst"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "58cd65a94122a747acf54edad4ac2c2758d37dc337099efc0173bb2c8a4bd22e",
+    "log_redacted": false
+  },
+  {
+    "name": "verify-2-adaptive-planning",
+    "argv": [
+      "/dev/shm/gptmax-p01-sdk-env/bin/python",
+      "-O",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/tmp/gptmax-p01-gate/engine/demos/2-adaptive-planning",
+      "--anchors",
+      "/tmp/gptmax-p01-gate/engine/demos/anchors/2-adaptive-planning"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "22bfb71c50d863bc62a463c9cadc9ba50237edb78521f9c99caa2156bd4d2ed8",
+    "log_redacted": false
+  },
+  {
+    "name": "verify-3-crash-recovery",
+    "argv": [
+      "/dev/shm/gptmax-p01-sdk-env/bin/python",
+      "-O",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/tmp/gptmax-p01-gate/engine/demos/3-crash-recovery",
+      "--anchors",
+      "/tmp/gptmax-p01-gate/engine/demos/anchors/3-crash-recovery"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "985e2bd08c19fdecee93c095701647793cbc0e323e9dc7cc8d56a96c5269f8e0",
+    "log_redacted": false
+  },
+  {
+    "name": "verify-5-evidence-integrity",
+    "argv": [
+      "/dev/shm/gptmax-p01-sdk-env/bin/python",
+      "-O",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/tmp/gptmax-p01-gate/engine/demos/5-evidence-integrity",
+      "--anchors",
+      "/tmp/gptmax-p01-gate/engine/demos/anchors/5-evidence-integrity"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "f498dc97942d2ece39e61647547eedc81d6214ae006a0b92e92f74186d469d56",
+    "log_redacted": false
+  },
+  {
+    "name": "verify-7-mixed-source-profiles",
+    "argv": [
+      "/dev/shm/gptmax-p01-sdk-env/bin/python",
+      "-O",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/tmp/gptmax-p01-gate/engine/demos/7-mixed-source-profiles",
+      "--anchors",
+      "/tmp/gptmax-p01-gate/engine/demos/anchors/7-mixed-source-profiles"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "257299d70b765048bf80950ced3f8cd192ce7c15bd16fdc097c7c07489c92993",
+    "log_redacted": false
+  },
+  {
+    "name": "verify-denial",
+    "argv": [
+      "/dev/shm/gptmax-p01-sdk-env/bin/python",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/tmp/gptmax-p01-gate/engine/demos/4-permission-denial",
+      "--anchors",
+      "/tmp/gptmax-p01-gate/engine/demos/anchors/4-permission-denial"
+    ],
+    "exit_code": 4,
+    "expected_exit": 4,
+    "log_sha256": "3e2f55fa76099e9ec2fff7b8158819ccc7f46256d2af245fc6f957c93976a5f2",
+    "log_redacted": false
+  },
+  {
+    "name": "verify-secret",
+    "argv": [
+      "/dev/shm/gptmax-p01-sdk-env/bin/python",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/tmp/gptmax-p01-gate/engine/demos/6-secret-rejection",
+      "--anchors",
+      "/tmp/gptmax-p01-gate/engine/demos/anchors/6-secret-rejection"
+    ],
+    "exit_code": 4,
+    "expected_exit": 4,
+    "log_sha256": "3e2f55fa76099e9ec2fff7b8158819ccc7f46256d2af245fc6f957c93976a5f2",
+    "log_redacted": false
+  },
+  {
+    "name": "verify-cancel",
+    "argv": [
+      "/dev/shm/gptmax-p01-sdk-env/bin/python",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/tmp/gptmax-p01-gate/engine/demos/8-cancel-revoke-no-replay/cancel",
+      "--anchors",
+      "/tmp/gptmax-p01-gate/engine/demos/anchors/8-cancel-revoke-no-replay-cancel"
+    ],
+    "exit_code": 4,
+    "expected_exit": 4,
+    "log_sha256": "3e2f55fa76099e9ec2fff7b8158819ccc7f46256d2af245fc6f957c93976a5f2",
+    "log_redacted": false
+  },
+  {
+    "name": "verify-revoke",
+    "argv": [
+      "/dev/shm/gptmax-p01-sdk-env/bin/python",
+      "-m",
+      "a1",
+      "verify-export",
+      "--output",
+      "/tmp/gptmax-p01-gate/engine/demos/8-cancel-revoke-no-replay/revoke",
+      "--anchors",
+      "/tmp/gptmax-p01-gate/engine/demos/anchors/8-cancel-revoke-no-replay-revoke"
+    ],
+    "exit_code": 4,
+    "expected_exit": 4,
+    "log_sha256": "3e2f55fa76099e9ec2fff7b8158819ccc7f46256d2af245fc6f957c93976a5f2",
+    "log_redacted": false
+  },
+  {
+    "name": "checkpoint-only",
+    "argv": [
+      "/dev/shm/gptmax-p01-sdk-env/bin/python",
+      "-m",
+      "a1",
+      "checkpoint",
+      "--run-dir",
+      "/tmp/gptmax-p01-gate/engine/demos/working/4-permission-denial",
+      "--anchors",
+      "/tmp/gptmax-p01-gate/engine/demos/anchors/4-permission-denial"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "1b5a25202526a087860e507df692a5c464459611c36432adcc32274fb06d181b",
+    "log_redacted": false
+  },
+  {
+    "name": "sdk-status",
+    "argv": [
+      "/dev/shm/gptmax-p01-sdk-env/bin/python",
+      "-m",
+      "a1",
+      "sdk-status"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "log_sha256": "61f34c40b1940bc175b35afb70797bbce5a8ce116ccec9cfefa5b8382e80c774",
+    "log_redacted": false
+  }
+]

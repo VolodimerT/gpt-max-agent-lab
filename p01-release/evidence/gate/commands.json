@@ -1,0 +1,217 @@
+{
+  "head": "1496f5ef6ca063d0da8bf8608a3a8ef9fd70aeea",
+  "results": [
+    {
+      "name": "prior-evidence",
+      "command": [
+        "sha256sum",
+        "-c",
+        "../SHA256SUMS"
+      ],
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115/final-recovery-20261115/delivery",
+      "status": "PASS",
+      "exit_code": 0,
+      "log_sha256": "5bf2e8aa88d03035886076b83c459d998bdc1b32cf630d6a4db0e42808841bc5"
+    },
+    {
+      "name": "engine-sdk",
+      "command": [
+        "/dev/shm/gptmax-p01-sdk-env/bin/python",
+        "-B",
+        "agent-engine-a1/validate.py",
+        "--sdk-root",
+        "/dev/shm/gptmax-p01-sdk",
+        "--output",
+        "/tmp/gptmax-p01-gate/engine"
+      ],
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115",
+      "status": "PASS",
+      "exit_code": 0,
+      "log_sha256": "5f2918413c5a8187f9217e812efa409f812c1fb10af6ade5a4d77b378ce9aed0"
+    },
+    {
+      "name": "control",
+      "command": [
+        "/workspace/gptmax-final-hub-env/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "android-control-a3",
+        "-v"
+      ],
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115",
+      "status": "PASS",
+      "exit_code": 0,
+      "log_sha256": "5a7554953054af6045f40e40d0463c3dfeb0c8a47fbb8b757013e59c05ae01f8"
+    },
+    {
+      "name": "hub",
+      "command": [
+        "make",
+        "unit",
+        "PYTHON=/workspace/gptmax-final-hub-env/bin/python"
+      ],
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub",
+      "status": "PASS",
+      "exit_code": 0,
+      "log_sha256": "cee13ef2614b7a8070fab1daeb94b2b58b31bcffa8ebc0c3f7b7e331d88677ad"
+    },
+    {
+      "name": "legacy",
+      "command": [
+        "/workspace/gptmax-final-hub-env/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "ci",
+        "-v"
+      ],
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115",
+      "status": "PASS",
+      "exit_code": 0,
+      "log_sha256": "bd4fbff3069ba027622c833b34afa486fa9a742e29c8e03ff2c6a737ae95be61"
+    },
+    {
+      "name": "runtime-versions",
+      "command": [
+        "node",
+        "--version"
+      ],
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115",
+      "status": "PASS",
+      "exit_code": 0,
+      "log_sha256": "249baf635bb43877fcb9422efa1a4904b702d0ddf14d3949b7cd0950d5229c81"
+    },
+    {
+      "name": "audit-broker",
+      "command": [
+        "npm",
+        "audit",
+        "--package-lock-only",
+        "--json"
+      ],
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115/sdk-broker-smoke",
+      "status": "FAIL",
+      "exit_code": 1,
+      "log_sha256": "10ce5d8685162f3a33a4dab6d51b969ecc6f5b304e773467c758cff4e0dbda2f"
+    },
+    {
+      "name": "broker-install",
+      "command": [
+        "npm",
+        "ci",
+        "--prefix",
+        "sdk-broker-smoke",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund"
+      ],
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115",
+      "status": "PASS",
+      "exit_code": 0,
+      "log_sha256": "286ff1887ab25e3a1e68fe8658618a1491cbb4dd4fde77380332a83d9229ec87"
+    },
+    {
+      "name": "broker",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "sdk-broker-smoke/test/preparation.test.mjs",
+        "sdk-transport-review/verify-job.test.mjs"
+      ],
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115",
+      "status": "PASS",
+      "exit_code": 0,
+      "log_sha256": "d78574b076179856cde39454228d1d5bb4984ef752217ee54f47ec1b67ca78f5"
+    },
+    {
+      "name": "audit-sdk",
+      "command": [
+        "/dev/shm/gptmax-p01-audit-env/bin/pip-audit",
+        "--disable-pip",
+        "--no-deps",
+        "--format",
+        "json",
+        "-r",
+        "agent-engine-a1/requirements.lock"
+      ],
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115",
+      "status": "PASS",
+      "exit_code": 0,
+      "log_sha256": "c2c04074a74d3ec9a513a171b1b124283e1d7202226905279fc96ba01c73dfa3"
+    },
+    {
+      "name": "audit-hub",
+      "command": [
+        "/dev/shm/gptmax-p01-audit-env/bin/pip-audit",
+        "--disable-pip",
+        "--no-deps",
+        "--format",
+        "json",
+        "-r",
+        "infra/ai-hub/requirements.lock"
+      ],
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115",
+      "status": "PASS",
+      "exit_code": 0,
+      "log_sha256": "c4167d19534ef32bea119923605d3bc2497d3a5c3f82e82723d8324672d3df42"
+    },
+    {
+      "name": "docker-server",
+      "command": [
+        "docker",
+        "info",
+        "--format",
+        "{{.Driver}} {{.DockerRootDir}}"
+      ],
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115",
+      "status": "PASS",
+      "exit_code": 0,
+      "log_sha256": "19b2b103039cab1d91417c45251d9c73c3f17b2e5fd6fe87921d9e78519ac2d7"
+    },
+    {
+      "name": "postgres",
+      "command": [
+        "/workspace/gptmax-final-hub-env/bin/python",
+        "-B",
+        "final-recovery-20261115/scripts/postgres_lab.py",
+        "/tmp/gptmax-p01-gate-private/postgres",
+        "/tmp/gptmax-p01-gate/postgres"
+      ],
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115",
+      "status": "BLOCKED",
+      "exit_code": null,
+      "log_sha256": "6c618c2bd6c9ba9340cf3e1ef98b29d1596e917aa16355b779abdbb3a7e37923"
+    },
+    {
+      "name": "docker-wheels",
+      "command": [
+        "sh",
+        "scripts/prepare-wheels.sh",
+        "/etc/ssl/certs/ca-certificates.crt"
+      ],
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub",
+      "status": "BLOCKED",
+      "exit_code": null,
+      "log_sha256": "01b868a6e95913c8587ad9ee0b1f1fd192a0061c6b8a28d4064112270c2d440d"
+    },
+    {
+      "name": "docker-stack-restore",
+      "command": [
+        "sh",
+        "scripts/ci-lab.sh",
+        "/tmp/gptmax-p01-gate-private/stack",
+        "/tmp/gptmax-p01-gate/stack"
+      ],
+      "cwd": "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub",
+      "status": "BLOCKED",
+      "exit_code": null,
+      "log_sha256": "01b868a6e95913c8587ad9ee0b1f1fd192a0061c6b8a28d4064112270c2d440d"
+    }
+  ]
+}

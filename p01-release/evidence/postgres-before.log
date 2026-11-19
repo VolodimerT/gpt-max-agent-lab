@@ -1,0 +1,25 @@
+test_13_admission_recovers_twenty_reservations_without_worker (__main__.PostgresQA.test_13_admission_recovers_twenty_reservations_without_worker) ... FAIL
+
+======================================================================
+FAIL: test_13_admission_recovers_twenty_reservations_without_worker (__main__.PostgresQA.test_13_admission_recovers_twenty_reservations_without_worker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/postgres_qa.py", line 307, in test_13_admission_recovers_twenty_reservations_without_worker
+    self.assertEqual([status for status, _ in results], [200]*4)
+AssertionError: Lists differ: [400, 400, 400, 400] != [200, 200, 200, 200]
+
+First differing element 0:
+400
+200
+
+- [400, 400, 400, 400]
+?  ^    ^    ^    ^
+
++ [200, 200, 200, 200]
+?  ^    ^    ^    ^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.919s
+
+FAILED (failures=1)
