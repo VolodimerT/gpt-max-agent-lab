@@ -79,7 +79,10 @@ class StackQA(unittest.TestCase):
             if current['state'] in {'COMPLETED','CANCELLED','QUARANTINED','RECOVERY_REQUIRED','BLOCKED'}:return current
             time.sleep(.2)
         self.fail('terminal timeout')
-    def tearDown(self):compose('--profile','lab','stop','-t','3','worker')
+    def tearDown(self):
+        compose('--profile','lab','stop','-t','3','worker')
+        # The disposable worker has no state outside named volumes.
+        compose('--profile','lab','rm','-f','worker')
     def test_01_tls_health_readiness_and_auth(self):
         self.assertEqual(self.request('/healthz')[0],200)
         untrusted=urllib.request.build_opener(urllib.request.ProxyHandler({}),

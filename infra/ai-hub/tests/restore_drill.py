@@ -28,6 +28,9 @@ def script(name,args,environment):
     (out/(name+'.log')).write_bytes(result.stdout+result.stderr)
     if result.returncode:raise RuntimeError(name+' exit '+str(result.returncode))
 script('backup.sh',[str(backup)],env)
+# The source is a disposable QA project. Release container writable layers
+# before creating the independent restore target. Named volumes remain intact.
+qa.compose('--profile','lab','rm','-s','-f','worker','api','ingress','redis','postgres')
 subprocess.run([sys.executable,str(root/'scripts/lab-config.py'),str(private/'target')],check=True,capture_output=True)
 target=private/'target/compose.env'
 target.write_text(target.read_text().replace('gptmax-h1-lab',qa.CONFIG['COMPOSE_PROJECT_NAME']+'-restore').replace('HUB_PORT=8443','HUB_PORT='+str(int(qa.CONFIG['HUB_PORT'])+1)))
