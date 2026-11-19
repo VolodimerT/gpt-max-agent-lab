@@ -289,6 +289,72 @@ class PostgresQA(unittest.TestCase):
                          (200, pending['id'], 'QUARANTINED', 'plan_interrupted'))
         self.assertFalse((hub.executor.root / pending['id']).exists())
 
+    def test_13_admission_recovers_twenty_reservations_without_worker(self):
+        hub = service.Hub()
+        actor = 'other-qa'
+        with patch.object(hub.executor, 'create', side_effect=SystemExit(87)):
+            for i in range(20):
+                with self.assertRaises(SystemExit):
+                    hub.create('lab', actor, f'stranded-{i}', GOAL)
+        with self.connect() as db:
+            original = db.execute("SELECT id FROM hub.jobs WHERE actor=%s AND idem='stranded-0'", (actor,)).fetchone()['id']
+            db.execute("""UPDATE hub.jobs SET updated_at=clock_timestamp()-interval '5 minutes'
+                WHERE actor=%s AND idem LIKE 'stranded-%%'""", (actor,))
+        def submit(i):
+            return self.request(payload=GOAL, key='rescue-'+str(i), token=OTHER_TOKEN)
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = list(pool.map(submit, range(4)))
+        self.assertEqual([status for status, _ in results], [200]*4)
+        replay_status, replay = self.request(payload=GOAL, key='stranded-0', token=OTHER_TOKEN)
+        self.assertEqual((replay_status,replay['id'],replay['state']), (200,original,'QUARANTINED'))
+        self.assertFalse((hub.executor.root/original).exists())
+        with self.connect() as db:
+            counts = db.execute("""SELECT count(*) AS total,count(DISTINCT j.id) AS distinct_jobs
+                FROM hub.jobs j JOIN hub.audit a ON a.job_id=j.id AND a.revision=j.revision
+                WHERE j.actor=%s AND j.idem LIKE 'stranded-%%' AND j.state='QUARANTINED'
+                AND NOT j.claimed AND a.event='plan_interrupted'""", (actor,)).fetchone()
+        self.assertEqual((counts['total'],counts['distinct_jobs']), (20,20))
+        # Independent clients race on one key while another plan is still fresh.
+        with patch.object(hub.executor, 'create', side_effect=SystemExit(87)):
+            with self.assertRaises(SystemExit):
+                hub.create('lab', actor, 'still-fresh', GOAL)
+        client = """import json,sys,urllib.request
+url,payload,token=sys.argv[1:]
+req=urllib.request.Request(url,data=payload.encode(),headers={
+ 'Authorization':'Bearer '+token,'Content-Type':'application/json',
+ 'X-Hub-Intent':'1','Idempotency-Key':'process-replay'})
+with urllib.request.urlopen(req,timeout=8) as response: print(json.load(response)['id'])
+"""
+        import sys
+        def process_submit(_):
+            return subprocess.check_output(
+                [sys.executable, '-B', '-c', client, self.base_url+ROUTE, json.dumps(GOAL), OTHER_TOKEN],
+                text=True, timeout=10).strip()
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            ids = list(pool.map(process_submit, range(3)))
+        self.assertEqual(len(set(ids)),1)
+        with self.connect() as db:
+            fresh = db.execute("SELECT state,revision FROM hub.jobs WHERE actor=%s AND idem='still-fresh'",(actor,)).fetchone()
+            self.assertEqual((fresh['state'],fresh['revision']),('RESERVED',1))
+
+    def test_14_reservation_expiry_and_audit_roll_back_together(self):
+        actor = 'rollback-qa'
+        hub = service.Hub()
+        with patch.object(hub.executor,'create',side_effect=SystemExit(87)):
+            with self.assertRaises(SystemExit):
+                hub.create('lab',actor,'rollback-reservation',GOAL)
+        with self.connect() as db:
+            db.execute("""UPDATE hub.jobs SET updated_at=clock_timestamp()-interval '5 minutes'
+                WHERE actor=%s""",(actor,))
+        with self.connect() as db:
+            service.expire_reservations(db,principal=('lab',actor))
+            self.assertEqual(db.execute("SELECT state FROM hub.jobs WHERE actor=%s",(actor,)).fetchone()['state'],'QUARANTINED')
+            db.rollback()
+        with self.connect() as db:
+            job = db.execute("SELECT id,state,revision FROM hub.jobs WHERE actor=%s",(actor,)).fetchone()
+            self.assertEqual((job['state'],job['revision']),('RESERVED',1))
+            self.assertIsNone(db.execute('SELECT seq FROM hub.audit WHERE job_id=%s',(job['id'],)).fetchone())
+
     def test_01_admission_boundary_and_replay(self):
         for i in range(19):
             self.create(f'capacity-{i}')

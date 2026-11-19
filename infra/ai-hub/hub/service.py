@@ -38,6 +38,24 @@ def database_time(db):
     # after row locks, not a potentially skewed API/worker host or txn start.
     return db.execute('SELECT clock_timestamp() AS current_time').fetchone()['current_time']
 
+def expire_reservations(db, *, principal=None):
+    """Fence expired planning attempts and audit the transition atomically."""
+    scope = '' if principal is None else 'AND project=%s AND actor=%s'
+    args = () if principal is None else principal
+    db.execute(f"""WITH stale AS (
+        SELECT id FROM hub.jobs
+        WHERE state='RESERVED' AND NOT claimed
+          AND updated_at < clock_timestamp()-interval '2 minutes' {scope}
+        ORDER BY updated_at,id LIMIT 20 FOR UPDATE SKIP LOCKED
+    ), fenced AS (
+        UPDATE hub.jobs AS job SET state='QUARANTINED',error='plan_interrupted',
+            revision=job.revision+1,updated_at=clock_timestamp()
+        FROM stale WHERE job.id=stale.id RETURNING job.id,job.revision
+    )
+    INSERT INTO hub.audit(job_id,event,revision)
+        SELECT id,'plan_interrupted',revision FROM fenced""", args)
+
+
 class Hub:
     def __init__(self): self.executor=LabExecutor(os.environ['STATE_ROOT'])
 
@@ -105,6 +123,7 @@ class Hub:
             # Different idempotency keys must share the same admission capacity.
             # Keep count + RESERVED insert in this principal/project transaction.
             db.execute('SELECT pg_advisory_xact_lock(%s)',(int(digest(['pending_capacity',project,actor])[:15],16),))
+            expire_reservations(db, principal=(project, actor))
             pending=db.execute("SELECT count(*) AS n FROM hub.jobs WHERE project=%s AND actor=%s AND state IN ('RESERVED','PLANNED','QUEUED','RUNNING','CANCELLING')",(project,actor)).fetchone()['n']
             if pending>=20: raise Denied('pending_job_limit')
             mid=uuid.uuid4().hex
@@ -186,19 +205,7 @@ class Hub:
 
     def claim(self,worker):
         with connect() as db:
-            # A process can die after committing RESERVED but before opening its
-            # canonical journal. Release admission capacity without reusing its ID.
-            db.execute("""WITH stale AS (
-                SELECT id FROM hub.jobs
-                WHERE state='RESERVED' AND updated_at < clock_timestamp()-interval '2 minutes'
-                ORDER BY updated_at,id LIMIT 20 FOR UPDATE SKIP LOCKED
-            ), fenced AS (
-                UPDATE hub.jobs AS job SET state='QUARANTINED',error='plan_interrupted',
-                    revision=job.revision+1,updated_at=clock_timestamp()
-                FROM stale WHERE job.id=stale.id RETURNING job.id,job.revision
-            )
-            INSERT INTO hub.audit(job_id,event,revision)
-                SELECT id,'plan_interrupted',revision FROM fenced""")
+            expire_reservations(db)
             # Lost workers are quarantined, never automatically requeued/replayed.
             db.execute("UPDATE hub.jobs SET state='RECOVERY_REQUIRED',error='writer_lease_expired',revision=revision+1 WHERE state IN ('RUNNING','CANCELLING') AND lease_until<clock_timestamp()")
             job=db.execute("SELECT * FROM hub.jobs WHERE state='QUEUED' ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1").fetchone()
