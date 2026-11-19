@@ -2,7 +2,6 @@
 import os
 import time
 import uuid
-from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from psycopg.types.json import Jsonb
 from a1.contracts import Denied, digest, engine_pin, ensure_safe, error_code
@@ -33,6 +32,11 @@ def active_claim(db,job):
     # A lease can expire while SELECT FOR UPDATE waits on an unchanged row.
     db_time = db.execute('SELECT clock_timestamp() AS current_time').fetchone()['current_time']
     return current if current['lease_until'] > db_time else None
+
+def database_time(db):
+    # Authority clocks must follow the same database as nonce/approval storage,
+    # after row locks, not a potentially skewed API/worker host or txn start.
+    return db.execute('SELECT clock_timestamp() AS current_time').fetchone()['current_time']
 
 class Hub:
     def __init__(self): self.executor=LabExecutor(os.environ['STATE_ROOT'])
@@ -158,10 +162,10 @@ class Hub:
                 if data['lab_confirmation'] is not True:raise Denied('explicit_lab_confirmation_required')
                 ttl=data['ttl_seconds']
                 if type(ttl) is not int or not 1<=ttl<=300:raise Denied('expiry_limit')
-                db.execute('UPDATE hub.jobs SET nonce=%s,approval_until=now()+(%s * interval \'1 second\') WHERE id=%s',(data['nonce'],ttl,mid))
+                db.execute('UPDATE hub.jobs SET nonce=%s,approval_until=clock_timestamp()+(%s * interval \'1 second\') WHERE id=%s',(data['nonce'],ttl,mid))
             elif action=='run':
                 if job['state']!='PLANNED' or job['cancel_requested'] or job['claimed']:raise Denied('run_state')
-                if job['nonce']!=data['nonce'] or not job['approval_until'] or job['approval_until']<=datetime.now(timezone.utc):raise Denied('approval_invalid_or_expired')
+                if job['nonce']!=data['nonce'] or not job['approval_until'] or job['approval_until']<=database_time(db):raise Denied('approval_invalid_or_expired')
                 db.execute("UPDATE hub.jobs SET state='QUEUED' WHERE id=%s",(mid,))
             else:
                 # No source freshness or approval-expiry check for cancellation.
@@ -182,14 +186,27 @@ class Hub:
 
     def claim(self,worker):
         with connect() as db:
+            # A process can die after committing RESERVED but before opening its
+            # canonical journal. Release admission capacity without reusing its ID.
+            db.execute("""WITH stale AS (
+                SELECT id FROM hub.jobs
+                WHERE state='RESERVED' AND updated_at < clock_timestamp()-interval '2 minutes'
+                ORDER BY updated_at,id LIMIT 20 FOR UPDATE SKIP LOCKED
+            ), fenced AS (
+                UPDATE hub.jobs AS job SET state='QUARANTINED',error='plan_interrupted',
+                    revision=job.revision+1,updated_at=clock_timestamp()
+                FROM stale WHERE job.id=stale.id RETURNING job.id,job.revision
+            )
+            INSERT INTO hub.audit(job_id,event,revision)
+                SELECT id,'plan_interrupted',revision FROM fenced""")
             # Lost workers are quarantined, never automatically requeued/replayed.
-            db.execute("UPDATE hub.jobs SET state='RECOVERY_REQUIRED',error='writer_lease_expired',revision=revision+1 WHERE state IN ('RUNNING','CANCELLING') AND lease_until<now()")
+            db.execute("UPDATE hub.jobs SET state='RECOVERY_REQUIRED',error='writer_lease_expired',revision=revision+1 WHERE state IN ('RUNNING','CANCELLING') AND lease_until<clock_timestamp()")
             job=db.execute("SELECT * FROM hub.jobs WHERE state='QUEUED' ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1").fetchone()
             if not job:return None
             try:
                 fresh(job)
                 if not principal_enabled(os.environ['AUTH_FILE'],job['actor'],job['project']):raise Denied('actor_revoked')
-                if job['cancel_requested'] or job['claimed'] or not job['approval_until'] or job['approval_until']<=datetime.now(timezone.utc):raise Denied('approval_invalid_or_expired')
+                if job['cancel_requested'] or job['claimed'] or not job['approval_until'] or job['approval_until']<=database_time(db):raise Denied('approval_invalid_or_expired')
             except Denied as error:
                 db.execute("UPDATE hub.jobs SET state='BLOCKED',error=%s,revision=revision+1 WHERE id=%s",(str(error),job['id']))
                 return None

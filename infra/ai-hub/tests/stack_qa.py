@@ -82,6 +82,11 @@ class StackQA(unittest.TestCase):
     def tearDown(self):compose('--profile','lab','stop','-t','3','worker')
     def test_01_tls_health_readiness_and_auth(self):
         self.assertEqual(self.request('/healthz')[0],200)
+        untrusted=urllib.request.build_opener(urllib.request.ProxyHandler({}),
+            urllib.request.HTTPSHandler(context=ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)))
+        with self.assertRaises(urllib.error.URLError) as rejected:
+            untrusted.open(self.base+'/healthz',timeout=5)
+        self.assertIsInstance(rejected.exception.reason,ssl.SSLCertVerificationError)
         self.assertEqual(self.request('/readyz')[0],200)
         self.assertEqual(self.request('/metrics',token=False)[0],401)
         self.assertEqual(self.request('/v1/projects/lab/missions/'+'a'*32,token=False)[0],401)
@@ -110,7 +115,11 @@ class StackQA(unittest.TestCase):
         self.assertEqual(final['result']['verification'],'VERIFIED')
         self.assertGreater(len(final['result']['evidence']),3)
         self.assertEqual(final['result']['executor'],'SYNTHETIC_LAB')
-        receipt={'id':final['id'],'state':final['state'],'verification':final['result']['verification'],'source_pin':final['source_pin'],'result_sha256':hashlib.sha256(json.dumps(final['result'],sort_keys=True).encode()).hexdigest(),'calls':final['result']['usage']['calls']}
+        code,memory=self.request('/v1/projects/lab/memory/search',{'query':'repository PR','limit':8})
+        self.assertEqual(code,200,memory)
+        entry=next(entry for entry in memory['entries'] if entry['mission_id']==final['id'])
+        self.assertEqual(entry['status'],'VERIFIED')
+        receipt={'id':final['id'],'state':final['state'],'verification':final['result']['verification'],'source_pin':final['source_pin'],'result_sha256':hashlib.sha256(json.dumps(final['result'],sort_keys=True).encode()).hexdigest(),'calls':final['result']['usage']['calls'],'memory_evidence_hash':entry['evidence_hash']}
         (OUT/'lab-e2e-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
         self.assertEqual(sql("SELECT count(*) FROM hub.audit WHERE job_id='"+job['id']+"' AND event='claimed'"),'1')
     def test_05_approval_expiry_and_stale_revision(self):
