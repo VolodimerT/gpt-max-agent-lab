@@ -1,0 +1,358 @@
+TAP version 13
+# Subtest: new packaged stdlib fixture has real synthetic D1/mTLS signed receipt, one child and unchanged task
+ok 1 - new packaged stdlib fixture has real synthetic D1/mTLS signed receipt, one child and unchanged task
+  ---
+  duration_ms: 5059.083529
+  type: 'test'
+  ...
+# Subtest: package verifies exact source bytes and Git blob pins
+ok 2 - package verifies exact source bytes and Git blob pins
+  ---
+  duration_ms: 43.806113
+  type: 'test'
+  ...
+# Subtest: CLI has no default SDK execution or implicit fifth-job consent
+ok 3 - CLI has no default SDK execution or implicit fifth-job consent
+  ---
+  duration_ms: 1.504468
+  type: 'test'
+  ...
+# Subtest: programmatic transport and Broker gates default off
+ok 4 - programmatic transport and Broker gates default off
+  ---
+  duration_ms: 0.781361
+  type: 'test'
+  ...
+# Subtest: SDK gate fails before interpreter/source/authority access
+ok 5 - SDK gate fails before interpreter/source/authority access
+  ---
+  duration_ms: 0.196477
+  type: 'test'
+  ...
+# Subtest: emitter refuses real fixture proof instead of claiming SDK
+ok 6 - emitter refuses real fixture proof instead of claiming SDK
+  ---
+  duration_ms: 3.233975
+  type: 'test'
+  ...
+# Subtest: fixture metadata envelope passes correlation only; final SDK verifier refuses it
+ok 7 - fixture metadata envelope passes correlation only; final SDK verifier refuses it
+  ---
+  duration_ms: 6.694341
+  type: 'test'
+  ...
+# Subtest: independent readback rejects wrong commit
+ok 8 - independent readback rejects wrong commit
+  ---
+  duration_ms: 0.476056
+  type: 'test'
+  ...
+# Subtest: independent readback rejects rerun attempt
+ok 9 - independent readback rejects rerun attempt
+  ---
+  duration_ms: 0.639475
+  type: 'test'
+  ...
+# Subtest: independent readback rejects non-owner actor
+ok 10 - independent readback rejects non-owner actor
+  ---
+  duration_ms: 0.315891
+  type: 'test'
+  ...
+# Subtest: independent readback rejects public repository
+ok 11 - independent readback rejects public repository
+  ---
+  duration_ms: 0.240902
+  type: 'test'
+  ...
+# Subtest: independent readback rejects second job
+ok 12 - independent readback rejects second job
+  ---
+  duration_ms: 0.268813
+  type: 'test'
+  ...
+# Subtest: independent readback rejects job id substitution
+ok 13 - independent readback rejects job id substitution
+  ---
+  duration_ms: 1.020001
+  type: 'test'
+  ...
+# Subtest: independent readback rejects over ten minutes
+ok 14 - independent readback rejects over ten minutes
+  ---
+  duration_ms: 0.475184
+  type: 'test'
+  ...
+# Subtest: independent readback rejects unexpected run history
+ok 15 - independent readback rejects unexpected run history
+  ---
+  duration_ms: 0.306798
+  type: 'test'
+  ...
+# Subtest: independent readback rejects changed manifest
+ok 16 - independent readback rejects changed manifest
+  ---
+  duration_ms: 0.500371
+  type: 'test'
+  ...
+# Subtest: independent readback rejects changed workflow
+ok 17 - independent readback rejects changed workflow
+  ---
+  duration_ms: 0.38326
+  type: 'test'
+  ...
+# Subtest: independent readback rejects changed Git source blob
+ok 18 - independent readback rejects changed Git source blob
+  ---
+  duration_ms: 0.597013
+  type: 'test'
+  ...
+# Subtest: independent readback rejects extra runtime import
+ok 19 - independent readback rejects extra runtime import
+  ---
+  duration_ms: 0.998028
+  type: 'test'
+  ...
+# Subtest: independent readback rejects truncated tree
+ok 20 - independent readback rejects truncated tree
+  ---
+  duration_ms: 0.403359
+  type: 'test'
+  ...
+# Subtest: independent readback rejects log byte tamper
+ok 21 - independent readback rejects log byte tamper
+  ---
+  duration_ms: 0.709326
+  type: 'test'
+  ...
+# Subtest: independent readback rejects duplicate evidence marker
+ok 22 - independent readback rejects duplicate evidence marker
+  ---
+  duration_ms: 1.081329
+  type: 'test'
+  ...
+# Subtest: independent readback rejects receipt signature substitution
+ok 23 - independent readback rejects receipt signature substitution
+  ---
+  duration_ms: 2.777137
+  type: 'test'
+  ...
+# Subtest: independent readback rejects SDK relabel of signed fixture
+ok 24 - independent readback rejects SDK relabel of signed fixture
+  ---
+  duration_ms: 3.362834
+  type: 'test'
+  ...
+# Subtest: independent readback rejects task transition claim
+ok 25 - independent readback rejects task transition claim
+  ---
+  duration_ms: 4.207788
+  type: 'test'
+  ...
+# Subtest: workflow is dormant, bounded, first-run-only and has exact four prior runs
+ok 26 - workflow is dormant, bounded, first-run-only and has exact four prior runs
+  ---
+  duration_ms: 9.297324
+  type: 'test'
+  ...
+# Subtest: inert records correlate, while SDK attestation, Broker acceptance and billing stay false
+ok 27 - inert records correlate, while SDK attestation, Broker acceptance and billing stay false
+  ---
+  duration_ms: 8.261831
+  type: 'test'
+  ...
+# Subtest: reject unreviewed commit
+ok 28 - reject unreviewed commit
+  ---
+  duration_ms: 1.589312
+  type: 'test'
+  ...
+# Subtest: reject different tree
+ok 29 - reject different tree
+  ---
+  duration_ms: 1.078226
+  type: 'test'
+  ...
+# Subtest: reject another repository
+ok 30 - reject another repository
+  ---
+  duration_ms: 0.882259
+  type: 'test'
+  ...
+# Subtest: reject public repository
+ok 31 - reject public repository
+  ---
+  duration_ms: 0.775393
+  type: 'test'
+  ...
+# Subtest: reject rerun attempt
+ok 32 - reject rerun attempt
+  ---
+  duration_ms: 1.491149
+  type: 'test'
+  ...
+# Subtest: reject old workflow
+ok 33 - reject old workflow
+  ---
+  duration_ms: 0.701525
+  type: 'test'
+  ...
+# Subtest: reject extra job
+ok 34 - reject extra job
+  ---
+  duration_ms: 0.728614
+  type: 'test'
+  ...
+# Subtest: reject failed step despite job label
+ok 35 - reject failed step despite job label
+  ---
+  duration_ms: 0.842361
+  type: 'test'
+  ...
+# Subtest: reject job exceeds ten minutes
+ok 36 - reject job exceeds ten minutes
+  ---
+  duration_ms: 1.093267
+  type: 'test'
+  ...
+# Subtest: reject unexpected prior run
+ok 37 - reject unexpected prior run
+  ---
+  duration_ms: 0.820309
+  type: 'test'
+  ...
+# Subtest: reject runtime changes with unchanged reported source
+ok 38 - reject runtime changes with unchanged reported source
+  ---
+  duration_ms: 0.846858
+  type: 'test'
+  ...
+# Subtest: reject changed workflow
+ok 39 - reject changed workflow
+  ---
+  duration_ms: 1.293209
+  type: 'test'
+  ...
+# Subtest: reject changed emitter
+ok 40 - reject changed emitter
+  ---
+  duration_ms: 0.801761
+  type: 'test'
+  ...
+# Subtest: reject changed verifier imported by emitter
+ok 41 - reject changed verifier imported by emitter
+  ---
+  duration_ms: 0.873326
+  type: 'test'
+  ...
+# Subtest: reject log from another job
+ok 42 - reject log from another job
+  ---
+  duration_ms: 0.741364
+  type: 'test'
+  ...
+# Subtest: reject raw log byte changed
+ok 43 - reject raw log byte changed
+  ---
+  duration_ms: 0.72574
+  type: 'test'
+  ...
+# Subtest: reject fake Broker acceptance supplied
+ok 44 - reject fake Broker acceptance supplied
+  ---
+  duration_ms: 0.565066
+  type: 'test'
+  ...
+# Subtest: reject missing independent registration pins
+ok 45 - reject missing independent registration pins
+  ---
+  duration_ms: 0.578185
+  type: 'test'
+  ...
+# Subtest: reject result bound to different run
+ok 46 - reject result bound to different run
+  ---
+  duration_ms: 1.968126
+  type: 'test'
+  ...
+# Subtest: reject wrong runner even after internal hashes are rebuilt
+ok 47 - reject wrong runner even after internal hashes are rebuilt
+  ---
+  duration_ms: 1.659965
+  type: 'test'
+  ...
+# Subtest: reject copied evidence from another GitHub run with recomputed hashes
+ok 48 - reject copied evidence from another GitHub run with recomputed hashes
+  ---
+  duration_ms: 1.295192
+  type: 'test'
+  ...
+# Subtest: reject stale smoke packet
+ok 49 - reject stale smoke packet
+  ---
+  duration_ms: 1.654547
+  type: 'test'
+  ...
+# Subtest: reject provider effects relabeled as synthetic
+ok 50 - reject provider effects relabeled as synthetic
+  ---
+  duration_ms: 2.119717
+  type: 'test'
+  ...
+# Subtest: reject fake source report
+ok 51 - reject fake source report
+  ---
+  duration_ms: 1.234303
+  type: 'test'
+  ...
+# Subtest: reject duplicate transcript records, even with valid updated log digest
+ok 52 - reject duplicate transcript records, even with valid updated log digest
+  ---
+  duration_ms: 1.726152
+  type: 'test'
+  ...
+# Subtest: reject noncanonical record with duplicate JSON keys
+ok 53 - reject noncanonical record with duplicate JSON keys
+  ---
+  duration_ms: 1.631143
+  type: 'test'
+  ...
+# Subtest: emitter refuses fixture relabel and wrong GitHub identity without launching anything
+ok 54 - emitter refuses fixture relabel and wrong GitHub identity without launching anything
+  ---
+  duration_ms: 1.466543
+  type: 'test'
+  ...
+# Subtest: emitter creates a verifiable inert record from inert JSON only
+ok 55 - emitter creates a verifiable inert record from inert JSON only
+  ---
+  duration_ms: 23.380473
+  type: 'test'
+  ...
+# Subtest: reject duplicate smoke JSON keys even after every outer digest is recomputed
+ok 56 - reject duplicate smoke JSON keys even after every outer digest is recomputed
+  ---
+  duration_ms: 2.530808
+  type: 'test'
+  ...
+# Subtest: dormant template retains manual-only, one-job, first-attempt, default-off execution gates
+ok 57 - dormant template retains manual-only, one-job, first-attempt, default-off execution gates
+  ---
+  duration_ms: 1.582523
+  type: 'test'
+  ...
+# Subtest: emitter refuses oversized material before parsing or producing a log record
+ok 58 - emitter refuses oversized material before parsing or producing a log record
+  ---
+  duration_ms: 0.18484
+  type: 'test'
+  ...
+1..58
+# tests 58
+# suites 0
+# pass 58
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5440.445332
