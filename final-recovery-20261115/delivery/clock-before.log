@@ -1,0 +1,38 @@
+test_09_expired_approval_denied_despite_api_clock_skew (__main__.PostgresQA.test_09_expired_approval_denied_despite_api_clock_skew) ... FAIL
+test_10_expired_approval_denied_despite_worker_clock_skew (__main__.PostgresQA.test_10_expired_approval_denied_despite_worker_clock_skew) ... FAIL
+test_11_approval_ttl_begins_after_row_lock (__main__.PostgresQA.test_11_approval_ttl_begins_after_row_lock) ... FAIL
+
+======================================================================
+FAIL: test_09_expired_approval_denied_despite_api_clock_skew (__main__.PostgresQA.test_09_expired_approval_denied_despite_api_clock_skew)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/postgres_qa.py", line 238, in test_09_expired_approval_denied_despite_api_clock_skew
+    self.assertEqual(result,(400,{'error':'approval_invalid_or_expired'}))
+AssertionError: Tuples differ: (200, {'id': '1fc071a704504fc3bcdf9bebab5d[1470 chars]one}) != (400, {'error': 'approval_invalid_or_expired'})
+
+First differing element 0:
+200
+400
+
+Diff is 2392 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_10_expired_approval_denied_despite_worker_clock_skew (__main__.PostgresQA.test_10_expired_approval_denied_despite_worker_clock_skew)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/postgres_qa.py", line 251, in test_10_expired_approval_denied_despite_worker_clock_skew
+    self.assertIsNone(claimed)
+AssertionError: {'id': '4fc0ede713af4dad9eeede2a815d1427', 'project': 'lab', 'actor': 'lab-qa', 'idem': 'clock-skew-worker', 'request_hash': '56e5d2067bebb500a10a97b0c1ae9e049a1814c61b9abaee99da97862b11d58f', 'goal': 'Review GitHub repository PR and CI', 'source_pin': 'e2ac5a50028f39b68dc4ca8c79b096e2cd95c41a4f16c499185e2dd6f1463dc8', 'plan': {'steps': [{'id': 'repository', 'inputs': {'repository': 'VolodimerT/gpt-max-agent-lab'}, 'status': 'pending', 'attempt': 0, 'call_id': None, 'evidence': 'repository identity', 'mandatory': True, 'operation': 'github.repository.read', 'depends_on': [], 'observation': None}, {'id': 'open_prs', 'inputs': {'repository': 'VolodimerT/gpt-max-agent-lab'}, 'status': 'pending', 'attempt': 0, 'call_id': None, 'evidence': 'open PR heads', 'mandatory': True, 'operation': 'github.pull_requests.list', 'depends_on': ['repository'], 'observation': None}, {'id': 'report', 'inputs': {'report': {}}, 'status': 'pending', 'attempt': 0, 'call_id': None, 'evidence': 'source-bound research report', 'mandatory': True, 'operation': 'evidence.write', 'depends_on': ['open_prs'], 'observation': None}], 'format': 'gptmax.a1.v1', 'reason': 'initial_goal', 'version': 1, 'required': ['repository', 'open_prs', 'report'], 'scope_hash': 'f4eb56c0c88657ce4f476ba972216719f8b9b72b2bd205019d043fcf17d3455f'}, 'binding': '627a6c0eeffbc625600358f308f98d62a614a50876ac2a841baf0fbfd61f1282', 'state': 'RUNNING', 'revision': 5, 'nonce': '4fc0ede713af4dad9eeede2a815d1427', 'approval_until': datetime.datetime(2026, 11, 15, 12, 25, 0, 847323, tzinfo=datetime.timezone.utc), 'cancel_requested': False, 'claimed': True, 'lease_until': datetime.datetime(2026, 11, 15, 12, 25, 31, 860476, tzinfo=datetime.timezone.utc), 'worker_id': 'skewed-worker', 'result': None, 'error': None, 'created_at': datetime.datetime(2026, 11, 15, 12, 25, 1, 771689, tzinfo=datetime.timezone.utc), 'updated_at': datetime.datetime(2026, 11, 15, 12, 25, 1, 830005, tzinfo=datetime.timezone.utc), 'adapter_pin': '4b5a49a5d113e1d166a53472deeb2fd2ed5c0a52847977658750d4072606a45e', 'progress': None} is not None
+
+======================================================================
+FAIL: test_11_approval_ttl_begins_after_row_lock (__main__.PostgresQA.test_11_approval_ttl_begins_after_row_lock)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/postgres_qa.py", line 275, in test_11_approval_ttl_begins_after_row_lock
+    self.assertGreater(remaining,.5,'TTL must not be consumed while waiting on the mission row')
+AssertionError: Decimal('-0.136880') not greater than 0.5 : TTL must not be consumed while waiting on the mission row
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.842s
+
+FAILED (failures=3)

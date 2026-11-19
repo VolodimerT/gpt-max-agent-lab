@@ -1,0 +1,9 @@
+test_cancel_after_dispatch_preserves_uncertain_effect (test_final_dispatch.DispatchBoundary.test_cancel_after_dispatch_preserves_uncertain_effect) ... ok
+test_cancel_before_dispatch_is_known_no_effect (test_final_dispatch.DispatchBoundary.test_cancel_before_dispatch_is_known_no_effect) ... ok
+test_revocation_before_dispatch_has_no_unknown_write (test_final_dispatch.DispatchBoundary.test_revocation_before_dispatch_has_no_unknown_write) ... ok
+test_source_drift_after_intent_denied_before_write (test_final_dispatch.DispatchBoundary.test_source_drift_after_intent_denied_before_write) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.887s
+
+OK

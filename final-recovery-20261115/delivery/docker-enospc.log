@@ -1,0 +1,4 @@
+ Container gptmax-p0-rc-third-postgres-1  Running
+ Container gptmax-p0-rc-third-worker-1  Creating
+ Container gptmax-p0-rc-third-worker-1  Error response from daemon: mkdir /home/dockerd/.local/share/docker/vfs/dir/185ba6b24c76c3d88f0669f7f4a0de5c54b05b8feff286ed2fe912681a8a9a0b/usr/local/lib/python3.12/collections: no space left on device
+Error response from daemon: mkdir /home/dockerd/.local/share/docker/vfs/dir/185ba6b24c76c3d88f0669f7f4a0de5c54b05b8feff286ed2fe912681a8a9a0b/usr/local/lib/python3.12/collections: no space left on device

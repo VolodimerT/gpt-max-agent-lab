@@ -47,6 +47,8 @@ class AdmissionRace(unittest.TestCase):
                     return Result(None)
                 if 'AND idem=' in sql:
                     return Result(None)
+                if sql.startswith('WITH stale AS'):
+                    return Result(None)
                 if 'SELECT count(*)' in sql:
                     with mutex: number = 19 + len(jobs)
                     if not self.capacity_locked: both_counted.wait(timeout=3)

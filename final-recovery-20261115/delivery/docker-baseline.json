@@ -1,0 +1,86 @@
+[
+  {
+    "name": "unit",
+    "argv": [
+      "make",
+      "unit"
+    ],
+    "exit_code": 0,
+    "completed_at": "2026-11-15T12:15:55.396511+00:00",
+    "log_sha256": "3ffa7c20c901ffd7160b022ff441d92dfee5c6fd5efafafcb9e9b76b58250ada"
+  },
+  {
+    "name": "regression",
+    "argv": [
+      "make",
+      "regression"
+    ],
+    "exit_code": 0,
+    "completed_at": "2026-11-15T12:16:24.905721+00:00",
+    "log_sha256": "2a737263200bf33ad2c46d1bcd941840a5026b4f0da5875f89703f052bb070b3"
+  },
+  {
+    "name": "config",
+    "argv": [
+      "docker",
+      "compose",
+      "--profile",
+      "lab",
+      "--profile",
+      "ops",
+      "config",
+      "--quiet"
+    ],
+    "exit_code": 0,
+    "completed_at": "2026-11-15T12:16:25.025148+00:00",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "build",
+    "argv": [
+      "docker",
+      "compose",
+      "build"
+    ],
+    "exit_code": 0,
+    "completed_at": "2026-11-15T12:16:34.057092+00:00",
+    "log_sha256": "48ee068df09ba6180827064f871dc12b98512c2e691189c33e57d25fd5142cd3"
+  },
+  {
+    "name": "start",
+    "argv": [
+      "make",
+      "start-lab-dependencies"
+    ],
+    "exit_code": 0,
+    "completed_at": "2026-11-15T12:17:19.235700+00:00",
+    "log_sha256": "71ad8a0bea0359800f43f7fc2bd48b6578743401e9e8fd4bb991512946170e0a"
+  },
+  {
+    "name": "stack",
+    "argv": [
+      "python3",
+      "-B",
+      "tests/stack_qa.py",
+      "/tmp/gptmax-final-baseline-private-20261115/compose.env",
+      "/tmp/gptmax-final-baseline-evidence-20261115/stack"
+    ],
+    "exit_code": 0,
+    "completed_at": "2026-11-15T12:18:24.139951+00:00",
+    "log_sha256": "c2f443dd47b3a856e11cc632cfedc6c460aa63c82af4a999a31a483e1b584120"
+  },
+  {
+    "name": "restore",
+    "argv": [
+      "python3",
+      "-B",
+      "tests/restore_drill.py",
+      "/tmp/gptmax-final-baseline-private-20261115/compose.env",
+      "/tmp/gptmax-final-baseline-private-20261115/restore",
+      "/tmp/gptmax-final-baseline-evidence-20261115/restore"
+    ],
+    "exit_code": 0,
+    "completed_at": "2026-11-15T12:18:57.554240+00:00",
+    "log_sha256": "0a6600d91f3af9659af9310b4303d45335d4c8f9ae41446ba5fb25234509f43b"
+  }
+]

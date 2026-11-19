@@ -222,6 +222,139 @@ class PostgresQA(unittest.TestCase):
                     FROM hub.jobs WHERE id=%s""", (job['id'],))
             self.assertIsNone(pending.result(timeout=5))
 
+    def test_09_expired_approval_denied_despite_api_clock_skew(self):
+        from datetime import datetime as RealDatetime, timedelta
+        class Skew:
+            @staticmethod
+            def now(tz=None):return RealDatetime.now(tz)-timedelta(days=1)
+        job=self.create('clock-skew-run');path=ROUTE+'/'+job['id']
+        fields={'revision':job['revision'],'binding':job['binding'],'nonce':job['id']}
+        status,approved=self.request(path+'/approve',{**fields,'ttl_seconds':120,'lab_confirmation':True},'clock-skew-approve')
+        self.assertEqual(status,200)
+        try:
+            with self.connect() as db:db.execute("UPDATE hub.jobs SET approval_until=clock_timestamp()-interval '1 second' WHERE id=%s",(job['id'],))
+            with patch.object(service,'datetime',Skew,create=True):
+                result=self.request(path+'/run',{**fields,'revision':approved['revision']},'clock-skew-run-action')
+            self.assertEqual(result,(400,{'error':'approval_invalid_or_expired'}))
+        finally:
+            with self.connect() as db:db.execute("UPDATE hub.jobs SET state='CANCELLED',cancel_requested=true,nonce=NULL,approval_until=NULL WHERE id=%s",(job['id'],))
+
+    def test_10_expired_approval_denied_despite_worker_clock_skew(self):
+        from datetime import datetime as RealDatetime, timedelta
+        class Skew:
+            @staticmethod
+            def now(tz=None):return RealDatetime.now(tz)-timedelta(days=1)
+        job=self.enqueue(self.create('clock-skew-worker'))
+        try:
+            with self.connect() as db:db.execute("UPDATE hub.jobs SET approval_until=clock_timestamp()-interval '1 second' WHERE id=%s",(job['id'],))
+            with patch.object(service,'datetime',Skew,create=True):claimed=service.Hub().claim('skewed-worker')
+            self.assertIsNone(claimed)
+            with self.connect() as db:row=db.execute('SELECT state,claimed,error FROM hub.jobs WHERE id=%s',(job['id'],)).fetchone()
+            self.assertEqual((row['state'],row['claimed'],row['error']),('BLOCKED',False,'approval_invalid_or_expired'))
+        finally:
+            with self.connect() as db:db.execute("UPDATE hub.jobs SET state='CANCELLED',cancel_requested=true,nonce=NULL,approval_until=NULL WHERE id=%s",(job['id'],))
+
+    def test_11_approval_ttl_begins_after_row_lock(self):
+        job=self.create('clock-approval-lock');path=ROUTE+'/'+job['id']+'/approve'
+        fields={'revision':job['revision'],'binding':job['binding'],'nonce':job['id'],'ttl_seconds':1,'lab_confirmation':True}
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with self.connect() as blocker,psycopg.connect(**self.admin,autocommit=True) as monitor:
+                blocker.execute('SELECT id FROM hub.jobs WHERE id=%s FOR UPDATE',(job['id'],))
+                pending=pool.submit(self.request,path,fields,'clock-delayed-approval')
+                deadline=time.monotonic()+2
+                while time.monotonic()<deadline:
+                    waiting=monitor.execute("SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE datname=current_database() AND usename='hub_app' AND wait_event_type='Lock' AND query LIKE 'SELECT * FROM hub.jobs WHERE id=%')").fetchone()[0]
+                    if waiting:break
+                    time.sleep(.01)
+                else:self.fail('approval did not wait for row lock')
+                monitor.execute('SELECT pg_sleep(1.1)')
+            status,response=pending.result(timeout=5)
+        self.assertEqual(status,200,response)
+        with self.connect() as db:
+            remaining=db.execute('SELECT extract(epoch FROM approval_until-clock_timestamp()) AS seconds FROM hub.jobs WHERE id=%s',(job['id'],)).fetchone()['seconds']
+        self.assertGreater(remaining,.5,'TTL must not be consumed while waiting on the mission row')
+
+    def test_12_interrupted_reservation_is_quarantined_without_recreation(self):
+        hub = service.Hub()
+        with patch.object(hub.executor, 'create', side_effect=SystemExit(87)):
+            with self.assertRaises(SystemExit):
+                hub.create('lab', ACTOR, 'interrupted-reservation', GOAL)
+        status, pending = self.request(payload=GOAL, key='interrupted-reservation')
+        self.assertEqual((status, pending['state']), (200, 'RESERVED'))
+        with self.connect() as db:
+            db.execute("UPDATE hub.jobs SET updated_at=clock_timestamp()-interval '5 minutes' WHERE id=%s", (pending['id'],))
+        self.assertIsNone(hub.claim('reservation-sweeper'))
+        status, recovered = self.request(payload=GOAL, key='interrupted-reservation')
+        self.assertEqual((status, recovered['id'], recovered['state'], recovered['error']),
+                         (200, pending['id'], 'QUARANTINED', 'plan_interrupted'))
+        self.assertFalse((hub.executor.root / pending['id']).exists())
+
+    def test_13_admission_recovers_twenty_reservations_without_worker(self):
+        hub = service.Hub()
+        actor = 'other-qa'
+        with patch.object(hub.executor, 'create', side_effect=SystemExit(87)):
+            for i in range(20):
+                with self.assertRaises(SystemExit):
+                    hub.create('lab', actor, f'stranded-{i}', GOAL)
+        with self.connect() as db:
+            original = db.execute("SELECT id FROM hub.jobs WHERE actor=%s AND idem='stranded-0'", (actor,)).fetchone()['id']
+            db.execute("""UPDATE hub.jobs SET updated_at=clock_timestamp()-interval '5 minutes'
+                WHERE actor=%s AND idem LIKE 'stranded-%%'""", (actor,))
+        def submit(i):
+            return self.request(payload=GOAL, key='rescue-'+str(i), token=OTHER_TOKEN)
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = list(pool.map(submit, range(4)))
+        self.assertEqual([status for status, _ in results], [200]*4)
+        replay_status, replay = self.request(payload=GOAL, key='stranded-0', token=OTHER_TOKEN)
+        self.assertEqual((replay_status,replay['id'],replay['state']), (200,original,'QUARANTINED'))
+        self.assertFalse((hub.executor.root/original).exists())
+        with self.connect() as db:
+            counts = db.execute("""SELECT count(*) AS total,count(DISTINCT j.id) AS distinct_jobs
+                FROM hub.jobs j JOIN hub.audit a ON a.job_id=j.id AND a.revision=j.revision
+                WHERE j.actor=%s AND j.idem LIKE 'stranded-%%' AND j.state='QUARANTINED'
+                AND NOT j.claimed AND a.event='plan_interrupted'""", (actor,)).fetchone()
+        self.assertEqual((counts['total'],counts['distinct_jobs']), (20,20))
+        # Independent clients race on one key while another plan is still fresh.
+        with patch.object(hub.executor, 'create', side_effect=SystemExit(87)):
+            with self.assertRaises(SystemExit):
+                hub.create('lab', actor, 'still-fresh', GOAL)
+        client = """import json,sys,urllib.request
+url,payload,token=sys.argv[1:]
+req=urllib.request.Request(url,data=payload.encode(),headers={
+ 'Authorization':'Bearer '+token,'Content-Type':'application/json',
+ 'X-Hub-Intent':'1','Idempotency-Key':'process-replay'})
+with urllib.request.urlopen(req,timeout=8) as response: print(json.load(response)['id'])
+"""
+        import sys
+        def process_submit(_):
+            return subprocess.check_output(
+                [sys.executable, '-B', '-c', client, self.base_url+ROUTE, json.dumps(GOAL), OTHER_TOKEN],
+                text=True, timeout=10).strip()
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            ids = list(pool.map(process_submit, range(3)))
+        self.assertEqual(len(set(ids)),1)
+        with self.connect() as db:
+            fresh = db.execute("SELECT state,revision FROM hub.jobs WHERE actor=%s AND idem='still-fresh'",(actor,)).fetchone()
+            self.assertEqual((fresh['state'],fresh['revision']),('RESERVED',1))
+
+    def test_14_reservation_expiry_and_audit_roll_back_together(self):
+        actor = 'rollback-qa'
+        hub = service.Hub()
+        with patch.object(hub.executor,'create',side_effect=SystemExit(87)):
+            with self.assertRaises(SystemExit):
+                hub.create('lab',actor,'rollback-reservation',GOAL)
+        with self.connect() as db:
+            db.execute("""UPDATE hub.jobs SET updated_at=clock_timestamp()-interval '5 minutes'
+                WHERE actor=%s""",(actor,))
+        with self.connect() as db:
+            service.expire_reservations(db,principal=('lab',actor))
+            self.assertEqual(db.execute("SELECT state FROM hub.jobs WHERE actor=%s",(actor,)).fetchone()['state'],'QUARANTINED')
+            db.rollback()
+        with self.connect() as db:
+            job = db.execute("SELECT id,state,revision FROM hub.jobs WHERE actor=%s",(actor,)).fetchone()
+            self.assertEqual((job['state'],job['revision']),('RESERVED',1))
+            self.assertIsNone(db.execute('SELECT seq FROM hub.audit WHERE job_id=%s',(job['id'],)).fetchone())
+
     def test_01_admission_boundary_and_replay(self):
         for i in range(19):
             self.create(f'capacity-{i}')

@@ -1,0 +1,25 @@
+test_12_interrupted_reservation_is_quarantined_without_recreation (__main__.PostgresQA.test_12_interrupted_reservation_is_quarantined_without_recreation) ... FAIL
+
+======================================================================
+FAIL: test_12_interrupted_reservation_is_quarantined_without_recreation (__main__.PostgresQA.test_12_interrupted_reservation_is_quarantined_without_recreation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/tests/postgres_qa.py", line 288, in test_12_interrupted_reservation_is_quarantined_without_recreation
+    self.assertEqual((status, recovered['id'], recovered['state'], recovered['error']),
+AssertionError: Tuples differ: (200, '1fff3d969e944209b5e4cedd9939e6a7', 'RESERVED', None) != (200, '1fff3d969e944209b5e4cedd9939e6a7', 'QUARANTINED', 'plan_interrupted')
+
+First differing element 2:
+'RESERVED'
+'QUARANTINED'
+
+- (200, '1fff3d969e944209b5e4cedd9939e6a7', 'RESERVED', None)
+?                                             ^^^^^     ^^
+
++ (200, '1fff3d969e944209b5e4cedd9939e6a7', 'QUARANTINED', 'plan_interrupted')
+?                                            +++ ^^^^^     ^^^^ ++++ ++++++++
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.599s
+
+FAILED (failures=1)

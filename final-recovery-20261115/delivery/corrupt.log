@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/workspace/gpt-max-2-final-recovery-20261115/infra/ai-hub/hub/restore.py", line 16, in validate_archive
+    if h.hexdigest()!=sha:raise ValueError('backup_checksum')
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: backup_checksum

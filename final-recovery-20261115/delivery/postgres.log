@@ -1,0 +1,17 @@
+test_01_admission_boundary_and_replay (__main__.PostgresQA.test_01_admission_boundary_and_replay) ... ok
+test_02_cancel_during_planning_preserves_cancellation (__main__.PostgresQA.test_02_cancel_during_planning_preserves_cancellation) ... ok
+test_03_mission_control_and_all_result_paths_reverify (__main__.PostgresQA.test_03_mission_control_and_all_result_paths_reverify) ... ok
+test_04_restore_reverifies_evidence_and_fences_authority (__main__.PostgresQA.test_04_restore_reverifies_evidence_and_fences_authority) ... ok
+test_05_expired_worker_cannot_clear_recovery_fence (__main__.PostgresQA.test_05_expired_worker_cannot_clear_recovery_fence) ... ok
+test_06_memory_is_scoped_bounded_and_reverifies_evidence (__main__.PostgresQA.test_06_memory_is_scoped_bounded_and_reverifies_evidence) ... ok
+test_07_action_key_is_serialized_across_missions (__main__.PostgresQA.test_07_action_key_is_serialized_across_missions) ... ok
+test_08_worker_lease_must_be_live_after_row_lock (__main__.PostgresQA.test_08_worker_lease_must_be_live_after_row_lock) ... ok
+test_09_expired_approval_denied_despite_api_clock_skew (__main__.PostgresQA.test_09_expired_approval_denied_despite_api_clock_skew) ... ok
+test_10_expired_approval_denied_despite_worker_clock_skew (__main__.PostgresQA.test_10_expired_approval_denied_despite_worker_clock_skew) ... ok
+test_11_approval_ttl_begins_after_row_lock (__main__.PostgresQA.test_11_approval_ttl_begins_after_row_lock) ... ok
+test_12_interrupted_reservation_is_quarantined_without_recreation (__main__.PostgresQA.test_12_interrupted_reservation_is_quarantined_without_recreation) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 15.396s
+
+OK

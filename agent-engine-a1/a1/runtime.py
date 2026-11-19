@@ -155,12 +155,14 @@ class Runtime:
                 binding=call_binding(state,plan,step,step.call_id)
                 self._save(state,'tool_intent',{'step_id':step.id,'call_id':step.call_id,'operation':step.operation,'inputs':step.inputs,'binding':binding})
                 tools.set_binding(binding)
-                started=time.monotonic();error=None;output=None
+                started=time.monotonic();error=None;output=None;dispatch_started=False
                 def timeout(signum,frame):raise TimeoutError('tool_timeout')
                 old_handler=signal.signal(signal.SIGALRM,timeout);signal.setitimer(signal.ITIMER_REAL,reserve)
                 try:
                     self._authorize(state,step)
+                    self._check_sources(state)
                     if (self.store.root/'cancel.request').exists():raise Denied('cancel_requested')
+                    dispatch_started=True
                     output=tools.invoke(step.operation,step.inputs,step.call_id) if self.dispatcher is None else self.dispatcher.invoke(self,state,plan,step,tools)
                     self._check_sources(state)
                     self._authorize(state,step)
@@ -178,7 +180,7 @@ class Runtime:
                     known_denial=isinstance(error,Denied) and str(error) in {
                         'task_version_conflict','task_idempotency_conflict','task_status_scope',
                         'evidence_idempotency_conflict','write_directory_symlink','input_contract','input_type','unsafe_input','sdk_pre_dispatch_denied'}
-                    unknown_effect=spec.effect!='read' and not known_denial
+                    unknown_effect=spec.effect!='read' and dispatch_started and not known_denial
                     step.status='failed';state['inflight']=state['inflight'] if unknown_effect else None
                     step.observation={'error':str(error),'output':None,'output_hash':digest(None)}
                     if unknown_effect:

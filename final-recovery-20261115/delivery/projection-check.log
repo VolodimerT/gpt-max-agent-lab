@@ -1,0 +1,5 @@
+c0d2210b27fb4f3a9577cc1de3d376da evidence_integrity ['state', 'verification']
+Traceback (most recent call last):
+  File "<string>", line 12, in <module>
+RuntimeError: receipt failed
+

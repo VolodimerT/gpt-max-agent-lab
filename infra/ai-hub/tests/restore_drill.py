@@ -5,6 +5,7 @@ Never copies databases/archives into the source/review package.
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -27,6 +28,9 @@ def script(name,args,environment):
     (out/(name+'.log')).write_bytes(result.stdout+result.stderr)
     if result.returncode:raise RuntimeError(name+' exit '+str(result.returncode))
 script('backup.sh',[str(backup)],env)
+# The source is a disposable QA project. Release container writable layers
+# before creating the independent restore target. Named volumes remain intact.
+qa.compose('--profile','lab','rm','-s','-f','worker','api','ingress','redis','postgres')
 subprocess.run([sys.executable,str(root/'scripts/lab-config.py'),str(private/'target')],check=True,capture_output=True)
 target=private/'target/compose.env'
 target.write_text(target.read_text().replace('gptmax-h1-lab',qa.CONFIG['COMPOSE_PROJECT_NAME']+'-restore').replace('HUB_PORT=8443','HUB_PORT='+str(int(qa.CONFIG['HUB_PORT'])+1)))
@@ -35,6 +39,17 @@ qa.PREFIX=['docker','compose','--env-file',str(target),'-f',str(root/'compose.ya
 qa.compose('up','-d','--wait','--wait-timeout','45','postgres')
 qa.compose('run','--rm','init-state')
 env['COMPOSE_ENV_FILES']=str(target)
+corrupted=private/'corrupted-copy'
+shutil.copytree(backup,corrupted)
+with (corrupted/'database.dump').open('ab') as dump:
+    dump.write(b'synthetic corruption probe')
+probe=subprocess.run(['sh',str(root/'scripts/restore.sh'),str(corrupted),'--empty-lab-target'],
+                     cwd=root,env=env,capture_output=True)
+(out/'restore-corruption-refusal.log').write_bytes(probe.stdout+probe.stderr)
+if probe.returncode==0 or b'backup_checksum' not in probe.stderr:
+    raise RuntimeError('corruption_not_rejected')
+if qa.sql("SELECT count(*) FROM information_schema.tables WHERE table_schema IN ('hub','public')")!='0':
+    raise RuntimeError('corruption_probe_modified_target')
 script('restore.sh',[str(backup),'--empty-lab-target'],env)
 queued=qa.sql("SELECT state||':'||(nonce IS NULL)::text||':'||(approval_until IS NULL)::text FROM hub.jobs WHERE id='"+b['id']+"'")
 claimed=qa.sql("SELECT state||':'||claimed::text FROM hub.jobs WHERE id='"+a['id']+"'")
@@ -61,4 +76,4 @@ second=subprocess.run(['sh',str(root/'scripts/restore.sh'),str(backup),'--empty-
 if second.returncode!=2:raise RuntimeError('nonempty_restore_not_denied')
 manifest=json.loads((backup/'SHA256.json').read_text())
 (out/'restore-receipt.json').write_text(json.dumps({'result':'PASS','queued_approval':queued,'spent_identity':claimed,'canonical_verification':result.stdout.decode().strip(),'nonempty_refusal_exit':second.returncode,'backup_hashes':manifest,'source_project':dict(line.split('=',1) for line in source.read_text().splitlines() if line)['COMPOSE_PROJECT_NAME'],'target_project':qa.CONFIG['COMPOSE_PROJECT_NAME'],'execution':'SYNTHETIC_LAB_ONLY'},indent=2)+'\n')
-print('PASS: quiesced PostgreSQL+canonical state backup, empty restore, evidence integrity, approval invalidation, spent identity and overwrite refusal')
+print('PASS: quiesced backup, corrupt-copy refusal without SQL writes, clean restore, evidence integrity, approval invalidation, spent identity and overwrite refusal')

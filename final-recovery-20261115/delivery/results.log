@@ -1,0 +1,9 @@
+corrupt exit 1
+Traceback (most recent call last):
+  File "<string>", line 6, in <module>
+  File "/app/infra/ai-hub/hub/service.py", line 54, in get
+    self._verify_result(job)
+  File "/app/infra/ai-hub/hub/service.py", line 49, in _verify_result
+    raise Denied('evidence_integrity')
+a1.contracts.Denied: evidence_integrity
+
