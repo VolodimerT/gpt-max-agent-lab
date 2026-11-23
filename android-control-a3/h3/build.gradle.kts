@@ -7,3 +7,6 @@ android {
     compileSdk = 35
     defaultConfig { applicationId = "lab.h3"; minSdk = 26; targetSdk = 35 }
 }
+kotlin {
+    compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8)
+}
