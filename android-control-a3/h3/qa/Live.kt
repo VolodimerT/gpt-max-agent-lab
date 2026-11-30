@@ -8,6 +8,10 @@ fun main(args:Array<String>){
     val token=File(args[1]).readText().trim()
     fun client()=Hub(port,token)
     val hub=client()
+    check(runCatching { Hub(port,token,"../other") }.exceptionOrNull() is IllegalArgumentException)
+    check(runCatching {
+        Hub(port,token,"other").request("memory/search",JSONObject().put("query","repository").put("limit",1))
+    }.exceptionOrNull()?.message=="HTTP 403")
     fun create()=hub.request("missions",JSONObject().put("goal","Review GitHub repository PR and CI").put("profile","SYNTHETIC_LAB"))
     val createKey=UUID.randomUUID().toString()
     fun recoverCreate()=client().request("missions",JSONObject().put("goal","Review GitHub repository PR and CI").put("profile","SYNTHETIC_LAB"),createKey)

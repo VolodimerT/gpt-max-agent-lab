@@ -24,11 +24,11 @@ private class LoopbackTls(private val base:javax.net.ssl.SSLSocketFactory):javax
     override fun createSocket(h:java.net.InetAddress,p:Int,l:java.net.InetAddress,q:Int)=configure(base.createSocket(h,p,l,q))
 }
 
-class Hub(private val port:Int, private val token:String) {
-    init { require(port in 1..65535 && token.isNotBlank()) }
+class Hub(private val port:Int, private val token:String, private val project:String="lab") {
+    init { require(port in 1..65535 && token.isNotBlank() && project.matches(Regex("[a-zA-Z0-9_-]{1,64}"))) }
     fun request(path:String, body:JSONObject?=null, key:String=UUID.randomUUID().toString()):JSONObject {
         require(path.matches(Regex("missions(/[a-zA-Z0-9_-]+(/(approve|run|cancel))?)?|memory/search")))
-        val url=URL("https://localhost:"+port+"/v1/projects/lab/"+path)
+        val url=URL("https://localhost:"+port+"/v1/projects/"+project+"/"+path)
         val c=url.openConnection(Proxy.NO_PROXY) as HttpsURLConnection
         try {
             c.sslSocketFactory=LoopbackTls(c.sslSocketFactory)

@@ -1,5 +1,6 @@
 package lab.h3
 
+import android.content.SharedPreferences
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -19,13 +20,10 @@ class Vault(context:Context) {
     }
     fun save(name:String,value:String) = write(mapOf(name to value))
     fun write(values:Map<String,String?>) {
-        val edit=prefs.edit()
-        for ((name,value) in values) {
-            if(value==null){ edit.remove(name); continue }
-        val c=Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE,key) }
-        edit.putString(name,Base64.encodeToString(c.iv+c.doFinal(value.toByteArray()),Base64.NO_WRAP))
+        commitEncrypted(prefs.edit(),values) { value ->
+            val cipher=Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE,key) }
+            Base64.encodeToString(cipher.iv+cipher.doFinal(value.toByteArray(Charsets.UTF_8)),Base64.NO_WRAP)
         }
-        check(edit.commit())
     }
     fun read(name:String):String? {
         val bytes=prefs.getString(name,null)?.let { Base64.decode(it,Base64.NO_WRAP) } ?: return null
@@ -33,4 +31,12 @@ class Vault(context:Context) {
         c.init(Cipher.DECRYPT_MODE,key,GCMParameterSpec(128,bytes,0,12))
         return String(c.doFinal(bytes,12,bytes.size-12),Charsets.UTF_8)
     }
+}
+
+
+internal fun commitEncrypted(editor:SharedPreferences.Editor, changes:Map<String,String?>, encrypt:(String)->String) {
+    for ((name,value) in changes) {
+        if(value==null) editor.remove(name) else editor.putString(name,encrypt(value))
+    }
+    check(editor.commit()) { "private_state_commit_failed" }
 }

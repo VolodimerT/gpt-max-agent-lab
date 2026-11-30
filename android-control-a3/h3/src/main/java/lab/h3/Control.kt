@@ -34,19 +34,34 @@ class Control:Activity() {
     }
     private fun setup(){
         page("Private LAB connection")
-        val port=input("Local HTTPS port")
+        val port=input("Local HTTPS port").apply { setText(vault.read("port") ?: "8443") }
+        val project=input("Hub project").apply { setText(vault.read("project") ?: "lab") }
         val token=input("LAB bearer token").apply { inputType=129; isSaveEnabled=false; importantForAutofill=2 }
         button("Connect"){
             if(port.text.toString().toIntOrNull() !in 1..65535 || token.text.isBlank()) return@button
-            val sameProfile = port.text.toString()==vault.read("port") && token.text.toString()==vault.read("token")
-            val nextScope=if(sameProfile) vault.read("scope") ?: uid() else uid()
-            vault.write(mapOf("port" to port.text.toString(),"token" to token.text.toString(),"scope" to nextScope))
+            val projectId=project.text.toString()
+            if(!projectId.matches(Regex("[a-zA-Z0-9_-]{1,64}"))) return@button
+            val profiles=JSONObject(vault.read("profiles") ?: "{}")
+            val oldPort=vault.read("port")
+            val oldToken=vault.read("token")
+            val oldScope=vault.read("scope")
+            if(oldScope!=null && oldPort!=null && oldToken!=null)
+                profiles.put(profileId(oldPort,vault.read("project") ?: "lab",oldToken),oldScope)
+            val identity=profileId(port.text.toString(),projectId,token.text.toString())
+            val nextScope=profiles.optString(identity).ifEmpty { uid() }
+            profiles.put(identity,nextScope)
+            vault.write(mapOf("port" to port.text.toString(),"token" to token.text.toString(),
+                "project" to projectId,"scope" to nextScope,"profiles" to profiles.toString()))
             token.text.clear()
             connect()
         }
     }
+    private fun profileId(port:String,project:String,token:String):String {
+        val encoded=org.json.JSONArray(listOf(port,project,token)).toString().toByteArray(Charsets.UTF_8)
+        return java.security.MessageDigest.getInstance("SHA-256").digest(encoded).joinToString("") { "%02x".format(it) }
+    }
     private fun connect(){
-        hub=Hub(vault.read("port")!!.toInt(),vault.read("token")!!)
+        hub=Hub(vault.read("port")!!.toInt(),vault.read("token")!!,vault.read("project") ?: "lab")
         scope=vault.read("scope")!!
         val last=vault.read(scope+"selected")
         when {
@@ -58,7 +73,7 @@ class Control:Activity() {
     private fun ids()=JSONObject(vault.read(scope) ?: "{}")
     private fun home(){
         page("Mission Control")
-        label("Project lab · canonical LAB worker")
+        label("Project "+(vault.read("project") ?: "lab")+" · canonical LAB worker")
         if(!vault.read(scope+"pending").isNullOrBlank()) button("Recover pending creation"){ create() }
         val list=ids()
         list.keys().forEach { id -> button(list.getString(id)+" · "+id){ refresh(id) } }
