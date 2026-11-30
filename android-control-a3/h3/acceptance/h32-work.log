@@ -1,0 +1,11 @@
+✔ three existing read operations share the explicit project and revision (3.468087ms)
+✔ error stops the review before registry and no partial receipt escapes (0.698673ms)
+✔ human-readable LAB alias cannot select an owner project (0.612147ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 113.320711

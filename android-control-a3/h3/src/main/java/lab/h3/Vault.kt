@@ -17,9 +17,15 @@ class Vault(context:Context) {
                 .setBlockModes("GCM").setEncryptionPaddings("NoPadding").build())
         }.generateKey()
     }
-    fun save(name:String,value:String) {
+    fun save(name:String,value:String) = write(mapOf(name to value))
+    fun write(values:Map<String,String?>) {
+        val edit=prefs.edit()
+        for ((name,value) in values) {
+            if(value==null){ edit.remove(name); continue }
         val c=Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE,key) }
-        check(prefs.edit().putString(name,Base64.encodeToString(c.iv+c.doFinal(value.toByteArray()),Base64.NO_WRAP)).commit())
+        edit.putString(name,Base64.encodeToString(c.iv+c.doFinal(value.toByteArray()),Base64.NO_WRAP))
+        }
+        check(edit.commit())
     }
     fun read(name:String):String? {
         val bytes=prefs.getString(name,null)?.let { Base64.decode(it,Base64.NO_WRAP) } ?: return null

@@ -30,26 +30,36 @@ class Control:Activity() {
         vault=Vault(this)
         box=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(24,48,24,24) }
         setContentView(ScrollView(this).apply { addView(box) })
-        if(vault.read("token")!=null) connect() else setup()
+        if(vault.read("port")?.toIntOrNull() in 1..65535 && !vault.read("token").isNullOrBlank() && !vault.read("scope").isNullOrBlank()) connect() else setup()
     }
     private fun setup(){
-        page("Private emulator bridge")
+        page("Private LAB connection")
         val port=input("Local HTTPS port")
         val token=input("LAB bearer token").apply { inputType=129; isSaveEnabled=false; importantForAutofill=2 }
         button("Connect"){
             if(port.text.toString().toIntOrNull() !in 1..65535 || token.text.isBlank()) return@button
-            vault.save("port",port.text.toString()); vault.save("token",token.text.toString())
-            vault.save("scope",uid()); token.text.clear(); connect()
+            val sameProfile = port.text.toString()==vault.read("port") && token.text.toString()==vault.read("token")
+            val nextScope=if(sameProfile) vault.read("scope") ?: uid() else uid()
+            vault.write(mapOf("port" to port.text.toString(),"token" to token.text.toString(),"scope" to nextScope))
+            token.text.clear()
+            connect()
         }
     }
     private fun connect(){
         hub=Hub(vault.read("port")!!.toInt(),vault.read("token")!!)
         scope=vault.read("scope")!!
-        home()
+        val last=vault.read(scope+"selected")
+        when {
+            !vault.read(scope+"pending").isNullOrBlank() -> create()
+            last!=null && ids().has(last) -> refresh(last)
+            else -> home()
+        }
     }
     private fun ids()=JSONObject(vault.read(scope) ?: "{}")
     private fun home(){
         page("Mission Control")
+        label("Project lab · canonical LAB worker")
+        if(!vault.read(scope+"pending").isNullOrBlank()) button("Recover pending creation"){ create() }
         val list=ids()
         list.keys().forEach { id -> button(list.getString(id)+" · "+id){ refresh(id) } }
         button("New Mission"){ create() }
@@ -86,21 +96,62 @@ class Control:Activity() {
             vault.save(scope+"pending",JSONObject().put("key",key).put("goal",text).toString())
             network(call={hub.request("missions",JSONObject().put("goal",text).put("profile","SYNTHETIC_LAB"),key)}){
                 val id=it.getString("id")
-                vault.save(scope,ids().put(id,it.getString("state")).toString())
-                vault.save(scope+"pending",""); refresh(id)
+                vault.write(mapOf(scope to ids().put(id,it.getString("state")).toString(),scope+"selected" to id,scope+"pending" to null)); refresh(id)
             }
         }
         button("Back"){ home() }
     }
-    private fun refresh(id:String)=network(id,{hub.request("missions/"+id)},{detail(it)})
+    private fun refresh(id:String){
+        vault.save(scope+"selected",id)
+        network(id,{hub.request("missions/"+id)},{detail(it)})
+    }
     private fun detail(j:JSONObject){
         val id=j.getString("id"); val state=j.getString("state"); val rev=j.getInt("revision")
-        vault.save(scope,ids().put(id,state).toString())
+        vault.write(mapOf(scope to ids().put(id,state).toString(),scope+"selected" to id))
         page(when(state){ "PLANNED"->"Plan Review"; "COMPLETED"->"Results"; else->"Execution" })
         label(id+" · "+state+" · revision "+rev)
-        for(k in listOf("plan","progress","error","result")) if(!j.isNull(k)) label(k+"\n"+j.get(k))
+        label("Project "+j.getString("project")+" · "+j.getString("actor")+" · "+j.getString("profile"))
+        if(j.optBoolean("cancel_requested")) label("Cancellation requested")
+        val snapshot=j.optJSONObject("result") ?: j.optJSONObject("progress")
+        val steps=(snapshot?.optJSONObject("plan") ?: j.optJSONObject("plan"))?.optJSONArray("steps")
+        if(steps!=null) for(index in 0 until steps.length()){
+            val step=steps.getJSONObject(index)
+            label(step.optString("operation")+" · "+step.optString("status"))
+        }
+        if(!j.isNull("error")) label("Blocker: "+j.getString("error"))
+        if(snapshot!=null) {
+            label("Verification: "+snapshot.optString("verification","UNVERIFIED"))
+            val report=snapshot.optJSONObject("report")
+            if(report!=null) label(report.toString(2).take(8192))
+            label("Evidence receipts: "+(snapshot.optJSONArray("evidence")?.length() ?: 0))
+        }
+        val slot=scope+id+"-request"
+        fun submit(intent:MissionRequest){
+            val name=intent.name
+            val data=intent.data
+            network(id,{intent.send(hub,id)}){
+                val changes=mutableMapOf<String,String?>(slot to null)
+                if(name=="approve") changes[scope+id]=JSONObject().put("nonce",data.getString("nonce"))
+                    .put("revision",it.getInt("revision")).put("binding",data.getString("binding")).toString()
+                vault.write(changes)
+                refresh(id)
+            }
+        }
         fun action(name:String,data:JSONObject){
-            network(id,{hub.request("missions/"+id+"/"+name,data.put("revision",rev))}){ refresh(id) }
+            val intent=MissionRequest.create(name,data.put("revision",rev))
+            vault.save(slot,intent.encode())
+            submit(intent)
+        }
+        val pending=vault.read(slot)?.let { MissionRequest.restore(it) }
+        if(pending!=null){
+            label("Unconfirmed request: "+pending.name)
+            button("Retry exact request"){ submit(pending) }
+            button("Discard local retry and refresh"){
+                vault.write(mapOf(slot to null))
+                refresh(id)
+            }
+            button("Refresh status"){ refresh(id) }
+            return
         }
         if(state=="PLANNED"){
             button("Review approval"){
@@ -108,7 +159,6 @@ class Control:Activity() {
                     .setMessage("Mission "+id+" · revision "+rev).setNegativeButton("Back",null)
                     .setPositiveButton("Approve"){_,_->
                         val nonce=uid()
-                        vault.save(scope+id,JSONObject().put("nonce",nonce).put("revision",rev+1).put("binding",j.get("binding")).toString())
                         action("approve",JSONObject().put("binding",j.get("binding")).put("nonce",nonce).put("ttl_seconds",60).put("lab_confirmation",true))
                     }.show()
             }
@@ -117,7 +167,7 @@ class Control:Activity() {
                 button("Run approved LAB mission"){ action("run",JSONObject().put("binding",j.get("binding")).put("nonce",grant.get("nonce"))) }
         }
         if(state !in setOf("CANCELLED","COMPLETED")) button("Cancel mission"){ action("cancel",JSONObject()) }
-        button("Refresh status"){ refresh(id) }; button("Mission Control"){ home() }
+        button("Refresh status"){ refresh(id) }; button("Mission Control"){ vault.write(mapOf(scope+"selected" to null)); home() }
     }
     private fun memory(){
         page("Memory"); val term=input("Search goal")
@@ -125,7 +175,7 @@ class Control:Activity() {
             val q=term.text.toString()
             network(call={hub.request("memory/search",JSONObject().put("query",q).put("limit",8))}){memory(); label(it.toString(2))}
         }
-        button("Mission Control"){ home() }
+        button("Mission Control"){ vault.write(mapOf(scope+"selected" to null)); home() }
     }
     override fun onDestroy(){ worker.shutdown(); super.onDestroy() }
 }
