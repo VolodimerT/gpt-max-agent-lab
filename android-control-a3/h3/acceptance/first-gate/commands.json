@@ -1,0 +1,22 @@
+[
+  {
+    "name": "unit",
+    "argv": [
+      "make",
+      "unit"
+    ],
+    "exit_code": 0,
+    "completed_at": "2026-11-30T19:38:35.086486+00:00",
+    "log_sha256": "95feb862d977938fe71f0c8df925d940a3b5ee3cfefaa76241316af9f596762f"
+  },
+  {
+    "name": "regression",
+    "argv": [
+      "make",
+      "regression"
+    ],
+    "exit_code": 2,
+    "completed_at": "2026-11-30T19:40:53.011327+00:00",
+    "log_sha256": "2a490eb0fbe74233d61b4153fd70a88afdec742cc1d4ce186c6828a9a3110c0a"
+  }
+]

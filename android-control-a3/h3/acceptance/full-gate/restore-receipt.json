@@ -1,0 +1,15 @@
+{
+  "result": "PASS",
+  "queued_approval": "BLOCKED:true:true",
+  "spent_identity": "RECOVERY_REQUIRED:true",
+  "canonical_verification": "RESTORED_CANONICAL_VERIFIED 2",
+  "nonempty_refusal_exit": 2,
+  "backup_hashes": {
+    "database.dump": "c803f17e9cffe31d228d65bffaf59977cd96a95eb2e8ccfd727056912670ca78",
+    "images.json": "cbf7660922515eb2661616ed99601ba7935afe72a66851a8995da1ad348ee4cf",
+    "runtime.tar": "37c03618e7b6747c0fe26d9958d95be422a16261f3c880b3763aa41435ca01a9"
+  },
+  "source_project": "gptmax-h1-ci-30b21934",
+  "target_project": "gptmax-h1-ci-30b21934-restore",
+  "execution": "SYNTHETIC_LAB_ONLY"
+}

@@ -1,0 +1,1 @@
+PASS: quiesced backup, corrupt-copy refusal without SQL writes, clean restore, evidence integrity, approval invalidation, spent identity and overwrite refusal

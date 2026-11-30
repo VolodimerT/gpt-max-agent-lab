@@ -1,0 +1,106 @@
+[
+  {
+    "argv": [
+      "gh",
+      "api",
+      "repos/VolodimerT/gpt-max-agent-lab/pulls/32",
+      "--jq",
+      "[.number,.state,.head.sha,.base.ref]"
+    ],
+    "exit_code": 0,
+    "stdout": "[32,\"open\",\"ce49b4c18b73e7bdd5ddde67fc645df8455c363c\",\"lab/gpt-max-2-final-engineering-20261115\"]\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "gh",
+      "api",
+      "repos/VolodimerT/gpt-max-agent-lab/pulls/33",
+      "--jq",
+      "[.number,.state,.head.sha,.base.ref]"
+    ],
+    "exit_code": 0,
+    "stdout": "[33,\"open\",\"c16a70908dff20562965f5f0b45eef63ffc2f35c\",\"lab/c7-broker-dependency-refresh\"]\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "gh",
+      "api",
+      "repos/VolodimerT/gpt-max-agent-lab/pulls/34",
+      "--jq",
+      "[.number,.state,.head.sha,.base.ref]"
+    ],
+    "exit_code": 0,
+    "stdout": "[34,\"open\",\"a7d2a2463eb0b16436ff1e1175e7be24df63a884\",\"main\"]\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "git",
+      "merge-base",
+      "--is-ancestor",
+      "ce49b4c18b73e7bdd5ddde67fc645df8455c363c",
+      "c16a70908dff20562965f5f0b45eef63ffc2f35c"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "git",
+      "merge-base",
+      "--is-ancestor",
+      "a7d2a2463eb0b16436ff1e1175e7be24df63a884",
+      "c16a70908dff20562965f5f0b45eef63ffc2f35c"
+    ],
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "git",
+      "cat-file",
+      "-t",
+      "eafd75c9243c12657255564cabdf3642b0ac8dbe"
+    ],
+    "exit_code": 128,
+    "stdout": "",
+    "stderr": "fatal: git cat-file: could not get object info\n"
+  },
+  {
+    "argv": [
+      "gh",
+      "api",
+      "repos/VolodimerT/gpt-max-agent-lab/commits/eafd75c9243c12657255564cabdf3642b0ac8dbe",
+      "--jq",
+      ".sha"
+    ],
+    "exit_code": 1,
+    "stdout": "{\"message\":\"No commit found for SHA: eafd75c9243c12657255564cabdf3642b0ac8dbe\",\"documentation_url\":\"https://docs.github.com/rest/commits/commits#get-a-commit\",\"status\":\"422\"}",
+    "stderr": "gh: No commit found for SHA: eafd75c9243c12657255564cabdf3642b0ac8dbe (HTTP 422)\n"
+  },
+  {
+    "argv": [
+      "docker",
+      "info",
+      "--format",
+      "{{.Driver}} {{.ServerVersion}}"
+    ],
+    "exit_code": 0,
+    "stdout": "vfs 29.9.2\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "docker",
+      "compose",
+      "version"
+    ],
+    "exit_code": 0,
+    "stdout": "Docker Compose version v2.40.3\n",
+    "stderr": ""
+  }
+]
